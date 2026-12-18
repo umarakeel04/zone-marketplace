@@ -77,8 +77,8 @@ canvas:active{cursor:grabbing}
 .node:hover:after,.node:focus-visible:after{opacity:1}
 .controls{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);gap:10px;font-size:12px;color:#bcc7ed;white-space:nowrap}
 #pause{border-radius:50%;border:1px solid #ffffff55;width:30px;height:30px;color:white}
-.trust{border-top:1px solid #ffffff1f;background:#101631;padding-block:28px;justify-content:space-evenly}
-.trust b{gap:12px}.trust i{background:#262e5a;color:#91ddff;font:18px/32px Manrope;width:32px;border-radius:50%;text-align:center}
+.trust{border-top:1px solid #e1e7f0;background:#fff;color:#17213c;padding-block:28px;justify-content:space-evenly}
+.trust b{gap:12px}.trust i{background:#edeaff;color:#5544d6;font:18px/32px Manrope;width:32px;border-radius:50%;text-align:center}
 .story{background:#fff;color:#14193b;padding-block:88px;display:grid;grid-template-columns:39% 55%;gap:6%;align-items:center}
 .story:nth-of-type(3){background:#f1f3ff}
 .story small{color:#6255ce}
