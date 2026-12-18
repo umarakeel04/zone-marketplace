@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
-import { Search, MapPin, MessageSquare, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Footer from "./components/Footer";
+import StorySection from "./components/StorySection";
+import ZoneCoins from "./components/ZoneCoins";
+import { stories } from "./data/stories";
 import { CategoryGrid, Directory, ListingDialog } from "./components/Directory";
 import { initialFilters, listings, type DirectoryCategory, type Filters, type Listing } from "./data/marketplace";
 
@@ -26,13 +29,16 @@ export default function App() {
     <Navbar savedCount={savedIds.length} onSaved={showSaved}/>
     <main className="marketplace-main">
       <Hero query={query} setQuery={setQuery} city={city} setCity={next=>{setCity(next);setFilters({...filters,city:next,locality:""});}} onSearch={search} onCategory={chooseCategory}/>
+      <div className="marketplace-directory">
       <div className="demo-notice"><ShieldCheck size={18}/><span><strong>Marketplace demo</strong> — All businesses, ratings, prices and enquiries are simulated. Explore the experience without contacting real vendors.</span></div>
       <CategoryGrid city={city} category={filters.category} onCategory={chooseCategory}/>
       <Directory filters={filters} setFilters={changeFilters} savedIds={savedIds} onSave={toggleSaved} onOpen={(listing,enquiry)=>setSelected({listing,enquiry})} onReset={()=>changeFilters(initialFilters)}/>
-      <section id="about-marketplace" className="directory-section about-marketplace">
-        <div className="section-heading"><div><h2>How ZONE Marketplace works</h2><p>A direct discovery experience for buyers and businesses.</p></div></div>
-        <div className="about-grid"><article><Search/><h3>Discover</h3><p>Search by product, service, business name or category.</p></article><article><MapPin/><h3>Find nearby</h3><p>Choose a city and locality to narrow the demo directory.</p></article><article><MessageSquare/><h3>Connect</h3><p>Shortlist businesses or try the simulated enquiry flow.</p></article></div>
-      </section>
+      </div>
+      <div id="about-marketplace" className="marketplace-vision">
+        <div className="vision-note">Marketplace vision: Vendor verification, live communication, analytics and rewards are proposed capabilities. The listings above use demo data.</div>
+        {stories.map((story) => <StorySection key={story.index} story={story} />)}
+        <ZoneCoins />
+      </div>
     </main>
     <Footer/>
     {selected&&<ListingDialog key={selected.listing.id} listing={selected.listing} initialEnquiry={selected.enquiry} onClose={()=>setSelected(null)} saved={savedIds.includes(selected.listing.id)} onSave={()=>toggleSaved(selected.listing.id)}/>}

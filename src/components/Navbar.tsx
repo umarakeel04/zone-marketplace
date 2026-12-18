@@ -5,7 +5,9 @@ const navLinks = [
   ["Discover", "#market"],
   ["Categories", "#categories"],
   ["Listings", "#listings"],
-  ["About Marketplace", "#about-marketplace"],
+  ["About Marketplace", "#0"],
+  ["Vendors", "#1"],
+  ["ZONE Coins", "#3"],
 ] as const;
 
 export default function Navbar({savedCount, onSaved}: {savedCount: number; onSaved: () => void}) {
@@ -64,7 +66,7 @@ export default function Navbar({savedCount, onSaved}: {savedCount: number; onSav
       <a href="#market" aria-label="ZONE Marketplace home">
         <strong className="word">
           <i />
-          <span>ZONE <span className="brand-sub">Marketplace</span></span>
+          IDZONE
         </strong>
       </a>
       <nav id="main-navigation" className={open ? "open" : ""} aria-label="Main navigation">
@@ -72,7 +74,6 @@ export default function Navbar({savedCount, onSaved}: {savedCount: number; onSav
           <a
             key={label}
             href={href}
-            
             onClick={() => setOpen(false)}
           >
             {label}

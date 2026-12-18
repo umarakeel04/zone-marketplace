@@ -1,6 +1,6 @@
 # ZONE Marketplace — React + TypeScript + Vite
 
-A standalone local-business and B2B/B2C marketplace prototype. ZONE's dark theme and interactive Canvas globe remain, with marketplace-only navigation and the sticky gradient scroll-progress header. It supports both `/` and `/zonemarketplace/`.
+A standalone local-business and B2B/B2C marketplace prototype. The original ZONE Marketplace landing page, full-size interactive Canvas globe, animated informational sections, and ZONE Coins preview are retained. The directory has been added between the original jump navigation and informational sections. The sticky gradient scroll-progress header contains marketplace-only navigation. It supports both `/` and `/zonemarketplace/`.
 
 ## Local development
 
@@ -38,7 +38,7 @@ Static hosting serves `dist/`, including both entry HTML files and bundled asset
 - `src/components/Navbar.tsx`: sticky header, scroll progress and standalone navigation.
 - `src/components/Footer.tsx`: marketplace-only footer.
 - `src/styles/marketplace.css`: directory-specific visual styling and responsive layouts.
-- The original informational story, Three.js scenes and ZONE Coins components remain in the source but are not rendered by the search-first directory UI.
+- The original StorySection, Three.js scenes and ZONE Coins components render below the directory; existing assets and interactions are retained.
 
 ## Test
 
