@@ -39,7 +39,7 @@ src/
   App.tsx                    Root composition and shared search state
   main.tsx                   React entry point
   components/
-    Navbar.tsx               Responsive navigation and mobile menu
+    Navbar.tsx               Sticky navigation, scroll progress and mobile menu
     Hero.tsx                 Hero, search input and quick links
     Globe.tsx                Canvas globe, rotation, animation and hotspots
     StorySection.tsx         Reusable marketplace/vendor/customer feature sections
@@ -68,7 +68,7 @@ npx playwright install chromium
 npm test
 ```
 
-The Playwright suite builds the project, starts Vite preview and verifies category search, empty states, globe controls, WebGL scenes, feature selection, coin preview, mobile navigation and WebGL fallback. If you use a preinstalled Chromium binary, set the optional `CHROMIUM_PATH` environment variable to its executable path.
+The Playwright suite builds the project, starts Vite preview and verifies category search, empty states, globe controls, WebGL scenes, feature selection, coin preview, mobile navigation, WebGL fallback and sticky-header scroll progress. If you use a preinstalled Chromium binary, set the optional `CHROMIUM_PATH` environment variable to its executable path.
 
 ## Scope and next steps
 

@@ -131,3 +131,51 @@ test("preserves scene images when WebGL is unsupported", async ({ page }) => {
     "Smart Discovery",
   );
 });
+
+test("sticky header tracks the full scroll range and keeps anchor targets visible", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const header = page.locator(".site-header");
+  const progress = page.getByRole("progressbar", { name: "Page scroll progress" });
+  await expect(progress).toHaveAttribute("aria-valuenow", "0");
+  await expect(header).toHaveCSS("position", "sticky");
+
+  await page.evaluate(() => {
+    const el = document.scrollingElement!;
+    window.scrollTo(0, (el.scrollHeight - el.clientHeight) / 2);
+  });
+  await expect(progress).toHaveAttribute("aria-valuenow", "50");
+  await expect(header).toHaveClass(/is-scrolled/);
+  expect((await header.boundingBox())?.y).toBeCloseTo(0, 0);
+
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(progress).toHaveAttribute("aria-valuenow", "100");
+  expect((await header.boundingBox())?.y).toBeCloseTo(0, 0);
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(progress).toHaveAttribute("aria-valuenow", "0");
+  await expect(header).not.toHaveClass(/is-scrolled/);
+  await page.locator(".jump").getByRole("link", { name: "About Vendors" }).click();
+  expect((await page.locator('section[id="1"]').boundingBox())!.y)
+    .toBeGreaterThanOrEqual((await header.boundingBox())!.height);
+});
+
+test("mobile header and menu remain usable when scrolled", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/zonemarketplace/");
+  await page.evaluate(() => {
+    const el = document.scrollingElement!;
+    window.scrollTo(0, (el.scrollHeight - el.clientHeight) / 2);
+  });
+  const header = page.locator(".site-header");
+  expect((await header.boundingBox())?.y).toBeCloseTo(0, 0);
+  await expect(page.getByRole("progressbar", { name: "Page scroll progress" }))
+    .toHaveAttribute("aria-valuenow", "50");
+  const menu = page.getByRole("button", { name: "Toggle menu" });
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+});
