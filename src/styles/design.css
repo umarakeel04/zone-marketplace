@@ -1,4 +1,4 @@
-@font-face{font-family:Manrope;src:url(font.woff2)}
+@font-face{font-family:Manrope;src:url(../assets/font.woff2)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:#080c20;color:#f7f8ff;font:16px Manrope,Arial,sans-serif;--pad:max(6%,(100% - 1270px)/2);--violet:#6959f5}
