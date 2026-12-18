@@ -1,94 +1,22 @@
-import { useEffect, useState } from "react";
-import { BadgeCheck, Search } from "lucide-react";
+import { MapPin, Search, ChevronDown } from "lucide-react";
 import Globe from "./Globe";
-import { popularCategories, searchHints } from "../data/categories";
+import { cities, directoryCategories, listings, type DirectoryCategory } from "../data/marketplace";
 
-type Props = {
-  query: string;
-  setQuery: (query: string) => void;
-  onSearch: (query: string) => void;
-};
-export default function Hero({ query, setQuery, onSearch }: Props) {
-  const [placeholder, setPlaceholder] = useState("Search products or services");
-  const [focused, setFocused] = useState(false);
-  useEffect(() => {
-    if (
-      focused ||
-      query ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    let i = 0;
-    const interval = window.setInterval(
-      () => setPlaceholder(searchHints[i++ % searchHints.length]),
-      3000,
-    );
-    return () => window.clearInterval(interval);
-  }, [focused, query]);
-  return (
-    <>
-      <section className="hero row" id="market">
-        <div className="copy">
-          <small>
-            <BadgeCheck /> SEARCH • CONNECT • FOREVER
-          </small>
-          <h1>
-            ZONE<span>Marketplace</span>
-          </h1>
-          <p>
-            The place where every need gets fulfilled by everyone — directly,
-            securely, and without middlemen.
-          </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSearch(query);
-            }}
-          >
-            <Search aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              aria-label="Search marketplace"
-              placeholder={placeholder}
-            />
-            <button type="submit">Search →</button>
-          </form>
-          <div className="popular">
-            Popular:{" "}
-            {popularCategories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                onClick={() => onSearch(category)}
-              >
-                {category}
-              </button>
-            ))}
-          </div>
-        </div>
-        <Globe onSearch={onSearch} />
-      </section>
-      <div className="trust">
-        <b>
-          <i>✓</i> No Brokers
-        </b>
-        <b>
-          <i>✓</i> No Resellers
-        </b>
-        <b>
-          <i>✓</i> Only Legit Business
-        </b>
-      </div>
-      <div className="jump">
-        <a href="#0">About Market Place</a>
-        <a href="#1">About Vendors</a>
-        <a href="#2">About Customer</a>
-        <a href="#3">ZONE Coins</a>
-      </div>
-    </>
-  );
+type Props = {query:string; setQuery:(value:string)=>void; city:string; setCity:(value:string)=>void; onSearch:()=>void; onCategory:(category:DirectoryCategory)=>void};
+export default function Hero({query,setQuery,city,setCity,onSearch,onCategory}:Props) {
+  return <section className="hero directory-hero" id="market">
+    <div className="copy">
+      <div className="hero-caption"><span className="hero-dot"/> Local discovery. Direct connections.</div>
+      <h1>Find it.<br/><span>Connect directly.</span></h1>
+      <p>Discover products, services and suppliers in your city or across India — all in one marketplace.</p>
+      <form className="directory-search" onSubmit={e=>{e.preventDefault();onSearch();}}>
+        <label className="location-input"><MapPin size={21} aria-hidden="true"/><select aria-label="Search city" value={city} onChange={e=>setCity(e.target.value)}><option value="">All India</option>{cities.map(c=><option key={c.name}>{c.name}</option>)}</select><ChevronDown size={15} aria-hidden="true"/></label>
+        <label className="keyword-input"><Search size={20} aria-hidden="true"/><input type="search" aria-label="Search marketplace" placeholder="Product, service or business" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+        <button className="primary-button" type="submit"><Search size={17}/> Search</button>
+      </form>
+      <div className="popular"><span>Popular:</span>{(["Groceries","Electronics","Industrial Supplies","Home Services"] as DirectoryCategory[]).map(name=><button key={name} onClick={()=>onCategory(name)}>{name}</button>)}</div>
+      <div className="hero-stats"><div><strong>{directoryCategories.length}</strong><span>Categories</span></div><div><strong>{listings.length}</strong><span>Demo listings</span></div><div><strong>{cities.length}</strong><span>Cities</span></div></div>
+    </div>
+    <Globe onSearch={onCategory}/>
+  </section>;
 }

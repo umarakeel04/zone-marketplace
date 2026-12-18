@@ -1,18 +1,14 @@
 import { useEffect, useState } from "react";
-import { Menu } from "lucide-react";
+import { Bookmark, Menu } from "lucide-react";
 
 const navLinks = [
-  ["Home", "https://idzone.in/"],
-  ["About", "https://idzone.in/about"],
-  ["Shop Now", "https://idzone.in/shop-now"],
-  ["ZONE QR", "https://qr.idzone.in/"],
-  ["ZONE Market Place", "#market"],
-  ["ZONE Business Suite", "https://idzone.in/zonebusinesssuite"],
-  ["Careers", "https://idzone.in/careers"],
-  ["Contact", "https://idzone.in/contact"],
+  ["Discover", "#market"],
+  ["Categories", "#categories"],
+  ["Listings", "#listings"],
+  ["About Marketplace", "#about-marketplace"],
 ] as const;
 
-export default function Navbar() {
+export default function Navbar({savedCount, onSaved}: {savedCount: number; onSaved: () => void}) {
   const [open, setOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -65,10 +61,10 @@ export default function Navbar() {
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
-      <a href="https://idzone.in/" aria-label="IDZONE Home">
+      <a href="#market" aria-label="ZONE Marketplace home">
         <strong className="word">
           <i />
-          IDZONE
+          <span>ZONE <span className="brand-sub">Marketplace</span></span>
         </strong>
       </a>
       <nav id="main-navigation" className={open ? "open" : ""} aria-label="Main navigation">
@@ -76,16 +72,14 @@ export default function Navbar() {
           <a
             key={label}
             href={href}
-            aria-current={href === "#market" ? "page" : undefined}
+            
             onClick={() => setOpen(false)}
           >
             {label}
           </a>
         ))}
       </nav>
-      <a className="cta" href="https://idzone.in/shop-now#shop-products">
-        Buy Now
-      </a>
+      <button className="saved-nav" type="button" onClick={() => { onSaved(); setOpen(false); }}><Bookmark size={18} /> <span>Saved</span><b>{savedCount}</b></button>
       <button
         id="menu"
         type="button"
