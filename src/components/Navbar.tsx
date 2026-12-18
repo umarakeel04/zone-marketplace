@@ -7,6 +7,7 @@ const navLinks = [
   ["Listings", "#listings"],
   ["About Marketplace", "#0"],
   ["Vendors", "#1"],
+  ["Customers", "#2"],
   ["ZONE Coins", "#3"],
 ] as const;
 

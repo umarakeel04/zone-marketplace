@@ -1,6 +1,6 @@
 # ZONE Marketplace — React + TypeScript + Vite
 
-A standalone local-business and B2B/B2C marketplace prototype. The original ZONE Marketplace landing page, full-size interactive Canvas globe, animated informational sections, and ZONE Coins preview are retained. The directory has been added between the original jump navigation and informational sections. The sticky gradient scroll-progress header contains marketplace-only navigation. It supports both `/` and `/zonemarketplace/`.
+A standalone local-business and B2B/B2C marketplace prototype. The original ZONE Marketplace landing page, full-size interactive Canvas globe, animated informational sections, and ZONE Coins preview are retained. The directory has been added between the original trust strip and informational sections. The sticky gradient scroll-progress header contains marketplace-only navigation. It supports both `/` and `/zonemarketplace/`.
 
 ## Local development
 

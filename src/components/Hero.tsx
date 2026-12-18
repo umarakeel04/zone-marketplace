@@ -98,14 +98,6 @@ export default function Hero({ query, setQuery, city, setCity, onSearch, onCateg
           <i>✓</i> Only Legit Business
         </b>
       </div>
-      <div className="jump">
-        <a href="#categories">Browse Categories</a>
-        <a href="#listings">Find Businesses</a>
-        <a href="#0">About Market Place</a>
-        <a href="#1">About Vendors</a>
-        <a href="#2">About Customer</a>
-        <a href="#3">ZONE Coins</a>
-      </div>
     </>
   );
 }

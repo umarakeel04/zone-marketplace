@@ -8,6 +8,8 @@ test("category and keyword search with city, locality and business type", async 
   await expect(page.getByRole("heading",{name:"About Vendors"})).toBeVisible();
   await expect(page.getByRole("heading",{name:"About Customer"})).toBeVisible();
   await expect(page.getByRole("heading",{name:"ZONE Coins",exact:true})).toBeVisible();
+  await expect(page.locator(".jump")).toHaveCount(0);
+  await expect(page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Customers",exact:true})).toHaveAttribute("href","#2");
   await expect(page.locator(".category-tile")).toHaveCount(14);
   await expect(page.getByRole("navigation",{name:"Main navigation"}).locator('a[href^="https:"]')).toHaveCount(0);
   await page.getByLabel("Search city").selectOption("Coimbatore");

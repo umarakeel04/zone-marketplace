@@ -6,7 +6,7 @@ body{margin:0;background:#080c20;color:#f7f8ff;font:16px Manrope,Arial,sans-seri
 a,button{color:inherit;cursor:pointer;text-decoration:none;font:inherit;font-weight:650;transition:.24s}
 button{background:none;border:0;padding:0}
 svg{vertical-align:middle}
-header,.hero,.trust,.jump,nav,.word,small,form,.popular,.controls,.trust b,.apps,.social,.legal,.row{display:flex;align-items:center}
+header,.hero,.trust,nav,.word,small,form,.popular,.controls,.trust b,.apps,.social,.legal,.row{display:flex;align-items:center}
 header,.hero,.trust,.legal,.row{justify-content:space-between}
 header,.hero,.story,footer,.trust{padding-inline:var(--pad)}
 .site-header{
@@ -79,8 +79,6 @@ canvas:active{cursor:grabbing}
 #pause{border-radius:50%;border:1px solid #ffffff55;width:30px;height:30px;color:white}
 .trust{border-top:1px solid #ffffff1f;background:#101631;padding-block:28px;justify-content:space-evenly}
 .trust b{gap:12px}.trust i{background:#262e5a;color:#91ddff;font:18px/32px Manrope;width:32px;border-radius:50%;text-align:center}
-.jump{background:white;justify-content:center;gap:5%;padding:24px 4%;border-bottom:1px solid #dddff1;font-size:14px;color:#495377}
-.jump a:hover{color:var(--violet)}
 .story{background:#fff;color:#14193b;padding-block:88px;display:grid;grid-template-columns:39% 55%;gap:6%;align-items:center}
 .story:nth-of-type(3){background:#f1f3ff}
 .story small{color:#6255ce}
@@ -130,7 +128,7 @@ h1{font-size:clamp(40px,12.6vw,77px);margin:18px 0}
 small{font-size:10px;letter-spacing:1.5px}
 .art{width:108%;max-width:540px;margin:0 0 24px}.controls{bottom:0}
 input{font-size:14px;padding-inline:8px}form{padding:6px 6px 6px 11px}form button{font-size:14px;padding:13px}
-.popular{font-size:12px;gap:9px}.trust,.jump{font-size:13px;flex-wrap:wrap;gap:16px}.trust b{gap:5px}.trust i{font:14px/22px Manrope;width:22px}
+.popular{font-size:12px;gap:9px}.trust{font-size:13px;flex-wrap:wrap;gap:16px}.trust b{gap:5px}.trust i{font:14px/22px Manrope;width:22px}
 .rewards .intro{flex-direction:column;gap:26px;align-items:start}.coin{align-self:center}
 }
 @media(max-width:560px){.features,.columns{grid-template-columns:1fr}.feature{padding:20px}.feature h3{display:inline;margin-left:10px;font-size:16px}.feature p{margin-top:10px}.legal{justify-content:start}.controls{font-size:11px}.node{width:11%}}
