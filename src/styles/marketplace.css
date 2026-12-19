@@ -188,3 +188,34 @@ button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:920px){.category-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.directory-layout{grid-template-columns:195px minmax(0,1fr)}.listing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.listing-card{padding:12px}.listing-actions{flex-direction:column}.filter-panel{padding:13px}}
 @media(max-width:800px){.site-header{gap:10px}.saved-nav{padding:8px 10px}#menu{margin-left:7px}.directory-section{padding-top:27px}.directory-layout{display:block}.mobile-filter-toggle{display:inline-flex;flex:none}.filter-panel{display:none;position:static;max-height:none;margin-bottom:16px}.filter-panel.filters-open{display:flex}.listing-actions{flex-direction:row}.category-grid{gap:8px}.category-tile{min-height:112px}.hero-location{font-size:13px;padding:8px 10px}.hero .copy p{margin-bottom:18px}}
 @media(max-width:480px){.site-header .word{font-size:20px;gap:7px}.site-header .word i{width:25px;height:25px}.saved-nav span{display:none}.saved-nav{gap:5px}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.category-tile strong{font-size:12px}.category-tile{padding:10px 5px;min-height:105px}.category-icon{width:38px;height:38px}.category-icon svg{width:21px;height:21px}.listing-grid{grid-template-columns:1fr}.listing-card{padding:16px}.listing-offer{min-height:0}.results-toolbar{gap:6px}.sort-field>span{display:none}.sort-field select{max-width:138px}.demo-notice{font-size:12px}.section-heading p{font-size:14px}.listing-price strong{font-size:16px}}
+
+/* QA enhancements: resilient inputs, clear filter feedback and comparisons. */
+.storage-notice{margin:0;padding:12px var(--pad);background:#fff7e9;border-block:1px solid #f1d7a5;color:#824d12;font-size:14px;line-height:1.5}
+.filter-count{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:6px;background:#e8e2ff;color:#5544ce;font-size:12px;font-weight:800}
+.result-count{min-width:0}
+.active-filters button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.active-filters button svg{flex:none}
+.inline-search button{flex:none}
+.compare-check{display:flex;align-items:center;gap:8px;color:#46536f;font-size:13px;font-weight:650;margin-top:13px;padding-top:12px;border-top:1px solid #e2e6f0;cursor:pointer;line-height:1.4}
+.compare-check input{accent-color:#6959e5;width:16px;height:16px;flex:none;margin:0}
+.compare-check:has(input:disabled){opacity:.55;cursor:not-allowed}
+.comparison-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 14px;padding:13px 15px;border:1px solid #d9d1fa;border-radius:12px;background:#faf9ff;color:#283352}
+.comparison-bar strong{display:flex;align-items:center;gap:8px;color:#5544ce;font-size:14px}
+.comparison-bar p{font-size:12px;margin:4px 0 0;color:#58647f;line-height:1.5}
+.comparison-bar-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.comparison-dialog{width:min(94vw,860px);max-width:94vw}
+.comparison-dialog .dialog-top{align-items:flex-start}
+.comparison-dialog .dialog-top h2{font-size:24px;margin:0 0 5px;letter-spacing:-.04em}
+.comparison-dialog .dialog-top p{font-size:13px;line-height:1.5;margin:0;color:#58647f}
+.compare-scroll{max-width:100%;overflow:auto;border-radius:10px;border:1px solid #dfe4f3;outline-offset:2px}
+.comparison-table{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left;min-width:500px;font-size:13px}
+.comparison-table th,.comparison-table td{padding:12px;border-bottom:1px solid #e2e6f0;vertical-align:top;overflow-wrap:anywhere}
+.comparison-table thead th{background:#f1f3ff;color:#17213c;font-weight:750}
+.comparison-table thead th:first-child,.comparison-table tbody th{width:118px;background:#f7f8fd;color:#46536f}
+.comparison-table thead strong{display:block;margin-top:8px}
+.comparison-table tbody td{color:#34415f}
+.comparison-table tbody tr:last-child>*{border-bottom:0}
+.comparison-table .category-icon{width:36px;height:36px}
+.input-count{font-size:12px;font-weight:500;text-align:right;color:#58647f}
+.enquiry-form [role="alert"]{padding:10px;color:#9a3412;background:#fff3e8;border:1px solid #fed7aa;border-radius:8px}
+@media(max-width:480px){.comparison-bar-actions{width:100%;justify-content:space-between}.comparison-dialog{padding:15px}.comparison-table{min-width:500px}.results-toolbar{align-items:flex-start}.listing-dialog h2{overflow-wrap:anywhere}}
