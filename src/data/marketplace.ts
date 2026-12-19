@@ -87,21 +87,64 @@ const examples: Record<DirectoryCategory, [Seed, Seed]> = {
 };
 export type Listing = Seed & {
   id: string; category: DirectoryCategory; city: string; state: string; locality: string;
-  rating: number; reviews: number; response: string;
+  rating: number; reviews: number; response: string; hours: BusinessHours;
 };
+// Fictional schedules, interpreted in India Standard Time (not actual opening hours).
+export type BusinessHours = { days: readonly number[]; start: number; end: number };
+const everyDay = [0, 1, 2, 3, 4, 5, 6];
+const monSat = [1, 2, 3, 4, 5, 6];
+function sampleHours(category: DirectoryCategory, type: BusinessType): BusinessHours {
+  if (category === "Hotels") return { days: everyDay, start: 0, end: 1440 };
+  if (category === "Restaurants") return { days: everyDay, start: 660, end: 60 };
+  if (type === "Manufacturer" || type === "Wholesaler") return { days: monSat, start: 540, end: 1080 };
+  if (category === "Groceries") return { days: everyDay, start: 480, end: 1260 };
+  return { days: everyDay, start: 600, end: 1140 };
+}
+const indiaClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Kolkata", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+export function getIndiaTime(now = new Date()) {
+  const parts = indiaClock.formatToParts(now);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(p => p.type === type)?.value;
+  return { day: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(part("weekday") ?? ""),
+    minute: Number(part("hour")) * 60 + Number(part("minute")) };
+}
+export function isOpenAt(hours: BusinessHours, time: ReturnType<typeof getIndiaTime>): boolean {
+  const { day, minute } = time;
+  if (hours.start < hours.end)
+    return hours.days.includes(day) && minute >= hours.start && minute < hours.end;
+  // Overnight shift: the early-morning portion belongs to the previous day.
+  if (hours.start > hours.end)
+    return (hours.days.includes(day) && minute >= hours.start) ||
+      (hours.days.includes((day + 6) % 7) && minute < hours.end);
+  return false;
+}
+export function isOpenNow(listing: Listing, now = new Date()): boolean {
+  return isOpenAt(listing.hours, getIndiaTime(now));
+}
+function clockLabel(minutes: number) {
+  const h = Math.floor(minutes / 60) % 24;
+  return `${h % 12 || 12}:${String(minutes % 60).padStart(2,"0")} ${h < 12 ? "AM" : "PM"}`;
+}
+export function formatBusinessHours(hours: BusinessHours) {
+  const days = hours.days.length === 7 ? "Daily" : "Mon–Sat";
+  return hours.start === 0 && hours.end === 1440
+    ? "24 hours · daily"
+    : `${days} · ${clockLabel(hours.start)}–${clockLabel(hours.end)} IST`;
+}
 // Every listing is fictional. No real business address, contact number or verification is provided.
 export const listings: Listing[] = [0, 1].flatMap(variant =>
   cities.flatMap((city, cityIndex) => directoryCategories.map((cat, catIndex) => {
     const seed = examples[cat.name][variant];
     const n = cityIndex * 13 + catIndex * 7 + variant * 11;
-    return { ...seed, id: `demo-${cityIndex}-${catIndex}-${variant}`, name: `${seed.name} · ${city.name}`, category: cat.name, city: city.name, state: city.state, locality: city.areas[(catIndex + variant * 2) % city.areas.length], rating: (37 + n % 13) / 10, reviews: 12 + (n * 19) % 187, response: ["Within an hour","Same day","Within 24 hours"][n % 3] };
+    return { ...seed, id: `demo-${cityIndex}-${catIndex}-${variant}`, name: `${seed.name} · ${city.name}`, category: cat.name, city: city.name, state: city.state, locality: city.areas[(catIndex + variant * 2) % city.areas.length], rating: (37 + n % 13) / 10, reviews: 12 + (n * 19) % 187, response: ["Within an hour","Same day","Within 24 hours"][n % 3], hours: sampleHours(cat.name, seed.type) };
   }))
 );
 
 export type Filters = {
-  query: string; city: string; locality: string; category: string; type: string; minRating: boolean; sort: "recommended" | "rating" | "reviews" | "name"; savedOnly: boolean;
+  query: string; city: string; locality: string; category: string; type: string; minRating: boolean; openNow: boolean; sort: "recommended" | "rating" | "reviews" | "name"; savedOnly: boolean;
 };
-export const initialFilters: Filters = { query: "", city: "", locality: "", category: "", type: "", minRating: false, sort: "recommended", savedOnly: false };
+export const initialFilters: Filters = { query: "", city: "", locality: "", category: "", type: "", minRating: false, openNow: false, sort: "recommended", savedOnly: false };
 export const MAX_QUERY_LENGTH = 120;
 export const MAX_COMPARE = 3;
 export const tidyQuery = (value: string) => value.trim().replace(/\s+/gu, " ").slice(0, MAX_QUERY_LENGTH).trim();
@@ -118,18 +161,20 @@ const searchIndex = new Map(listings.map(listing => {
     ...listing.products, listing.description, listing.type, listing.city, listing.locality,
     listing.state].join(" "))] as const;
 }));
-export function filterListings(filters: Filters, savedIds: string[] = []) {
+export function filterListings(filters: Filters, savedIds: string[] = [], now = new Date()) {
   const query = tidyQuery(filters.query);
   const tokens = [...new Set(words(query).filter(token => !stopWords.has(token)))];
   // An explicitly non-empty but meaningless query is not the same as an empty search.
   if (query && !tokens.length) return [];
   const saved = new Set(savedIds);
+  const clock = getIndiaTime(now);
   const matches = listings.filter(listing =>
     (!filters.city || listing.city === filters.city) &&
     (!filters.locality || listing.locality === filters.locality) &&
     (!filters.category || listing.category === filters.category) &&
     (!filters.type || listing.type === filters.type) &&
     (!filters.minRating || listing.rating >= 4) &&
+    (!filters.openNow || isOpenAt(listing.hours, clock)) &&
     (!filters.savedOnly || saved.has(listing.id)) &&
     tokens.every(token => searchIndex.get(listing.id)!.some(term =>
       term === token || (token.length >= 3 && term.startsWith(token))))
@@ -145,4 +190,14 @@ export function toggleComparison(ids: string[], id: string): string[] {
   if (ids.includes(id)) return ids.filter(value => value !== id);
   if (ids.length >= MAX_COMPARE || !listings.some(listing => listing.id === id)) return ids;
   return [...ids, id];
+}
+
+/** Guided sourcing uses the same exact matching rules as the directory. */
+export type Requirement = { product: string; city: string; category: string; quantity: string };
+export function matchRequirement(requirement: Requirement): Listing[] {
+  const product = tidyQuery(requirement.product);
+  if (!product || requirement.product.length > MAX_QUERY_LENGTH || requirement.quantity.length > 80) return [];
+  if (requirement.city && !cities.some(city => city.name === requirement.city)) return [];
+  if (requirement.category && !directoryCategories.some(cat => cat.name === requirement.category)) return [];
+  return filterListings({ ...initialFilters, query: product, city: requirement.city, category: requirement.category, sort: "rating" });
 }
