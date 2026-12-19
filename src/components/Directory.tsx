@@ -1,6 +1,6 @@
-import { Bookmark, Check, ChevronDown, Filter, MapPin, Search, Star, X, MessageSquare, Store, SlidersHorizontal, Scale } from "lucide-react";
+import { Bookmark, Check, ChevronDown, Filter, MapPin, Search, Star, X, MessageSquare, Store, SlidersHorizontal, Scale, Clock } from "lucide-react";
 import { useEffect, useState, useMemo, useRef } from "react";
-import { businessTypes, cities, directoryCategories, filterListings, listings, MAX_QUERY_LENGTH, MAX_COMPARE, tidyQuery, toggleComparison, type DirectoryCategory, type Filters, type Listing } from "../data/marketplace";
+import { businessTypes, cities, directoryCategories, filterListings, listings, MAX_QUERY_LENGTH, MAX_COMPARE, tidyQuery, toggleComparison, isOpenNow, formatBusinessHours, type DirectoryCategory, type Filters, type Listing } from "../data/marketplace";
 import CategoryIcon from "./CategoryIcon";
 import CompareDialog from "./CompareDialog";
 import { MAX_REQUIREMENT_LENGTH, MAX_QUANTITY_LENGTH, saveDemoEnquiry, validateEnquiry } from "../utils/storage";
@@ -16,12 +16,17 @@ export function CategoryGrid({category,city,onCategory}:{category:string; city:s
 function SelectField({label, value, onChange, options, empty}:{label:string;value:string;onChange:(v:string)=>void;options:readonly string[];empty:string}) {
   return <label className="filter-field"><span>{label}</span><span className="select-wrap"><select aria-label={label} value={value} onChange={e=>onChange(e.target.value)}><option value="">{empty}</option>{options.map(o=><option key={o}>{o}</option>)}</select><ChevronDown size={16}/></span></label>;
 }
-function ListingCard({listing,saved,onSave,onOpen,compared,compareFull,onCompare}:{listing:Listing;saved:boolean;onSave:()=>void;onOpen:(enquiry:boolean)=>void;compared:boolean;compareFull:boolean;onCompare:()=>void}) {
+function OpeningHours({listing,now=new Date(),detail=false}:{listing:Listing;now?:Date;detail?:boolean}) {
+  const open = isOpenNow(listing,now);
+  return <div className={`opening-hours ${detail?"hours-detail":""}`}><span className={`opening-status ${open?"is-open":"is-closed"}`}><Clock size={14}/>{open?"Open now":"Closed now"}</span><span>{detail?formatBusinessHours(listing.hours):"Sample hours · IST"}</span></div>;
+}
+function ListingCard({listing,saved,onSave,onOpen,compared,compareFull,onCompare,now}:{listing:Listing;now:Date;saved:boolean;onSave:()=>void;onOpen:(enquiry:boolean)=>void;compared:boolean;compareFull:boolean;onCompare:()=>void}) {
   return <article className="listing-card" data-id={listing.id} data-category={listing.category} data-city={listing.city}>
     <div className="listing-header"><CategoryIcon category={listing.category}/><div className="listing-type"><span>{listing.category}</span><span>{listing.type}</span></div><button className={`save-button ${saved?"is-saved":""}`} onClick={onSave} aria-label={`${saved?"Remove saved":"Save"} ${listing.name}`} aria-pressed={saved}><Bookmark size={20} fill={saved?"currentColor":"none"}/></button></div>
     <button className="listing-name" onClick={()=>onOpen(false)}>{listing.name.split(" · ")[0]}</button>
     <div className="listing-location"><MapPin size={15}/>{listing.locality}, {listing.city}</div>
     <div className="listing-rating"><span><Star size={14} fill="currentColor"/> {listing.rating.toFixed(1)}</span><span className="muted">{listing.reviews} sample reviews</span></div>
+    <OpeningHours listing={listing} now={now}/>
     <p className="listing-offer">{listing.offer}</p>
     <div className="product-tags">{listing.products.slice(0,3).map(p=><span key={p}>{p}</span>)}</div>
     <div className="listing-price"><div><span>Indicative price</span><strong>{listing.price}</strong></div>{listing.moq&&<span className="moq">MOQ {listing.moq}</span>}</div>
@@ -31,6 +36,8 @@ function ListingCard({listing,saved,onSave,onOpen,compared,compareFull,onCompare
 }
 export function Directory({filters,setFilters,savedIds,onSave,onOpen,onReset}:{filters:Filters;setFilters:(f:Filters)=>void;savedIds:string[];onSave:(id:string)=>void;onOpen:(listing:Listing,enquiry:boolean)=>void;onReset:()=>void}) {
   const [visibleCount,setVisibleCount]=useState(9);
+  const [now,setNow]=useState(()=>new Date());
+  useEffect(()=>{const interval=window.setInterval(()=>setNow(new Date()),15000);return ()=>window.clearInterval(interval);},[]);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [localQuery,setLocalQuery]=useState(filters.query);
   const [compareIds,setCompareIds]=useState<string[]>([]);
@@ -38,10 +45,10 @@ export function Directory({filters,setFilters,savedIds,onSave,onOpen,onReset}:{f
   const comparedBusinesses=compareIds.flatMap(id=>listings.filter(l=>l.id===id));
   useEffect(()=>{setLocalQuery(filters.query)},[filters.query]);
   useEffect(()=>{setVisibleCount(9)},[filters]);
-  const results=useMemo(()=>filterListings(filters,savedIds),[filters,savedIds]);
+  const results=useMemo(()=>filterListings(filters,savedIds,now),[filters,savedIds,now]);
   const update=(patch:Partial<Filters>)=>setFilters({...filters,...patch});
   const areas=cities.find(c=>c.name===filters.city)?.areas ?? [];
-  const activeCount=[filters.query,filters.city,filters.locality,filters.category,filters.type,filters.minRating,filters.savedOnly,filters.sort!=="recommended"].filter(Boolean).length;
+  const activeCount=[filters.query,filters.city,filters.locality,filters.category,filters.type,filters.minRating,filters.openNow,filters.savedOnly,filters.sort!=="recommended"].filter(Boolean).length;
   const active=activeCount>0;
   function resetAll(){setLocalQuery("");onReset();}
   const sortLabel={recommended:"Recommended",rating:"Top rated",reviews:"Most reviewed",name:"Name A–Z"}[filters.sort];
@@ -56,11 +63,13 @@ export function Directory({filters,setFilters,savedIds,onSave,onOpen,onReset}:{f
         <SelectField label="Category" value={filters.category} onChange={category=>update({category})} options={directoryCategories.map(c=>c.name)} empty="All categories"/>
         <SelectField label="Business type" value={filters.type} onChange={type=>update({type})} options={businessTypes} empty="All business types"/>
         <label className="check-field"><input type="checkbox" checked={filters.minRating} onChange={e=>update({minRating:e.target.checked})}/> Sample rating 4.0+</label>
+        <label className="check-field"><input type="checkbox" checked={filters.openNow} onChange={e=>update({openNow:e.target.checked})}/> Open now (sample hours)</label>
         <label className="check-field"><input type="checkbox" checked={filters.savedOnly} onChange={e=>update({savedOnly:e.target.checked})}/> Saved businesses only</label>
         <div className="filter-demo"><span className="demo-dot"/> Demo data only. Prices and ratings are illustrative.</div>
       </aside>
       <div className="results-main">
         <div className="results-toolbar"><span role="status" className="result-count"><strong>{results.length}</strong> {results.length===1?"result":"results"}{filters.query&&<> for “{filters.query}”</>}</span><label className="sort-field"><span>Sort by</span><select aria-label="Sort listings" value={filters.sort} onChange={e=>update({sort:e.target.value as Filters["sort"]})}><option value="recommended">Recommended</option><option value="rating">Top rated</option><option value="reviews">Most reviewed</option><option value="name">Name A–Z</option></select><ChevronDown size={15}/></label></div>
+        <div className="discovery-quick-filters"><button type="button" aria-pressed={filters.openNow} onClick={()=>update({openNow:!filters.openNow})}><Clock size={16}/> Open now <span>· sample</span></button><button type="button" aria-pressed={filters.minRating} onClick={()=>update({minRating:!filters.minRating})}><Star size={16}/> 4.0+ rated</button></div>
         {active&&<div className="active-filters">
           {filters.query&&<button aria-label="Remove keyword filter" onClick={()=>{setLocalQuery("");update({query:""});}}>{filters.query}<X size={13}/></button>}
           {filters.city&&<button aria-label="Remove city filter" onClick={()=>update({city:"",locality:""})}>{filters.city}<X size={13}/></button>}
@@ -68,6 +77,7 @@ export function Directory({filters,setFilters,savedIds,onSave,onOpen,onReset}:{f
           {filters.category&&<button aria-label="Remove category filter" onClick={()=>update({category:""})}>{filters.category}<X size={13}/></button>}
           {filters.type&&<button aria-label="Remove business type filter" onClick={()=>update({type:""})}>{filters.type}<X size={13}/></button>}
           {filters.minRating&&<button aria-label="Remove rating filter" onClick={()=>update({minRating:false})}>4.0+ rating<X size={13}/></button>}
+          {filters.openNow&&<button aria-label="Remove open now filter" onClick={()=>update({openNow:false})}>Open now<X size={13}/></button>}
           {filters.savedOnly&&<button aria-label="Remove saved filter" onClick={()=>update({savedOnly:false})}>Saved<X size={13}/></button>}
           {filters.sort!=="recommended"&&<button aria-label="Remove sort" onClick={()=>update({sort:"recommended"})}>{sortLabel}<X size={13}/></button>}
           <button onClick={resetAll} className="clear-filters">Clear all</button>
@@ -76,17 +86,17 @@ export function Directory({filters,setFilters,savedIds,onSave,onOpen,onReset}:{f
           <div><strong><Scale size={18}/> {compareIds.length} of {MAX_COMPARE} selected</strong><p>{compareIds.length===MAX_COMPARE?"Maximum reached. Remove a selection to choose another.":compareIds.length===1?"Select one more business to compare.":"Compare listings across categories and cities."}</p></div>
           <div className="comparison-bar-actions"><button className="text-button" onClick={()=>setCompareIds([])}>Clear comparison</button><button className="primary-button" disabled={compareIds.length<2} onClick={()=>setCompareOpen(true)}>Compare businesses</button></div>
         </div>}
-        {results.length ? <><div className="listing-grid">{results.slice(0,visibleCount).map(l=><ListingCard key={l.id} listing={l} saved={savedIds.includes(l.id)} compared={compareIds.includes(l.id)} compareFull={compareIds.length>=MAX_COMPARE} onCompare={()=>setCompareIds(ids=>toggleComparison(ids,l.id))} onSave={()=>onSave(l.id)} onOpen={enquiry=>onOpen(l,enquiry)}/>)}</div><div className="load-more"><span>Showing {Math.min(visibleCount,results.length)} of {results.length}</span>{visibleCount<results.length&&<button className="secondary-button" onClick={()=>setVisibleCount(n=>n+9)}>Load more listings</button>}</div></> : <div className="empty-results"><Search size={32}/><h3>{filters.savedOnly?"No saved matches":"No matching listings"}</h3><p>{filters.savedOnly?"Save a business using the bookmark button, or remove your other filters.":"Try another keyword, choose a different city or clear your filters."}</p><button className="primary-button" onClick={resetAll}>Browse all businesses</button></div>}
+        {results.length ? <><div className="listing-grid">{results.slice(0,visibleCount).map(l=><ListingCard key={l.id} listing={l} now={now} saved={savedIds.includes(l.id)} compared={compareIds.includes(l.id)} compareFull={compareIds.length>=MAX_COMPARE} onCompare={()=>setCompareIds(ids=>toggleComparison(ids,l.id))} onSave={()=>onSave(l.id)} onOpen={enquiry=>onOpen(l,enquiry)}/>)}</div><div className="load-more"><span>Showing {Math.min(visibleCount,results.length)} of {results.length}</span>{visibleCount<results.length&&<button className="secondary-button" onClick={()=>setVisibleCount(n=>n+9)}>Load more listings</button>}</div></> : <div className="empty-results"><Search size={32}/><h3>{filters.savedOnly?"No saved matches":"No matching listings"}</h3><p>{filters.savedOnly?"Save a business using the bookmark button, or remove your other filters.":"Try another keyword, choose a different city or clear your filters."}</p><button className="primary-button" onClick={resetAll}>Browse all businesses</button></div>}
       </div>
     </div>
     {compareOpen&&<CompareDialog businesses={comparedBusinesses} onClose={()=>setCompareOpen(false)}/>}
   </section>;
 }
-export function ListingDialog({listing,initialEnquiry,onClose,saved,onSave}:{listing:Listing;initialEnquiry:boolean;onClose:()=>void;saved:boolean;onSave:()=>void}) {
+export function ListingDialog({listing,initialEnquiry,initialMessage="",initialQuantity="",onClose,saved,onSave}:{listing:Listing;initialEnquiry:boolean;initialMessage?:string;initialQuantity?:string;onClose:()=>void;saved:boolean;onSave:()=>void}) {
   const ref=useRef<HTMLDialogElement>(null);
   const [enquiry,setEnquiry]=useState(initialEnquiry);
-  const [message,setMessage]=useState("");
-  const [quantity,setQuantity]=useState("");
+  const [message,setMessage]=useState(initialMessage);
+  const [quantity,setQuantity]=useState(initialQuantity);
   const [confirmation,setConfirmation]=useState("");
   const [storageError,setStorageError]=useState<"invalid"|"corrupt"|"unavailable"|null>(null);
   const [submissionId]=useState(()=>`DEMO-${globalThis.crypto?.randomUUID?.().toUpperCase() ?? Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,10).toUpperCase()}`);
@@ -106,6 +116,7 @@ export function ListingDialog({listing,initialEnquiry,onClose,saved,onSave}:{lis
     <div className="dialog-top"><span className="demo-label"><span className="demo-dot"/> Fictional listing</span><button aria-label="Close details" className="save-button" onClick={()=>ref.current?.close()}><X/></button></div>
     <div className="dialog-business"><CategoryIcon category={listing.category}/><div><h2>{listing.name.split(" · ")[0]}</h2><p><MapPin size={15}/> {listing.locality}, {listing.city}, {listing.state}</p></div></div>
     <div className="dialog-metadata"><span><Store size={16}/>{listing.type}</span><span><Star size={16}/>{listing.rating.toFixed(1)} · {listing.reviews} sample reviews</span></div>
+    <OpeningHours listing={listing} detail/><p className="hours-disclaimer">Illustrative schedule, not real business availability.</p>
     <p>{listing.description}</p>
     <h3>Products & services</h3><div className="product-tags">{listing.products.map(p=><span key={p}>{p}</span>)}</div>
     <div className="dialog-price"><div><span>Illustrative price</span><strong>{listing.price}</strong></div>{listing.moq&&<div><span>Minimum order</span><strong>{listing.moq}</strong></div>}</div>
