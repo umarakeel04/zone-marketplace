@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cities, directoryCategories, businessTypes, filterListings, initialFilters, listings, tidyQuery, toggleComparison, MAX_QUERY_LENGTH } from "../../src/data/marketplace.ts";
+import { cities, directoryCategories, businessTypes, filterListings, initialFilters, listings, tidyQuery, toggleComparison, MAX_QUERY_LENGTH, matchRequirement, getIndiaTime, isOpenAt, isOpenNow, formatBusinessHours } from "../../src/data/marketplace.ts";
 import type { Filters } from "../../src/data/marketplace.ts";
 const search = (overrides: Partial<Filters> = {}, saved: string[] = []) => filterListings({...initialFilters,...overrides},saved);
 const ids = (values: typeof listings) => values.map(l=>l.id);
@@ -100,4 +100,62 @@ test("COMP-02: compare cap is three and removal permits replacement",()=>{
   assert.deepEqual(toggleComparison(first,fourth),first);
   const removed=toggleComparison(first,first[0]);
   assert.deepEqual(toggleComparison(removed,fourth),[...first.slice(1),fourth]);
+});
+
+test("REQ-01: requirement matches exact city/category/product and ranks by rating",()=>{
+  const found=matchRequirement({product:"  LAPTOPS ",city:"Coimbatore",category:"Electronics",quantity:"10 units"});
+  assert.equal(found.length,1);
+  assert.equal(found[0].name,"Pixelnest Electronics · Coimbatore");
+  assert.equal(matchRequirement({product:"laptops",city:"",category:"Electronics",quantity:""}).length,6);
+});
+test("REQ-02: invalid, whitespace, unknown and contradictory requirements never match",()=>{
+  for(const product of ["","  ","!!!","no-such-item","x".repeat(121)]) assert.deepEqual(matchRequirement({product,city:"",category:"",quantity:""}),[]);
+  assert.deepEqual(matchRequirement({product:"laptops",city:"Chennai",category:"Groceries",quantity:""}),[]);
+  assert.deepEqual(matchRequirement({product:"laptops",city:"unknown",category:"",quantity:""}),[]);
+  assert.deepEqual(matchRequirement({product:"laptops",city:"",category:"unknown",quantity:""}),[]);
+});
+test("REQ-03: quantity is optional and limited; ordering and source remain unchanged",()=>{
+  const base={product:"rice",city:"",category:"Groceries",quantity:""};
+  const expected=matchRequirement(base);
+  assert.ok(expected.length>3);
+  assert.deepEqual(matchRequirement({...base,quantity:"5 kg"}),expected);
+  assert.deepEqual(matchRequirement({...base,quantity:"q".repeat(80)}),expected);
+  assert.deepEqual(matchRequirement({...base,quantity:"q".repeat(81)}),[]);
+  assert.ok(expected.every((l,i)=>!i||expected[i-1].rating>=l.rating));
+});
+test("HOUR-01: local business time uses IST independently of user's device timezone",()=>{
+  assert.deepEqual(getIndiaTime(new Date("2026-12-19T18:45:00Z")),{day:0,minute:15});
+  assert.deepEqual(getIndiaTime(new Date("2026-12-19T03:30:00Z")),{day:6,minute:540});
+});
+test("HOUR-02: exact open/close boundary, closed days and Sunday",()=>{
+  const h={days:[1,2,3,4,5,6],start:540,end:1080};
+  assert.equal(isOpenAt(h,{day:6,minute:539}),false);
+  assert.equal(isOpenAt(h,{day:6,minute:540}),true);
+  assert.equal(isOpenAt(h,{day:6,minute:1079}),true);
+  assert.equal(isOpenAt(h,{day:6,minute:1080}),false);
+  assert.equal(isOpenAt(h,{day:0,minute:600}),false);
+});
+test("HOUR-03: overnight and midnight boundary across days",()=>{
+  const h={days:[6],start:660,end:60};
+  assert.equal(isOpenAt(h,{day:6,minute:660}),true);
+  assert.equal(isOpenAt(h,{day:6,minute:1439}),true);
+  assert.equal(isOpenAt(h,{day:0,minute:0}),true);
+  assert.equal(isOpenAt(h,{day:0,minute:59}),true);
+  assert.equal(isOpenAt(h,{day:0,minute:60}),false);
+  assert.equal(isOpenAt(h,{day:1,minute:30}),false);
+});
+test("HOUR-04: fictional hotels open 24 hours, sample schedules display relevant time",()=>{
+  const hotel=listings.find(l=>l.category==="Hotels")!;
+  assert.equal(formatBusinessHours(hotel.hours),"24 hours · daily");
+  for(const date of ["2026-12-19T18:30:00Z","2026-12-20T10:00:00Z"]) assert.equal(isOpenNow(hotel,new Date(date)),true);
+  const grocery=listings.find(l=>l.category==="Groceries")!;
+  assert.equal(formatBusinessHours(grocery.hours),"Daily · 8:00 AM–9:00 PM IST");
+});
+test("HOUR-05: open-now combines with category/city, yields accurate results at night",()=>{
+  const now=new Date("2026-12-20T20:30:00Z"); // Monday 02:00 IST
+  const filters={...initialFilters,city:"Coimbatore",openNow:true};
+  assert.equal(filterListings(filters,[],now).length,2);
+  assert.ok(filterListings(filters,[],now).every(l=>l.category==="Hotels"&&isOpenNow(l,now)));
+  assert.equal(filterListings({...filters,category:"Electronics"},[],now).length,0);
+  assert.equal(filterListings({...filters,openNow:false},[],now).length,28);
 });
