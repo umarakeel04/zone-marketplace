@@ -1,0 +1,55 @@
+/** Browser-local demo storage; never sends user input to a server. */
+export const SAVED_KEY = "zone-marketplace-saved";
+export const ENQUIRIES_KEY = "zone-marketplace-enquiries";
+export const MAX_REQUIREMENT_LENGTH = 500;
+export const MAX_QUANTITY_LENGTH = 80;
+
+type Store = Pick<Storage, "getItem" | "setItem">;
+export type SavedState = { ids: string[]; available: boolean };
+
+export function readSavedIds(store: Store, validIds: Iterable<string>): SavedState {
+  const valid = new Set(validIds);
+  let raw: string | null;
+  try { raw = store.getItem(SAVED_KEY); } catch { return { ids: [], available: false }; }
+  try {
+    const value: unknown = JSON.parse(raw ?? "[]");
+    const ids = Array.isArray(value)
+      ? [...new Set(value.filter((id): id is string => typeof id === "string" && valid.has(id)))]
+      : [];
+    return { ids, available: true };
+  } catch { return { ids: [], available: true }; }
+}
+
+export function writeSavedIds(store: Store, ids: string[]): boolean {
+  try { store.setItem(SAVED_KEY, JSON.stringify([...new Set(ids)])); return true; }
+  catch { return false; }
+}
+
+export type DemoEnquiry = { id: string; listingId: string; message: string; quantity: string; createdAt: string };
+export type EnquiryResult = { ok: true; record: DemoEnquiry } | { ok: false; error: "invalid" | "corrupt" | "unavailable" };
+function isEnquiry(value: unknown): value is DemoEnquiry {
+  if (typeof value !== "object" || value === null) return false;
+  const record = value as Partial<DemoEnquiry>;
+  return typeof record.id === "string" && typeof record.listingId === "string" &&
+    typeof record.message === "string" && typeof record.quantity === "string" &&
+    typeof record.createdAt === "string";
+}
+export function validateEnquiry(message: string, quantity: string): boolean {
+  return Boolean(message.trim()) && message.length <= MAX_REQUIREMENT_LENGTH && quantity.length <= MAX_QUANTITY_LENGTH;
+}
+export function saveDemoEnquiry(store: Store, listingId: string, message: string, quantity: string, id: string, createdAt: string): EnquiryResult {
+  if (!listingId || !id || !validateEnquiry(message, quantity)) return { ok: false, error: "invalid" };
+  let raw: string | null;
+  try { raw = store.getItem(ENQUIRIES_KEY); } catch { return { ok: false, error: "unavailable" }; }
+  let previous: unknown;
+  try { previous = JSON.parse(raw ?? "[]"); } catch { return { ok: false, error: "corrupt" }; }
+  if (!Array.isArray(previous) || !previous.every(isEnquiry)) return { ok: false, error: "corrupt" };
+  // Idempotent for repeat submissions of the same record reference.
+  const existing = previous.find(record => record.id === id);
+  if (existing) return existing.listingId === listingId && existing.message === message.trim() && existing.quantity === quantity.trim()
+    ? { ok: true, record: existing } : { ok: false, error: "invalid" };
+  const record = { id, listingId, message: message.trim(), quantity: quantity.trim(), createdAt };
+  try { store.setItem(ENQUIRIES_KEY, JSON.stringify([...previous, record])); }
+  catch { return { ok: false, error: "unavailable" }; }
+  return { ok: true, record };
+}
