@@ -4,7 +4,7 @@ A standalone local-business and B2B/B2C marketplace prototype. The original ZONE
 
 ## Local development
 
-Use Node.js 22 LTS or a compatible newer version. From the folder containing `package.json`:
+Use an up-to-date Node.js 22 LTS (at least 22.6) or a newer compatible version. From the folder containing `package.json`:
 
 ```sh
 npm ci
@@ -23,9 +23,10 @@ Static hosting serves `dist/`, including both entry HTML files and bundled asset
 ## Features
 
 - 14 categories and 168 explicitly fictional businesses, spanning Coimbatore, Chennai, Bengaluru, Hyderabad, Mumbai and Delhi.
-- Category tiles, keyword and city search, locality/business type/rating filters, sorting, result counts and load more.
+- Category tiles, normalized keyword and city search, locality/business type/rating filters, removable filter chips, sorting, result counts and load more.
+- Side-by-side comparison of two or three listings, preserved across filters until cleared or the page is refreshed.
 - Listing details, product/service tags, illustrative prices, sample ratings and minimum order quantities.
-- Bookmarks saved to browser local storage and a simulated enquiry form that saves a local demo record. Neither sends anything to a real business.
+- Robust bookmarks saved to browser local storage and a validated simulated enquiry form with duplicate-submit protection that saves a local demo record. Neither sends anything to a real business.
 - Responsive navigation and filters, accessible keyboard controls, empty states and sticky scroll progress.
 
 ## Source guide
@@ -34,6 +35,8 @@ Static hosting serves `dist/`, including both entry HTML files and bundled asset
 - `src/data/marketplace.ts`: category definitions, sample city/locality data, seed records, typed filters and pure filter/sort function.
 - `src/components/Hero.tsx`: main keyword/city search and globe.
 - `src/components/Directory.tsx`: category grid, filters, listings, details and enquiry.
+- `src/components/CompareDialog.tsx`: responsive, accessible comparison table.
+- `src/utils/storage.ts`: defensive bookmark and enquiry persistence.
 - `src/components/CategoryIcon.tsx`: category identity icons.
 - `src/components/Navbar.tsx`: sticky header, scroll progress and standalone navigation.
 - `src/components/Footer.tsx`: marketplace-only footer.
@@ -43,12 +46,14 @@ Static hosting serves `dist/`, including both entry HTML files and bundled asset
 ## Test
 
 ```sh
-npm run typecheck
+npm run build
+npm run test:unit
 npx playwright install chromium
-npm test
+npm run test:e2e -- --reporter=html
+npx playwright show-report
 ```
 
-Tests cover filters, category selection, bookmark persistence, enquiries, result states, load more, sticky header and mobile navigation. Set the optional `CHROMIUM_PATH` environment variable for a preinstalled Chromium binary.
+Run `npm test` for build, unit and end-to-end tests together. The 27 unit tests cover search, all category-city combinations, filters, sorting, comparison and storage edge cases. The 17 browser cases cover the full UI flows including mobile navigation, sticky header, and error handling. Set the optional `CHROMIUM_PATH` environment variable for a preinstalled Chromium binary. See [test cases and QA report](docs/TEST_CASES.md) for expected results, observed results and pending checks.
 
 ## Demo scope
 
