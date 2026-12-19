@@ -102,23 +102,47 @@ export type Filters = {
   query: string; city: string; locality: string; category: string; type: string; minRating: boolean; sort: "recommended" | "rating" | "reviews" | "name"; savedOnly: boolean;
 };
 export const initialFilters: Filters = { query: "", city: "", locality: "", category: "", type: "", minRating: false, sort: "recommended", savedOnly: false };
-const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const singular = (word:string) => word.endsWith("ies") && word.length > 4 ? word.slice(0,-3)+"y" : word.endsWith("s") && !word.endsWith("ss") && word.length > 3 ? word.slice(0,-1) : word;
+export const MAX_QUERY_LENGTH = 120;
+export const MAX_COMPARE = 3;
+export const tidyQuery = (value: string) => value.trim().replace(/\s+/gu, " ").slice(0, MAX_QUERY_LENGTH).trim();
+const normalize = (value: string) => value.normalize("NFKD").toLowerCase()
+  .replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const singular = (word: string) => word.endsWith("ies") && word.length > 4
+  ? word.slice(0, -3) + "y"
+  : word.endsWith("s") && !word.endsWith("ss") && word.length > 3 ? word.slice(0, -1) : word;
+const words = (value: string) => normalize(value).split(" ").filter(Boolean).map(singular);
+const stopWords = new Set(["and", "in", "for", "the", "a", "an", "of"]);
+const searchIndex = new Map(listings.map(listing => {
+  const cat = directoryCategories.find(c => c.name === listing.category)!;
+  return [listing.id, words([listing.name, listing.category, ...cat.aliases, listing.offer,
+    ...listing.products, listing.description, listing.type, listing.city, listing.locality,
+    listing.state].join(" "))] as const;
+}));
 export function filterListings(filters: Filters, savedIds: string[] = []) {
-  const tokens = normalize(filters.query).split(" ").filter(Boolean).map(singular);
-  const matches = listings.filter(listing => {
-    const cat = directoryCategories.find(c => c.name === listing.category)!;
-    const terms = normalize([listing.name, listing.category, ...cat.aliases, listing.offer, ...listing.products, listing.description, listing.type, listing.city, listing.locality, listing.state].join(" ")).split(" ").map(singular);
-    return (!filters.city || listing.city === filters.city) &&
-      (!filters.locality || listing.locality === filters.locality) &&
-      (!filters.category || listing.category === filters.category) &&
-      (!filters.type || listing.type === filters.type) &&
-      (!filters.minRating || listing.rating >= 4) &&
-      (!filters.savedOnly || savedIds.includes(listing.id)) &&
-      tokens.every(token => terms.some(term=>term===token || (token.length>=5&&term.startsWith(token))));
-  });
+  const query = tidyQuery(filters.query);
+  const tokens = [...new Set(words(query).filter(token => !stopWords.has(token)))];
+  // An explicitly non-empty but meaningless query is not the same as an empty search.
+  if (query && !tokens.length) return [];
+  const saved = new Set(savedIds);
+  const matches = listings.filter(listing =>
+    (!filters.city || listing.city === filters.city) &&
+    (!filters.locality || listing.locality === filters.locality) &&
+    (!filters.category || listing.category === filters.category) &&
+    (!filters.type || listing.type === filters.type) &&
+    (!filters.minRating || listing.rating >= 4) &&
+    (!filters.savedOnly || saved.has(listing.id)) &&
+    tokens.every(token => searchIndex.get(listing.id)!.some(term =>
+      term === token || (token.length >= 3 && term.startsWith(token))))
+  );
   if (filters.sort === "rating") matches.sort((a,b) => b.rating - a.rating || b.reviews - a.reviews);
-  if (filters.sort === "reviews") matches.sort((a,b) => b.reviews - a.reviews);
+  if (filters.sort === "reviews") matches.sort((a,b) => b.reviews - a.reviews || b.rating - a.rating);
   if (filters.sort === "name") matches.sort((a,b) => a.name.localeCompare(b.name));
   return matches;
+}
+
+// Keep comparisons independent of the current filters, but never add a fourth or an unknown listing.
+export function toggleComparison(ids: string[], id: string): string[] {
+  if (ids.includes(id)) return ids.filter(value => value !== id);
+  if (ids.length >= MAX_COMPARE || !listings.some(listing => listing.id === id)) return ids;
+  return [...ids, id];
 }
