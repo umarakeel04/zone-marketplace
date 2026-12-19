@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BadgeCheck, MapPin, ChevronDown, Search } from "lucide-react";
 import Globe from "./Globe";
 import { popularCategories } from "../data/categories";
-import { cities, type DirectoryCategory } from "../data/marketplace";
+import { cities, MAX_QUERY_LENGTH, type DirectoryCategory } from "../data/marketplace";
 
 const searchHints = ["Laptops and accessories", "Fresh groceries", "Gifts and flowers", "Industrial pumps", "Home services"];
 
@@ -63,6 +63,7 @@ export default function Hero({ query, setQuery, city, setCity, onSearch, onCateg
             <Search aria-hidden="true" />
             <input
               type="search"
+              maxLength={MAX_QUERY_LENGTH}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => setFocused(true)}
