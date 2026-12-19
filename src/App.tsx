@@ -7,30 +7,39 @@ import StorySection from "./components/StorySection";
 import ZoneCoins from "./components/ZoneCoins";
 import { stories } from "./data/stories";
 import { CategoryGrid, Directory, ListingDialog } from "./components/Directory";
-import { initialFilters, listings, type DirectoryCategory, type Filters, type Listing } from "./data/marketplace";
+import { initialFilters, listings, tidyQuery, type DirectoryCategory, type Filters, type Listing } from "./data/marketplace";
 
-function readSaved():string[] {
-  try {const v:unknown=JSON.parse(localStorage.getItem("zone-marketplace-saved")||"[]");return Array.isArray(v)?v.filter((id):id is string=>typeof id==="string"&&listings.some(l=>l.id===id)):[];} catch{return [];}
+import { readSavedIds, writeSavedIds } from "./utils/storage";
+
+function readSaved() {
+  try { return readSavedIds(window.localStorage, listings.map(l => l.id)); }
+  catch { return { ids: [], available: false }; }
 }
 export default function App() {
   const [filters,setFilters]=useState<Filters>(initialFilters);
   const [query,setQuery]=useState("");
   const [city,setCity]=useState("");
-  const [savedIds,setSavedIds]=useState(readSaved);
+  const [saved,setSaved]=useState(readSaved);
+  const savedIds=saved.ids;
   const [selected,setSelected]=useState<{listing:Listing;enquiry:boolean}|null>(null);
-  useEffect(()=>{try{localStorage.setItem("zone-marketplace-saved",JSON.stringify(savedIds));}catch{/* Shortlist still works in memory. */}},[savedIds]);
+  useEffect(()=>{
+    let available=false;
+    try { available=writeSavedIds(window.localStorage,savedIds); } catch { /* browser blocked access */ }
+    setSaved(current=>current.available===available?current:{...current,available});
+  },[savedIds]);
   function scrollResults(){window.requestAnimationFrame(()=>document.getElementById("listings")?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"}));}
-  function changeFilters(next:Filters){setFilters(next);setQuery(next.query);setCity(next.city);}
-  function search(){changeFilters({...initialFilters,query:query.trim(),city});scrollResults();}
+  function changeFilters(next:Filters){const clean={...next,query:tidyQuery(next.query),locality:next.city?next.locality:""};setFilters(clean);setQuery(clean.query);setCity(clean.city);}
+  function search(){changeFilters({...initialFilters,query:tidyQuery(query),city});scrollResults();}
   function chooseCategory(category:DirectoryCategory){changeFilters({...initialFilters,category,city});scrollResults();}
   function showSaved(){changeFilters({...initialFilters,savedOnly:true});scrollResults();}
-  function toggleSaved(id:string){setSavedIds(ids=>ids.includes(id)?ids.filter(v=>v!==id):[...ids,id]);}
+  function toggleSaved(id:string){setSaved(current=>({...current,ids:current.ids.includes(id)?current.ids.filter(v=>v!==id):[...current.ids,id]}));}
   return <>
     <Navbar savedCount={savedIds.length} onSaved={showSaved}/>
     <main className="marketplace-main">
       <Hero query={query} setQuery={setQuery} city={city} setCity={next=>{setCity(next);setFilters({...filters,city:next,locality:""});}} onSearch={search} onCategory={chooseCategory}/>
       <div className="marketplace-directory">
       <div className="demo-notice"><ShieldCheck size={18}/><span><strong>Marketplace demo</strong> — All businesses, ratings, prices and enquiries are simulated. Explore the experience without contacting real vendors.</span></div>
+      {!saved.available&&<p className="storage-notice" role="alert">Browser storage is unavailable. Bookmarks work for this session but will not persist after refresh.</p>}
       <CategoryGrid city={city} category={filters.category} onCategory={chooseCategory}/>
       <Directory filters={filters} setFilters={changeFilters} savedIds={savedIds} onSave={toggleSaved} onOpen={(listing,enquiry)=>setSelected({listing,enquiry})} onReset={()=>changeFilters(initialFilters)}/>
       </div>
