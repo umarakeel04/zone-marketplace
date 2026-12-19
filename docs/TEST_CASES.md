@@ -8,9 +8,9 @@
 
 | Test group | Written | Passed | Failed | Pending |
 |---|---:|---:|---:|---:|
-| Automated unit tests (Node.js) | 27 | 27 | 0 | 0 |
-| Automated browser tests (Playwright Chromium) | 17 | 0 | 0 | 17 |
-| **Total automated cases** | **44** | **27** | **0** | **17** |
+| Automated unit tests (Node.js) | 35 | 35 | 0 | 0 |
+| Automated browser tests (Playwright Chromium) | 21 | 0 | 0 | 21 |
+| **Total automated cases** | **56** | **35** | **0** | **21** |
 
 Production build and TypeScript compilation: **PASS**. Vite reports a bundle-size warning (existing 3D assets); build succeeds. Browser automation was blocked at launch by an unavailable Chromium installation; downloading the browser returned HTTP 403. No application-level browser test result is claimed from that run. Independent desktop Chromium preview smoke checks are recorded below. The same code must be tested on the target browsers and Railway after review.
 
@@ -25,6 +25,8 @@ Production build and TypeScript compilation: **PASS**. Vite reports a bundle-siz
 | ENH-01 | No way to compare businesses side by side | Compare two or three listings with category, location, type, ratings, reviews, product/service tags, price and minimum order. |
 | ENH-02 | Inconsistent query whitespace, case or long input | Normalize and bound the query to 120 characters; retain location and category filtering. |
 | ENH-03 | Limited acknowledgement of storage failure and enquiry boundaries | Session-only bookmark warning, 500-character requirement and 80-character optional field, duplicate submission protection. |
+| ENH-04 | Buyers had to browse first, then type the same requirement again | Guided requirement matcher with city/category, optional quantity, ranked matches and prefilled direct demo enquiries. |
+| ENH-05 | Listings did not show opening hours or current availability | Fictional IST schedules with Open now/Closed now, one-tap Open now and rating filters, and detailed schedules. |
 
 ## Unit test cases
 
@@ -49,6 +51,14 @@ All **PASS** in Node.js; reproducible via `npm run test:unit`.
 | SORT-03 | Name A–Z then default. | Correct alphabetical order; source data unchanged. | Pass |
 | COMP-01 | Toggle one selection twice and use unknown ID. | Select then remove; reject unknown ID. | Pass |
 | COMP-02 | Select three, try a fourth, remove one and retry. | Cap at three; replacement succeeds. | Pass |
+| REQ-01 | Search LAPTOPS with Coimbatore and Electronics. | One exact sample listing, rankings by rating. | Pass |
+| REQ-02 | Empty, whitespace, unknown, punctuation, invalid city/category, conflicting filters or overlong keyword. | No matches; no false match-all. | Pass |
+| REQ-03 | Optional quantity, 80/81-character limits, repeat search. | Valid quantity does not alter search ranking; over-limit quantity rejected. | Pass |
+| HOUR-01 | UTC dates around IST midnight. | Correct IST day and minute. | Pass |
+| HOUR-02 | At opening, at closing, one minute before each, weekly closed day. | Opening inclusive, closing exclusive; closed day excluded. | Pass |
+| HOUR-03 | Overnight schedule, midnight and previous-day handling. | Correct availability across midnight. | Pass |
+| HOUR-04 | Hotel 24 hours; grocery sample hours. | Always open for hotel; correct displayed schedule for grocery. | Pass |
+| HOUR-05 | At 02:00 IST, combine open-now, city and category. | Only two hotels in city; incompatible category zero; clearing restores 28. | Pass |
 | BOOK-01 | Missing, malformed JSON, null or non-array saved data. | Recover empty saved list without throwing. | Pass |
 | BOOK-02 | Duplicate, unknown and invalid typed saved IDs. | Only unique valid IDs retained. | Pass |
 | BOOK-03 | Write, reload, remove saved records. | Persistence and removal work without duplicates. | Pass |
@@ -83,6 +93,10 @@ Precondition: install Chromium with `npx playwright install chromium`; run `npm 
 | UI-15 | Seed invalid enquiry JSON; submit valid demo enquiry. | Error shown, no success, no data overwritten. | Pending |
 | UI-16 | At 390px, compare three; scroll table; close. | Table scrolls within dialog; no page overflow; closes. | Pending |
 | UI-17 | Check max length in both search inputs; enter 120 chars and attempt extra. | Both max lengths 120; extra character not accepted. | Pending |
+| UI-18 | Use hero shortcut; laptops + Coimbatore + Electronics + 10 units; select Prepare enquiry; save. | Match appears; requirement and quantity are prefilled; demo only confirmation. | Pending |
+| UI-19 | Submit spaces and punctuation; change to rice (5 kg); view all; open enquiry; clear. | No false matches; old results clear on edit; directory matches and prefilled enquiry; form reset. | Pending |
+| UI-20 | Fixed 02:00 IST; city + Open now quick filter; inspect hotels and details; remove chip. | Only hotels; correct sample schedule; synchronized checkbox, cleared filter restores 28. | Pending |
+| UI-21 | At 390px, use requirement form and inspect matches. | Form and results fit without horizontal page overflow. | Pending |
 
 ## Independent desktop-browser smoke checks
 
@@ -100,6 +114,17 @@ Performed on the enhanced preview with existing demo data. These observations ar
 | Demo enquiry save | Success with generated demo reference and explicit no-real-message notice. | Pass |
 | Bookmarks | Saved count increased, remained after refresh; Saved view showed the two pre-existing/new saved items. | Pass |
 | Remove saved filter / load more | Removing Saved filter restored 168; Load more increased 9 to 18 cards. | Pass |
+
+## Additional desktop smoke checks (guided sourcing and availability)
+
+| Test | Observed outcome | Status |
+|---|---|---|
+| Search requirement | Laptops + Coimbatore + Electronics matched Pixelnest Electronics; 10 units retained. | Pass |
+| Prepare direct enquiry | Product and quantity prefilled; valid save returned a demo-only reference. | Pass |
+| Punctuation and clearing | !!! returned an empty result; Clear requirement reset the form. | Pass |
+| Open now filter | At the observed daytime all 28 Coimbatore listings matched sample hours; nine visible cards displayed Open now and no closed cards. | Pass |
+| Quick rating filter | 4.0+ immediately showed 21 Coimbatore results. | Pass |
+| View all matches | Rice showed 12 results; top three preview cards; directory enquiry retained rice and 5 kg. | Pass |
 
 ## Additional manual acceptance checks (not yet run)
 
@@ -131,4 +156,10 @@ npx playwright show-report
 
 ## Limitations
 
-This is a frontend prototype. Real vendor verification, user accounts, backend/API failures, database integration, real-time contacts, actual payment processing, GPS/distance search, concurrent server requests, and production load/security testing are outside the current implementation. The demo form writes only to the device's browser storage. Full cross-browser/mobile sign-off and Railway smoke testing remain pending.
+This is a frontend prototype. Real vendor verification, user accounts, backend/API failures, database integration, real-time contacts, actual payment processing, live verified business hours, vendor replies to requirements, GPS/distance search, concurrent server requests, and production load/security testing are outside the current implementation. The demo form writes only to the device's browser storage. Full cross-browser/mobile sign-off and Railway smoke testing remain pending.
+
+## Competitor feature comparison — implementation rationale
+
+- [IndiaMART product search](https://help.indiamart.com/buyer/search-a-product-2/) and [buy requirement](https://help.indiamart.com/knowledge-base/buy-requirement/): source products and provide details to suppliers. ZONE adapts the idea to a local requirement matcher that pre-populates an enquiry to the chosen fictional business; it does not actually broadcast requests.
+- [Justdial local directory](https://www.justdial.com/) and [listing example showing ratings and opening hours](https://www.justdial.com/Chennai/Chemists-in-Karpagam-Avenue/nct-10096237): local discovery, business details and time-of-day availability. ZONE adds sample IST opening hours and quick filters without claiming actual opening status.
+- ZONE retains its own branding, landing-page design, direct connection approach, city/category directory, bookmarks and comparison, with all data fictional.
