@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BadgeCheck, MapPin, ChevronDown, Search } from "lucide-react";
+import { BadgeCheck, MapPin, ChevronDown, Search, ArrowRight } from "lucide-react";
 import Globe from "./Globe";
 import { popularCategories } from "../data/categories";
 import { cities, MAX_QUERY_LENGTH, type DirectoryCategory } from "../data/marketplace";
@@ -85,6 +85,7 @@ export default function Hero({ query, setQuery, city, setCity, onSearch, onCateg
               </button>
             ))}
           </div>
+          <a className="hero-requirement-link" href="#requirements">Have a specific requirement? Find matching businesses <ArrowRight size={15}/></a>
         </div>
         <Globe onSearch={onCategory} />
       </section>
