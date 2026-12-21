@@ -33,7 +33,6 @@ export default function Scene3D({ index, rotation, onReady }: Props) {
     const el = host.current;
     if (!el) return;
     let disposed = false;
-    let observer: IntersectionObserver;
     let current: ReturnType<typeof createScene> | null = null;
     const onLoss = (event: Event) => {
       event.preventDefault();
@@ -66,7 +65,7 @@ export default function Scene3D({ index, rotation, onReady }: Props) {
         if (!disposed) onReady(false);
       }
     }
-    observer = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           observer.disconnect();

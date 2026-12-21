@@ -4,7 +4,7 @@ A standalone local-business and B2B/B2C marketplace prototype. The original ZONE
 
 ## Local development
 
-Use an up-to-date Node.js 22 LTS (at least 22.6) or a newer compatible version. From the folder containing `package.json`:
+Use an up-to-date Node.js 22 LTS (at least 22.13) or Node.js 24 or newer. From the folder containing `package.json`:
 
 ```sh
 npm ci
@@ -19,6 +19,21 @@ npm run preview
 ```
 
 Static hosting serves `dist/`, including both entry HTML files and bundled assets.
+
+## Code quality checks
+
+```sh
+npm run lint         # ESLint: check source, tests and configuration files
+npm run lint:fix     # Automatically fix supported lint issues; review the diff
+npm run typecheck    # TypeScript: check types without emitting JavaScript
+npm run check        # Run both checks; fail if either reports an issue
+```
+
+- `eslint.config.js` uses ESLint's flat config, the recommended JavaScript and TypeScript rules, and React Hooks rules (including effect dependencies). Lint warnings also fail the check. Generated builds and test reports are excluded.
+- `tsconfig.json` retains strict checking for the React app. `tsconfig.tools.json` extends it to check Vite/Playwright configuration and unit/end-to-end tests, including their Node types.
+- The production build runs both checks before Vite bundles the site, and `npm test` runs that build before the unit and browser tests. If either check fails, the build stops so the failing code is not bundled.
+
+For example, an unused variable or a variable declared with `let` that is never reassigned can trigger a lint error; assigning a string to a variable typed as a number triggers a type error. Fix the diagnostic and rerun `npm run check` before pushing changes. These checks supplement runtime testing; they do not guarantee that the UI or business logic works correctly.
 
 ## Features
 

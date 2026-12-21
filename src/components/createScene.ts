@@ -12,14 +12,14 @@ export function createScene(index: StoryIndex) {
   c.lookAt(0, 2, 0);
   const g = new T.Group();
   s.add(g, new T.HemisphereLight(0xfffaff, 0xd1eeee, 1.85));
-  let light = new T.DirectionalLight(0xfff5de, 2.4);
+  const light = new T.DirectionalLight(0xfff5de, 2.4);
   light.position.set(-4, 9, 5);
   light.castShadow = true;
   light.shadow.mapSize.set(1024, 1024);
   light.shadow.bias = -0.0004;
   light.shadow.normalBias = 0.015;
   s.add(light);
-  let white = 0xfff9e9,
+  const white = 0xfff9e9,
     green = 0x6753fa,
     dark = 0x202e70,
     gold = 0xff9419;
@@ -30,7 +30,7 @@ export function createScene(index: StoryIndex) {
     y: number,
     z: number,
   ) {
-    let m = new T.Mesh(
+    const m = new T.Mesh(
       geo,
       new T.MeshStandardMaterial({ color, roughness: 0.52 }),
     );
@@ -60,7 +60,7 @@ export function createScene(index: StoryIndex) {
     d: number,
     col: number,
   ) {
-    let m = add(new T.SphereGeometry(1, 36, 26), col, x, y, z);
+    const m = add(new T.SphereGeometry(1, 36, 26), col, x, y, z);
     m.scale.set(a, b, d);
     return m;
   }
@@ -71,12 +71,12 @@ export function createScene(index: StoryIndex) {
     box(0, 3, -0.25, 4.25, 0.26, 2.95, green, 0.12);
     box(0, 3.15, -0.25, 4.32, 0.22, 3, 0x9a8fff, 0.1);
     box(0, 3.26, -0.25, 3.94, 0.04, 2.65, 0x4840d5);
-    for (let [x, w, y, h, z] of [
+    for (const [x, w, y, h, z] of [
       [-0.68, 2.14, 1.26, 1.63, 1.12],
       [1.15, 1.08, 1.16, 1.97, 1.12],
       [2, 1.55, 1.4, 1.42, -0.28],
     ]) {
-      let side = x == 2;
+      const side = x == 2;
       function pane(
         a: number,
         b: number,
@@ -85,7 +85,7 @@ export function createScene(index: StoryIndex) {
         depth: number,
         col: number,
       ) {
-        let m = box(
+        const m = box(
           x + (side ? depth : a),
           b,
           z + (side ? -a : depth),
@@ -99,19 +99,19 @@ export function createScene(index: StoryIndex) {
       pane(0, y, w, h, 0, dark);
       pane(0, y, w - 0.17, h - 0.17, 0.05, 0x608fe3);
       pane(0, y, 0.06, h, 0.1, dark);
-      for (let a of [-0.24, -0.13]) pane(a, y, 0.05, h * 0.58, 0.11, 0x94d8d2);
+      for (const a of [-0.24, -0.13]) pane(a, y, 0.05, h * 0.58, 0.11, 0x94d8d2);
     }
     box(-0.68, 0.46, 1.28, 2.32, 0.13, 0.44, white);
     box(1.15, 0.25, 1.4, 1.34, 0.18, 0.74, white);
     ball(0.84, 1.12, 1.31, 0.07, 0.07, 0.07, gold);
     for (let i = -4; i <= 4; i++) {
-      let col = i % 2 ? white : green,
+      const col = i % 2 ? white : green,
         x = i * 0.48;
       box(x, 2.61, 1.38, 0.495, 0.22, 1.14, col, 0.08).rotation.x = 0.53;
       box(x, 2.22, 1.84, 0.49, 0.42, 0.23, col, 0.115);
       ball(x, 2.11, 1.84, 0.244, 0.22, 0.116, col);
     }
-    for (let [x, z, h] of [
+    for (const [x, z, h] of [
       [-2.34, 1.25, 0.95],
       [2.37, 0.84, 1.12],
       [2.39, -1.12, 1.43],
@@ -119,21 +119,21 @@ export function createScene(index: StoryIndex) {
       add(new T.CylinderGeometry(0.31, 0.23, 0.48, 36), 0xffaa51, x, 0.44, z);
       ball(x, 0.58 + h * 0.5, z, 0.39, h * 0.6, 0.39, 0x27be76);
     }
-    for (let [x, y, z, w] of [
+    for (const [x, y, z, w] of [
       [-1.23, 0.54, 1.7, 0.6],
       [-0.66, 0.45, 1.74, 0.43],
     ]) {
       box(x, y, z, w, w, 0.48, 0xf7aa52);
       box(x, y, z, w * 0.24, w + 0.012, 0.49, 0xffdc8b);
     }
-    let pin = new T.Group();
+    const pin = new T.Group();
     g.add(pin);
-    let shape = new T.Shape();
+    const shape = new T.Shape();
     shape.moveTo(0, -1);
     shape.bezierCurveTo(-0.25, -0.69, -0.75, -0.13, -0.75, 0.27);
     shape.absarc(0, 0.27, 0.75, Math.PI, 0, true);
     shape.bezierCurveTo(0.75, -0.13, 0.25, -0.69, 0, -1);
-    let hole = new T.Path();
+    const hole = new T.Path();
     hole.absarc(0, 0.27, 0.34, 0, Math.PI * 2, false);
     shape.holes.push(hole);
     pin.add(
@@ -197,18 +197,18 @@ export function createScene(index: StoryIndex) {
     } else {
       box(0, 1.08, 0, 4.4, 3.65, 2.05, violet, 0.24);
       box(0, 2.89, 0, 4.02, 0.08, 1.66, 0x281a82);
-      for (let z of [-0.78, 0.78]) {
+      for (const z of [-0.78, 0.78]) {
         add(new T.TorusGeometry(1, 0.15, 20, 60, Math.PI), gold, 0, 3.45, z);
-        for (let x of [-1, 1]) box(x, 3.17, z, 0.3, 0.75, 0.3, gold, 0.15);
+        for (const x of [-1, 1]) box(x, 3.17, z, 0.3, 0.75, 0.3, gold, 0.15);
       }
-      for (let x of [-1, 1]) ball(x, 2.43, 1.03, 0.16, 0.16, 0.07, gold);
+      for (const x of [-1, 1]) ball(x, 2.43, 1.03, 0.16, 0.16, 0.07, gold);
       ball(0, 1, 1.04, 0.91, 0.91, 0.12, 0xffeffe);
-      for (let y of [0.6, 1.4]) box(0, y, 1.19, 0.93, 0.19, 0.12, violet);
+      for (const y of [0.6, 1.4]) box(0, y, 1.19, 0.93, 0.19, 0.12, violet);
       box(0, 1, 1.19, 1.18, 0.19, 0.12, violet).rotation.z = 0.83;
       box(1.92, -0.04, 1.12, 1.65, 1.39, 1.5, 0xff9d32, 0.13);
       box(1.92, -0.04, 1.12, 0.34, 1.42, 1.52, 0xffdf84);
       box(1.92, 0.53, 1.12, 1.69, 0.31, 1.53, gold);
-      for (let x of [-1, 1])
+      for (const x of [-1, 1])
         add(
           new T.TorusGeometry(0.25, 0.08, 12, 36),
           gold,
