@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SAVED_KEY, ENQUIRIES_KEY, readSavedIds, writeSavedIds, validateEnquiry, saveDemoEnquiry, MAX_REQUIREMENT_LENGTH, MAX_QUANTITY_LENGTH } from "../../src/utils/storage.ts";
+import { SAVED_KEY, ENQUIRIES_KEY, RECENT_SEARCHES_KEY, MAX_RECENT_SEARCHES, readSavedIds, writeSavedIds, readRecentSearches, recordRecentSearch, clearRecentSearches, validateEnquiry, saveDemoEnquiry, MAX_REQUIREMENT_LENGTH, MAX_QUANTITY_LENGTH } from "../../src/utils/storage.ts";
 
 function memory(initial: Record<string,string> = {}) {
   const data=new Map(Object.entries(initial));
@@ -67,4 +67,21 @@ test("ENQ-05: corrupt or wrong-shape storage is not overwritten",()=>{
 test("ENQ-06: denied read/write or quota error does not confirm success",()=>{
   assert.deepEqual(save(unavailable),{ok:false,error:"unavailable"});
   assert.deepEqual(save({getItem:()=>null,setItem:()=>{throw Error("quota");}}),{ok:false,error:"unavailable"});
+});
+test("HIST-01: recent searches deduplicate, order newest-first, cap length and clear",()=>{
+  const store=memory();
+  recordRecentSearch(store,"  laptops ");
+  recordRecentSearch(store,"rice");
+  recordRecentSearch(store,"LAPTOPS");
+  assert.deepEqual(readRecentSearches(store),["LAPTOPS","rice"]);
+  for(let i=0;i<10;i++) recordRecentSearch(store,`item ${i}`);
+  assert.equal(readRecentSearches(store).length,MAX_RECENT_SEARCHES);
+  assert.equal(readRecentSearches(store)[0],"item 9");
+  assert.equal(clearRecentSearches(store),true);
+  assert.deepEqual(readRecentSearches(store),[]);
+});
+test("HIST-02: corrupt or blocked recent-search storage recovers cleanly",()=>{
+  assert.deepEqual(readRecentSearches(memory({[RECENT_SEARCHES_KEY]:"not-json"})),[]);
+  assert.deepEqual(readRecentSearches(unavailable),[]);
+  assert.equal(clearRecentSearches(unavailable),false);
 });

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cities, directoryCategories, businessTypes, filterListings, initialFilters, listings, tidyQuery, toggleComparison, MAX_QUERY_LENGTH, matchRequirement, getIndiaTime, isOpenAt, isOpenNow, formatBusinessHours } from "../../src/data/marketplace.ts";
+import { cities, directoryCategories, businessTypes, filterListings, initialFilters, listings, tidyQuery, toggleComparison, MAX_QUERY_LENGTH, matchRequirement, getIndiaTime, isOpenAt, isOpenNow, formatBusinessHours, getBusinessDisplayName, isVerifiedListing, getVendorInitials, parsePriceParts, computeRecommendationScore, getSearchSuggestions, parseQuantityInput, evaluateQuantityFit, getFeaturedListings, getRelatedListings } from "../../src/data/marketplace.ts";
 import type { Filters } from "../../src/data/marketplace.ts";
 const search = (overrides: Partial<Filters> = {}, saved: string[] = []) => filterListings({...initialFilters,...overrides},saved);
 const ids = (values: typeof listings) => values.map(l=>l.id);
@@ -82,11 +82,12 @@ test("SORT-02: review count sorting descending with rating tiebreak",()=>{
   const values=search({sort:"reviews"});
   for(let i=1;i<values.length;i++) assert.ok(values[i-1].reviews>values[i].reviews || (values[i-1].reviews===values[i].reviews&&values[i-1].rating>=values[i].rating));
 });
-test("SORT-03: alphabetical order and default order restored; source not mutated",()=>{
+test("SORT-03: alphabetical order and default recommended order restored; source not mutated",()=>{
   const prior=ids(listings);
+  const recommended=ids(search());
   const values=search({sort:"name"});
   for(let i=1;i<values.length;i++) assert.ok(values[i-1].name.localeCompare(values[i].name)<=0);
-  assert.deepEqual(ids(search()),prior);
+  assert.deepEqual(ids(search()),recommended);
   assert.deepEqual(ids(listings),prior);
 });
 test("COMP-01: compare selection toggles and rejects unknown records",()=>{
@@ -158,4 +159,80 @@ test("HOUR-05: open-now combines with category/city, yields accurate results at 
   assert.ok(filterListings(filters,[],now).every(l=>l.category==="Hotels"&&isOpenNow(l,now)));
   assert.equal(filterListings({...filters,category:"Electronics"},[],now).length,0);
   assert.equal(filterListings({...filters,openNow:false},[],now).length,28);
+});
+test("CARD-01: vendor initials, display name, price parsing and honest verification flag",()=>{
+  assert.equal(getBusinessDisplayName(listings[0]),"Greenbasket Market");
+  assert.equal(getVendorInitials("Greenbasket Market · Coimbatore"),"GM");
+  assert.equal(getVendorInitials("Petal & Parcel · Chennai"),"PP");
+  assert.equal(getVendorInitials("Forgeline"),"FO");
+  assert.equal(getVendorInitials("   "),"ZB");
+  assert.deepEqual(parsePriceParts("₹55 / kg"),{value:"₹55",unit:"kg"});
+  assert.deepEqual(parsePriceParts("Quote on enquiry"),{value:"Quote on enquiry",unit:null});
+  assert.ok(listings.every(l=>!isVerifiedListing(l)));
+  assert.equal(isVerifiedListing({...listings[0],verified:true}),true);
+  assert.equal(isVerifiedListing({...listings[0],verified:false}),false);
+});
+test("RANK-01: recommendation score factors keyword, city, category, rating and availability",()=>{
+  const now=new Date("2026-12-21T06:00:00Z"); // Monday 11:30 IST
+  const pixelCoimbatore=listings.find(l=>l.name==="Pixelnest Electronics · Coimbatore")!;
+  const circuitCoimbatore=listings.find(l=>l.name==="Circuitbay Systems · Coimbatore")!;
+  const pixelDelhi=listings.find(l=>l.name==="Pixelnest Electronics · Delhi")!;
+  const laptopScorePixel=computeRecommendationScore(pixelCoimbatore,{query:"laptops",city:"Coimbatore",locality:"",category:"Electronics"},now);
+  const laptopScoreDelhi=computeRecommendationScore(pixelDelhi,{query:"laptops",city:"Coimbatore",locality:"",category:"Electronics"},now);
+  const laptopScoreCircuit=computeRecommendationScore(circuitCoimbatore,{query:"laptops",city:"Coimbatore",locality:"",category:"Electronics"},now);
+  assert.ok(laptopScorePixel>laptopScoreDelhi);
+  assert.ok(laptopScorePixel>laptopScoreCircuit);
+  const sorted=filterListings({...initialFilters,sort:"recommended"},[],now);
+  assert.ok(computeRecommendationScore(sorted[0],initialFilters,now)>=computeRecommendationScore(sorted[sorted.length-1],initialFilters,now));
+});
+test("RANK-02: structured price, MOQ, availability, delivery and distance filters work accurately",()=>{
+  const priced=search({minPrice:"500",maxPrice:"2000"});
+  assert.ok(priced.length>0);
+  assert.ok(priced.every(l=>l.priceValue!==null&&l.priceValue>=500&&l.priceValue<=2000));
+  const lowMoq=search({maxMoq:"10"});
+  assert.ok(lowMoq.length>0);
+  assert.ok(lowMoq.every(l=>l.availability!=="on_enquiry"&&(l.moqValue===null||l.moqValue<=10)));
+  const inStock=search({availability:"in_stock",deliveryOnly:true});
+  assert.ok(inStock.length>0);
+  assert.ok(inStock.every(l=>l.availability==="in_stock"&&l.deliveryAvailable));
+  const nearby=search({maxDistance:"5"});
+  assert.ok(nearby.length>0&&nearby.length<168);
+  assert.ok(nearby.every(l=>l.distanceKm<=5));
+  const asc=search({sort:"price_asc"}).filter(l=>l.priceValue!==null);
+  assert.ok(asc[0].priceValue!<=asc[asc.length-1].priceValue!);
+  const desc=search({sort:"price_desc"}).filter(l=>l.priceValue!==null);
+  assert.ok(desc[0].priceValue!>=desc[desc.length-1].priceValue!);
+});
+test("AUTO-01: autocomplete returns grounded product, category, supplier-type and business suggestions",()=>{
+  const laptopSuggestions=getSearchSuggestions("laptop","Coimbatore");
+  assert.ok(laptopSuggestions.some(s=>s.label==="Laptops"&&s.kind==="product"));
+  assert.ok(laptopSuggestions.some(s=>s.label==="Laptop accessories"&&s.kind==="product"));
+  assert.ok(laptopSuggestions.some(s=>s.label==="Electronics wholesalers"&&s.kind==="supplier_type"));
+  assert.ok(laptopSuggestions.some(s=>s.label==="Pixelnest Electronics"&&s.kind==="business"));
+  assert.deepEqual(getSearchSuggestions("   "),[]);
+});
+test("QTY-01: requirement quantity parsing, MOQ fit classification and optional MOQ filtering",()=>{
+  assert.deepEqual(parseQuantityInput("10 units"),{value:10,unit:"units"});
+  assert.deepEqual(parseQuantityInput("25"),{value:25,unit:null});
+  assert.equal(parseQuantityInput("next Monday"),null);
+  const harvest=listings.find(l=>l.name==="Harvestlane Traders · Coimbatore")!; // MOQ 25 kg
+  const green=listings.find(l=>l.name==="Greenbasket Market · Coimbatore")!; // no MOQ
+  assert.equal(evaluateQuantityFit(harvest,"10 kg").status,"below_moq");
+  assert.equal(evaluateQuantityFit(harvest,"30 kg").status,"meets_moq");
+  assert.equal(evaluateQuantityFit(green,"5 kg").status,"no_moq");
+  const filteredLow=matchRequirement({product:"rice",city:"Coimbatore",category:"Groceries",quantity:"5 kg"},{filterByMoq:true});
+  assert.deepEqual(filteredLow.map(l=>l.name),["Greenbasket Market · Coimbatore"]);
+  const filteredHigh=matchRequirement({product:"rice",city:"Coimbatore",category:"Groceries",quantity:"30 kg"},{filterByMoq:true});
+  assert.equal(filteredHigh.length,2);
+});
+test("FEAT-01: featured tabs and related listings return populated, deterministic results",()=>{
+  for(const tab of ["featured","suppliers","top_rated","recent","nearby"] as const){
+    const items=getFeaturedListings(tab,"Coimbatore",8);
+    assert.ok(items.length>0&&items.length<=8);
+    assert.ok(items.every(i=>i.city==="Coimbatore"));
+    if(tab==="suppliers") assert.ok(items.every(i=>i.type==="Wholesaler"||i.type==="Manufacturer"));
+  }
+  const related=getRelatedListings(listings[0],4);
+  assert.equal(related.length,4);
+  assert.ok(related.every(r=>r.id!==listings[0].id));
 });

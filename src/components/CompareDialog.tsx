@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { formatBusinessHours, type Listing } from "../data/marketplace";
-import CategoryIcon from "./CategoryIcon";
+import { formatBusinessHours, getBusinessDisplayName, type Listing } from "../data/marketplace";
+import { VendorLogo } from "./ListingMedia";
 
 export default function CompareDialog({ businesses, onClose }: { businesses: Listing[]; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -27,7 +27,7 @@ export default function CompareDialog({ businesses, onClose }: { businesses: Lis
     </div>
     <div className="compare-scroll" tabIndex={0} role="region" aria-label="Comparison table">
       <table className="comparison-table">
-        <thead><tr><th scope="col">Feature</th>{businesses.map(l=><th scope="col" key={l.id}><CategoryIcon category={l.category}/><strong>{l.name.split(" · ")[0]}</strong></th>)}</tr></thead>
+        <thead><tr><th scope="col">Feature</th>{businesses.map(l=><th scope="col" key={l.id}><VendorLogo listing={l} size="sm"/><strong>{getBusinessDisplayName(l)}</strong></th>)}</tr></thead>
         <tbody>{rows.map(([label,value])=><tr key={label}><th scope="row">{label}</th>{businesses.map(l=><td key={l.id}>{value(l)}</td>)}</tr>)}</tbody>
       </table>
     </div>

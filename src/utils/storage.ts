@@ -1,8 +1,10 @@
 /** Browser-local demo storage; never sends user input to a server. */
 export const SAVED_KEY = "zone-marketplace-saved";
 export const ENQUIRIES_KEY = "zone-marketplace-enquiries";
+export const RECENT_SEARCHES_KEY = "zone-marketplace-recent-searches";
 export const MAX_REQUIREMENT_LENGTH = 500;
 export const MAX_QUANTITY_LENGTH = 80;
+export const MAX_RECENT_SEARCHES = 6;
 
 type Store = Pick<Storage, "getItem" | "setItem">;
 export type SavedState = { ids: string[]; available: boolean };
@@ -22,6 +24,45 @@ export function readSavedIds(store: Store, validIds: Iterable<string>): SavedSta
 
 export function writeSavedIds(store: Store, ids: string[]): boolean {
   try { store.setItem(SAVED_KEY, JSON.stringify([...new Set(ids)])); return true; }
+  catch { return false; }
+}
+
+export function readRecentSearches(store: Store): string[] {
+  let raw: string | null;
+  try { raw = store.getItem(RECENT_SEARCHES_KEY); } catch { return []; }
+  try {
+    const value: unknown = JSON.parse(raw ?? "[]");
+    if (!Array.isArray(value)) return [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const item of value) {
+      if (typeof item !== "string") continue;
+      const clean = item.trim().replace(/\s+/gu, " ").slice(0, 120);
+      const key = clean.toLowerCase();
+      if (!clean || seen.has(key)) continue;
+      seen.add(key);
+      out.push(clean);
+      if (out.length >= MAX_RECENT_SEARCHES) break;
+    }
+    return out;
+  } catch { return []; }
+}
+
+export function recordRecentSearch(store: Store, query: string): string[] {
+  const clean = query.trim().replace(/\s+/gu, " ").slice(0, 120);
+  const previous = readRecentSearches(store);
+  if (!clean) return previous;
+  const next = [
+    clean,
+    ...previous.filter(item => item.toLowerCase() !== clean.toLowerCase()),
+  ].slice(0, MAX_RECENT_SEARCHES);
+  try { store.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next)); }
+  catch { /* ignore blocked storage */ }
+  return next;
+}
+
+export function clearRecentSearches(store: Store): boolean {
+  try { store.setItem(RECENT_SEARCHES_KEY, JSON.stringify([])); return true; }
   catch { return false; }
 }
 

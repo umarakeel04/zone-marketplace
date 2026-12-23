@@ -4,6 +4,7 @@ import { Bookmark, Menu } from "lucide-react";
 const navLinks = [
   ["Discover", "#market"],
   ["Categories", "#categories"],
+  ["Featured", "#featured"],
   ["Listings", "#listings"],
   ["About Marketplace", "#0"],
   ["Vendors", "#1"],
@@ -11,7 +12,15 @@ const navLinks = [
   ["ZONE Coins", "#3"],
 ] as const;
 
-export default function Navbar({savedCount, onSaved}: {savedCount: number; onSaved: () => void}) {
+export default function Navbar({
+  savedCount,
+  onSaved,
+  onNavigateHome,
+}: {
+  savedCount: number;
+  onSaved: () => void;
+  onNavigateHome?: (hash?: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -49,6 +58,14 @@ export default function Navbar({savedCount, onSaved}: {savedCount: number; onSav
     };
   }, []);
 
+  function handleNavClick(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    setOpen(false);
+    if (onNavigateHome) {
+      event.preventDefault();
+      onNavigateHome(href);
+    }
+  }
+
   return (
     <header className={scrolled ? "site-header is-scrolled" : "site-header"}>
       <div
@@ -64,7 +81,7 @@ export default function Navbar({savedCount, onSaved}: {savedCount: number; onSav
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
-      <a href="#market" aria-label="ZONE Marketplace home">
+      <a href="#market" aria-label="ZONE Marketplace home" onClick={(e) => handleNavClick(e, "#market")}>
         <strong className="word">
           <i />
           IDZONE
@@ -75,13 +92,23 @@ export default function Navbar({savedCount, onSaved}: {savedCount: number; onSav
           <a
             key={label}
             href={href}
-            onClick={() => setOpen(false)}
+            onClick={(e) => handleNavClick(e, href)}
           >
             {label}
           </a>
         ))}
       </nav>
-      <button className="saved-nav" type="button" onClick={() => { onSaved(); setOpen(false); }}><Bookmark size={18} /> <span>Saved</span><b>{savedCount}</b></button>
+      <button
+        className="saved-nav"
+        type="button"
+        onClick={() => {
+          onSaved();
+          setOpen(false);
+        }}
+      >
+        <Bookmark size={18} /> <span>Saved</span>
+        <b>{savedCount}</b>
+      </button>
       <button
         id="menu"
         type="button"
