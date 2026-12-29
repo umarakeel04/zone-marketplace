@@ -1,3 +1,4 @@
+import { depthRef } from "./pageMotion";
 import { BadgeCheck, MapPin, Package, Shield, Sparkles, Truck } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
@@ -9,6 +10,7 @@ import {
   type DirectoryCategory,
   type Listing,
 } from "../data/marketplace";
+import { listingPhoto, objectImage } from "../data/artwork";
 import CategoryIcon from "./CategoryIcon";
 
 import groceriesThumb from "../assets/thumbnails/groceries.jpg";
@@ -24,12 +26,12 @@ import businessServicesThumb from "../assets/thumbnails/business-services.jpg";
  * consistent studio illustration rendered by `ListingThumbnailFallback`.
  */
 export const categoryThumbnails: Partial<Record<DirectoryCategory, string>> = {
-  Groceries: groceriesThumb,
-  Salons: salonsThumb,
-  Healthcare: healthcareThumb,
-  Automobiles: automobilesThumb,
-  Construction: constructionThumb,
-  "Business Services": businessServicesThumb,
+  Groceries: groceriesThumb.src,
+  Salons: salonsThumb.src,
+  Healthcare: healthcareThumb.src,
+  Automobiles: automobilesThumb.src,
+  Construction: constructionThumb.src,
+  "Business Services": businessServicesThumb.src,
 };
 
 function getCategoryMeta(category: DirectoryCategory) {
@@ -118,15 +120,13 @@ export function ListingThumbnail({
   const meta = getCategoryMeta(listing.category);
   const displayName = getBusinessDisplayName(listing);
 
-  const primarySrc = listing.thumbnailUrl?.trim() || "";
+  const primarySrc = listing.thumbnailUrl?.trim() || listingPhoto(listing);
   const categorySrc = categoryThumbnails[listing.category] || "";
-  const resolvedSrc = [primarySrc, categorySrc].find(
-    (src) => src && !failedSrcs.includes(src),
-  );
+  const resolvedSrc = [primarySrc, categorySrc].find((src) => src && !failedSrcs.includes(src));
 
   return (
     <div
-      className={`listing-media ${resolvedSrc ? "has-photo" : "has-fallback"} ${className}`}
+      ref={depthRef} className={`listing-media ${resolvedSrc ? "has-photo" : "has-fallback"} ${className}`}
       style={{ "--category-color": meta.color } as CSSProperties}
     >
       {resolvedSrc ? (
@@ -166,7 +166,8 @@ export type GallerySlide = {
 export function getListingGallerySlides(listing: Listing): GallerySlide[] {
   const meta = getCategoryMeta(listing.category);
   const displayName = getBusinessDisplayName(listing);
-  const photoSrc = listing.thumbnailUrl?.trim() || categoryThumbnails[listing.category] || "";
+  const photoSrc =
+    listing.thumbnailUrl?.trim() || listingPhoto(listing) || categoryThumbnails[listing.category] || "";
 
   const firstSlide: GallerySlide = photoSrc
     ? {
@@ -255,6 +256,7 @@ export function GallerySlideView({
       />
     );
   }
+  const object = slide.icon === "package" ? meta.icon : slide.icon === "shield" ? "mail" : "bag";
   const Icon =
     slide.icon === "truck"
       ? Truck
@@ -269,37 +271,31 @@ export function GallerySlideView({
       className={`gallery-showcase ${compact ? "is-compact" : ""}`}
       style={{ "--category-color": slide.accent ?? meta.color } as CSSProperties}
     >
-      <div className="gallery-showcase-pattern" aria-hidden="true" />
-      <div className="gallery-showcase-inner">
-        <span className="gallery-showcase-badge">
-          <Icon size={compact ? 15 : 18} aria-hidden="true" />
-          {!compact && <span>{slide.label}</span>}
-        </span>
-        {!compact && (
-          <>
-            <h3>{slide.title}</h3>
-            {slide.subtitle && <p>{slide.subtitle}</p>}
-            {slide.tags && slide.tags.length > 0 && (
-              <div className="gallery-showcase-tags">
-                {slide.tags.map((tag) => (
-                  <span key={tag}>{tag}</span>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-      </div>
+      <img className="gallery-object" src={objectImage(object)} alt="" />
+      {!compact && (
+        <div className="gallery-showcase-inner">
+          <span className="gallery-showcase-badge">
+            <Icon size={18} aria-hidden="true" />
+            <span>{slide.label}</span>
+          </span>
+          <h3>{slide.title}</h3>
+          {slide.subtitle && <p>{slide.subtitle}</p>}
+          {slide.tags && slide.tags.length > 0 && (
+            <div className="gallery-showcase-tags">
+              {slide.tags.map((tag) => (
+                <span key={tag}>{tag}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 export function VerifiedBadge() {
   return (
-    <span
-      className="verified-badge"
-      title="Verified business"
-      aria-label="Verified business"
-    >
+    <span className="verified-badge" title="Verified business" aria-label="Verified business">
       <BadgeCheck size={16} aria-hidden="true" />
     </span>
   );
@@ -333,13 +329,7 @@ export function ListingMetaLabels({
   );
 }
 
-export function ListingHeading({
-  listing,
-  onClick,
-}: {
-  listing: Listing;
-  onClick?: () => void;
-}) {
+export function ListingHeading({ listing, onClick }: { listing: Listing; onClick?: () => void }) {
   const name = getBusinessDisplayName(listing);
   const verified = isVerifiedListing(listing);
   if (onClick) {

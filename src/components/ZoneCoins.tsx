@@ -1,5 +1,6 @@
+import { depthRef } from "./pageMotion";
 import { useEffect, useRef, useState } from "react";
-import coin from "../assets/zonecoin.png";
+import coin from "../assets/zonecoin.webp";
 
 export default function ZoneCoins() {
   const [open, setOpen] = useState(false);
@@ -25,16 +26,16 @@ export default function ZoneCoins() {
             </p>
           </div>
           <button
-            className="coin"
+            ref={depthRef} className="coin"
             type="button"
             aria-haspopup="dialog"
             aria-label="Enlarge ZONE Coin"
             onClick={() => setOpen(true)}
           >
             <img
-              width={1706}
-              height={2560}
-              src={coin}
+              width={960}
+              height={1441}
+              src={coin.src}
               loading="lazy"
               alt="Silver ZONE Coin in its IDZONE presentation case"
             />
@@ -54,7 +55,7 @@ export default function ZoneCoins() {
         </button>
         <img
           loading="lazy"
-          src={coin}
+          src={coin.src}
           alt="ZONE Coin in its IDZONE presentation case"
         />
       </dialog>

@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  BadgeCheck,
   Building2,
   ChevronDown,
   Clock,
   Grid2X2,
+  Info,
   MapPin,
   Search,
   Tag,
   TrendingUp,
   X,
 } from "lucide-react";
-import Globe from "./Globe";
+import SectorStage from "./SectorStage";
+import { sectors } from "../data/sectors";
+
 import { popularCategories } from "../data/categories";
 import {
   cities,
@@ -24,15 +26,9 @@ import {
   type SearchSuggestion,
 } from "../data/marketplace";
 
-const searchHints = [
-  "Laptops and accessories",
-  "Fresh groceries",
-  "Gifts and flowers",
-  "Industrial pumps",
-  "Home services",
-];
-
 type Props = {
+  scene: number;
+  onScene: (index: number) => void;
   query: string;
   setQuery: (query: string) => void;
   city: string;
@@ -40,13 +36,19 @@ type Props = {
   recentSearches: string[];
   onClearRecent: () => void;
   onSearch: (overrideQuery?: string) => void;
-  onApplySuggestion: (payload: { query: string; category?: DirectoryCategory; type?: BusinessType }) => void;
+  onApplySuggestion: (payload: {
+    query: string;
+    category?: DirectoryCategory;
+    type?: BusinessType;
+  }) => void;
   onOpenBusiness: (listingId: string) => void;
   onCategory: (category: DirectoryCategory) => void;
   onBrowseCategories: () => void;
 };
 
 export default function Hero({
+  scene,
+  onScene,
   query,
   setQuery,
   city,
@@ -59,36 +61,38 @@ export default function Hero({
   onCategory,
   onBrowseCategories,
 }: Props) {
-  const [placeholder, setPlaceholder] = useState("Search products, suppliers or services");
-  const [focused, setFocused] = useState(false);
+  const palette = sectors[scene];
   const [panelOpen, setPanelOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const searchInput = useRef<HTMLInputElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (focused || query || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let i = 0;
-    const interval = window.setInterval(
-      () => setPlaceholder(searchHints[i++ % searchHints.length]),
-      3000,
-    );
-    return () => window.clearInterval(interval);
-  }, [focused, query]);
-
-  useEffect(() => {
-    function handleOutside(event: MouseEvent) {
+    function handleOutside(event: Event) {
       if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
         setPanelOpen(false);
         setActiveIndex(-1);
       }
     }
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("pointerdown", handleOutside);
+    document.addEventListener("focusin", handleOutside);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutside);
+      document.removeEventListener("focusin", handleOutside);
+    };
   }, []);
 
   const suggestions = useMemo(() => getSearchSuggestions(query, city), [query, city]);
   const showAutocomplete = panelOpen && Boolean(query.trim()) && suggestions.length > 0;
   const showDiscovery = panelOpen && !query.trim();
+
+  useEffect(() => {
+    if (showAutocomplete && activeIndex >= 0) {
+      document
+        .getElementById(`suggestion-${activeIndex}`)
+        ?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
+  }, [showAutocomplete, activeIndex]);
 
   function selectSuggestion(item: SearchSuggestion) {
     setPanelOpen(false);
@@ -119,6 +123,8 @@ export default function Hero({
       event.preventDefault();
       selectSuggestion(suggestions[activeIndex]);
     } else if (event.key === "Escape") {
+      // Dismiss suggestions without triggering the search input's native clear.
+      event.preventDefault();
       setPanelOpen(false);
       setActiveIndex(-1);
     }
@@ -133,28 +139,37 @@ export default function Hero({
 
   return (
     <>
-      <section className="hero row" id="market">
-        <div className="copy">
-          <small>
-            <BadgeCheck /> SEARCH • CONNECT • FOREVER
-          </small>
-          <h1>
-            ZONE<span>Marketplace</span>
-          </h1>
-          <p>
-            The place where every need gets fulfilled by everyone — directly,
-            securely, and without middlemen.
-          </p>
+      <section className="hero" id="market" data-scene={palette.word}>
+        <SectorStage scene={scene} onScene={onScene} city={city}>
+          <div className="copy">
+            <div className="hero-topline">
+              <small className="hero-disclosure">Demo · Fictional listings</small>
+            </div>
+            <h1 aria-label="ZONE Marketplace">
+              ZONE <br />
+              Marketplace
+            </h1>
+            <p>Find local shops, suppliers and services across India.</p>
 
-          <div className="hero-search-controls" ref={wrapRef}>
-            <div className="hero-location-row">
-              <label className="hero-location-prominent">
-                <MapPin size={18} aria-hidden="true" />
-                <span className="hero-location-meta">
-                  <span className="hero-location-eyebrow">Location</span>
+            <div className="hero-search-controls" ref={wrapRef}>
+              <form
+                className="hero-search-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setPanelOpen(false);
+                  setActiveIndex(-1);
+                  onSearch();
+                }}
+              >
+                <label className="hero-city">
+                  <MapPin size={18} aria-hidden="true" />
                   <select
                     aria-label="Search city"
                     value={city}
+                    onFocus={() => {
+                      setPanelOpen(false);
+                      setActiveIndex(-1);
+                    }}
                     onChange={(e) => setCity(e.target.value)}
                   >
                     <option value="">All India</option>
@@ -162,130 +177,137 @@ export default function Hero({
                       <option key={c.name}>{c.name}</option>
                     ))}
                   </select>
-                </span>
-                <ChevronDown size={16} aria-hidden="true" />
-              </label>
-
-              <button
-                type="button"
-                className="browse-categories-btn"
-                onClick={onBrowseCategories}
-              >
-                <Grid2X2 size={17} aria-hidden="true" />
-                Browse Categories
-              </button>
-            </div>
-
-            <form
-              className="hero-search-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                setPanelOpen(false);
-                setActiveIndex(-1);
-                onSearch();
-              }}
-            >
-              <Search className="hero-search-icon" size={20} aria-hidden="true" />
-              <input
-                type="search"
-                maxLength={MAX_QUERY_LENGTH}
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  setPanelOpen(true);
-                  setActiveIndex(-1);
-                }}
-                onFocus={() => {
-                  setFocused(true);
-                  setPanelOpen(true);
-                }}
-                onBlur={() => setFocused(false)}
-                onKeyDown={handleKeyDown}
-                aria-label="Search marketplace"
-                aria-expanded={showAutocomplete || showDiscovery}
-                aria-controls="hero-search-panel"
-                aria-autocomplete="list"
-                autoComplete="off"
-                placeholder={placeholder}
-              />
-              {query && (
-                <button
-                  type="button"
-                  className="hero-search-clear"
-                  aria-label="Clear search query"
-                  onClick={() => {
-                    setQuery("");
-                    setActiveIndex(-1);
+                  <ChevronDown size={15} aria-hidden="true" />
+                </label>
+                <input
+                  ref={searchInput}
+                  type="search"
+                  maxLength={MAX_QUERY_LENGTH}
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
                     setPanelOpen(true);
+                    setActiveIndex(-1);
                   }}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              )}
-              <button className="hero-search-submit" type="submit">
-                Search
-              </button>
-            </form>
-
-            {(showAutocomplete || showDiscovery) && (
-              <div
-                id="hero-search-panel"
-                className="search-dropdown"
-                role={showAutocomplete ? "listbox" : "region"}
-                aria-label={showAutocomplete ? "Search suggestions" : "Recent and popular searches"}
-              >
-                {showAutocomplete && (
-                  <div className="search-dropdown-group">
-                    <span className="search-dropdown-label">
-                      <Search size={12} aria-hidden="true" /> Suggestions
-                    </span>
-                    {suggestions.map((item, idx) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="option"
-                        aria-selected={idx === activeIndex}
-                        className={`search-suggestion-item ${idx === activeIndex ? "is-active" : ""}`}
-                        onMouseDown={(e) => e.preventDefault()}
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        onClick={() => selectSuggestion(item)}
-                      >
-                        <span className="suggestion-icon">
-                          <SuggestionIcon kind={item.kind} />
-                        </span>
-                        <span className="suggestion-copy">
-                          <strong>{item.label}</strong>
-                          <span>{item.subtitle}</span>
-                        </span>
-                        <ArrowRight size={14} className="suggestion-arrow" aria-hidden="true" />
-                      </button>
-                    ))}
-                  </div>
+                  onFocus={() => setPanelOpen(true)}
+                  onClick={() => setPanelOpen(true)}
+                  onKeyDown={handleKeyDown}
+                  aria-label="Search marketplace"
+                  aria-expanded={showAutocomplete || showDiscovery}
+                  aria-controls={
+                    showAutocomplete || showDiscovery ? "hero-search-panel" : undefined
+                  }
+                  aria-activedescendant={
+                    showAutocomplete && activeIndex >= 0 ? `suggestion-${activeIndex}` : undefined
+                  }
+                  aria-autocomplete="list"
+                  autoComplete="off"
+                  placeholder="Try “cotton fabric”"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    className="hero-search-clear"
+                    aria-label="Clear search query"
+                    onClick={() => {
+                      searchInput.current?.focus();
+                      setQuery("");
+                      setActiveIndex(-1);
+                      setPanelOpen(true);
+                    }}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
                 )}
+                <button className="hero-search-submit" type="submit" aria-label="Search">
+                  Search
+                </button>
+              </form>
 
-                {showDiscovery && (
-                  <>
-                    {recentSearches.length > 0 && (
-                      <div className="search-dropdown-group">
-                        <div className="search-dropdown-header">
-                          <span className="search-dropdown-label">
-                            <Clock size={12} aria-hidden="true" /> Recent searches
+              {(showAutocomplete || showDiscovery) && (
+                <div
+                  id="hero-search-panel"
+                  className="search-dropdown"
+                  role={showAutocomplete ? "listbox" : "region"}
+                  aria-label={
+                    showAutocomplete ? "Search suggestions" : "Recent and popular searches"
+                  }
+                >
+                  {showAutocomplete && (
+                    <div className="search-dropdown-group">
+                      <span className="search-dropdown-label">
+                        <Search size={12} aria-hidden="true" /> Suggestions
+                      </span>
+                      {suggestions.map((item, idx) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          id={`suggestion-${idx}`}
+                          role="option"
+                          aria-selected={idx === activeIndex}
+                          className={`search-suggestion-item ${idx === activeIndex ? "is-active" : ""}`}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => selectSuggestion(item)}
+                        >
+                          <span className="suggestion-icon">
+                            <SuggestionIcon kind={item.kind} />
                           </span>
-                          <button
-                            type="button"
-                            className="search-clear-recent"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={onClearRecent}
-                          >
-                            Clear
-                          </button>
+                          <span className="suggestion-copy">
+                            <strong>{item.label}</strong>
+                            <span>{item.subtitle}</span>
+                          </span>
+                          <ArrowRight size={14} className="suggestion-arrow" aria-hidden="true" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {showDiscovery && (
+                    <>
+                      {recentSearches.length > 0 && (
+                        <div className="search-dropdown-group">
+                          <div className="search-dropdown-header">
+                            <span className="search-dropdown-label">
+                              <Clock size={12} aria-hidden="true" /> Recent searches
+                            </span>
+                            <button
+                              type="button"
+                              className="search-clear-recent"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={onClearRecent}
+                            >
+                              Clear
+                            </button>
+                          </div>
+                          <div className="search-chip-list">
+                            {recentSearches.map((term) => (
+                              <button
+                                key={term}
+                                type="button"
+                                className="search-chip is-recent"
+                                onMouseDown={(e) => e.preventDefault()}
+                                onClick={() => {
+                                  setPanelOpen(false);
+                                  setQuery(term);
+                                  onSearch(term);
+                                }}
+                              >
+                                <Clock size={12} aria-hidden="true" /> {term}
+                              </button>
+                            ))}
+                          </div>
                         </div>
+                      )}
+                      <div className="search-dropdown-group">
+                        <span className="search-dropdown-label">
+                          <TrendingUp size={12} aria-hidden="true" /> Popular product searches
+                        </span>
                         <div className="search-chip-list">
-                          {recentSearches.map((term) => (
+                          {popularSearches.map((term) => (
                             <button
                               key={term}
                               type="button"
-                              className="search-chip is-recent"
+                              className="search-chip"
                               onMouseDown={(e) => e.preventDefault()}
                               onClick={() => {
                                 setPanelOpen(false);
@@ -293,69 +315,51 @@ export default function Hero({
                                 onSearch(term);
                               }}
                             >
-                              <Clock size={12} aria-hidden="true" /> {term}
+                              {term}
                             </button>
                           ))}
                         </div>
                       </div>
-                    )}
-                    <div className="search-dropdown-group">
-                      <span className="search-dropdown-label">
-                        <TrendingUp size={12} aria-hidden="true" /> Popular product searches
-                      </span>
-                      <div className="search-chip-list">
-                        {popularSearches.map((term) => (
-                          <button
-                            key={term}
-                            type="button"
-                            className="search-chip"
-                            onMouseDown={(e) => e.preventDefault()}
-                            onClick={() => {
-                              setPanelOpen(false);
-                              setQuery(term);
-                              onSearch(term);
-                            }}
-                          >
-                            {term}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
 
-          <div className="popular hero-popular-row">
-            <span className="popular-label">Popular:</span>
-            {popularCategories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                onClick={() => onCategory(category)}
-              >
-                {category}
-              </button>
-            ))}
+            <button
+              className="window-action"
+              type="button"
+              onClick={() => onCategory(palette.category)}
+            >
+              Explore {palette.name.toLowerCase()}
+            </button>
           </div>
-
+        </SectorStage>
+      </section>
+      <div className="hero-shortcuts">
+        <div className="hero-popular-row">
+          <span className="popular-label">Popular:</span>
+          {popularCategories.map((category) => (
+            <button key={category} type="button" onClick={() => onCategory(category)}>
+              {category}
+            </button>
+          ))}
+        </div>
+        <div className="hero-actions">
+          <button type="button" className="browse-categories-btn" onClick={onBrowseCategories}>
+            <Grid2X2 size={17} aria-hidden="true" />
+            Browse Categories
+          </button>
           <a className="hero-requirement-link" href="#requirements">
-            Have a specific requirement? Find matching businesses <ArrowRight size={15} />
+            Have a specific requirement? <ArrowRight size={16} aria-hidden="true" />
           </a>
         </div>
-        <Globe onSearch={onCategory} />
-      </section>
-      <div className="trust">
-        <b>
-          <i>✓</i> No Brokers
-        </b>
-        <b>
-          <i>✓</i> No Resellers
-        </b>
-        <b>
-          <i>✓</i> Only Legit Business
-        </b>
+      </div>
+      <div className="demo-notice" role="note">
+        <strong>
+          <Info size={20} aria-hidden="true" /> Marketplace demo
+        </strong>
+        <span>Businesses, ratings and prices are fictional. Enquiries stay on this device.</span>
       </div>
     </>
   );

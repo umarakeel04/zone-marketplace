@@ -159,6 +159,19 @@ export function getBusinessDisplayName(listing: Listing): string {
   return listing.name.split(" · ")[0];
 }
 
+// The demo uses a shared trading name and a city suffix for each branch.
+// Group after filtering and sorting so the first branch is the best match.
+export function groupBranches(results: readonly Listing[]) {
+  const groups = new Map<string, Listing[]>();
+  for (const listing of results) {
+    const name = getBusinessDisplayName(listing);
+    const branches = groups.get(name);
+    if (branches) branches.push(listing);
+    else groups.set(name, [listing]);
+  }
+  return Array.from(groups, ([name, branches]) => ({ name, branches }));
+}
+
 export function isVerifiedListing(listing: Listing): boolean {
   return listing.verified === true;
 }

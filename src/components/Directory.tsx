@@ -1,17 +1,16 @@
-import { ArrowUpRight, Bookmark, ChevronDown, Clock, Filter, MessageSquare, Scale, Search, SlidersHorizontal, Star, Truck, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { depthRef } from "./pageMotion";
+import { MapPin, ChevronDown, Clock, Filter, Search, SlidersHorizontal, Star, Truck, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   availabilityLabels,
   businessTypes,
   cities,
   directoryCategories,
   filterListings,
-  getBusinessDisplayName,
+  groupBranches,
   listings,
   MAX_COMPARE,
   MAX_QUERY_LENGTH,
-  isOpenNow,
-  parsePriceParts,
   tidyQuery,
   toggleComparison,
   type AvailabilityStatus,
@@ -19,9 +18,10 @@ import {
   type Filters,
   type Listing,
 } from "../data/marketplace";
-import CategoryIcon from "./CategoryIcon";
+import { objectImage } from "../data/artwork";
 import CompareDialog from "./CompareDialog";
-import { ListingHeading, ListingMetaLabels, ListingThumbnail, VendorLogo } from "./ListingMedia";
+import ListingCard from "./ListingCard";
+import ComparisonTray, { type Flight } from "./ComparisonTray";
 
 export function CategoryGrid({ category, city, onCategory }: { category: string; city: string; onCategory: (name: DirectoryCategory) => void }) {
   return (
@@ -31,17 +31,17 @@ export function CategoryGrid({ category, city, onCategory }: { category: string;
           <h2>Browse by category</h2>
           <p>Explore everyday services and business supplies.</p>
         </div>
-        <span className="muted">{city || "All India"}</span>
+        <span className="muted category-location"><MapPin size={16} aria-hidden="true" /> {city || "All India"}</span>
       </div>
       <div className="category-grid">
         {directoryCategories.map((cat) => (
           <button
-            className={`category-tile ${category === cat.name ? "active" : ""}`}
+            ref={depthRef} className={`category-tile ${category === cat.name ? "active" : ""}`}
             key={cat.name}
             onClick={() => onCategory(cat.name)}
             aria-pressed={category === cat.name}
           >
-            <CategoryIcon category={cat.name} />
+            <img className="category-object" src={objectImage(cat.icon)} alt="" width="114" height="100" loading="lazy" />
             <strong>{cat.name}</strong>
             <span>{listings.filter((l) => l.category === cat.name && (!city || city === l.city)).length} listings</span>
           </button>
@@ -86,155 +86,6 @@ function SelectField({
   );
 }
 
-function OpeningPill({ listing, now }: { listing: Listing; now: Date }) {
-  const open = isOpenNow(listing, now);
-  return (
-    <span className={`opening-status ${open ? "is-open" : "is-closed"}`}>
-      <Clock size={11} aria-hidden="true" />
-      {open ? "Open now" : "Closed now"}
-    </span>
-  );
-}
-
-export function ListingCard({
-  listing,
-  saved,
-  onSave,
-  onOpen,
-  compared,
-  compareFull,
-  onCompare,
-  now,
-  showCompare = true,
-}: {
-  listing: Listing;
-  now: Date;
-  saved: boolean;
-  onSave: () => void;
-  onOpen: (enquiry: boolean) => void;
-  compared?: boolean;
-  compareFull?: boolean;
-  onCompare?: () => void;
-  showCompare?: boolean;
-}) {
-  const displayName = getBusinessDisplayName(listing);
-  const { value: priceMain, unit: priceUnit } = parsePriceParts(listing.price);
-
-  return (
-    <article
-      className="listing-card beintrade-card"
-      data-id={listing.id}
-      data-category={listing.category}
-      data-city={listing.city}
-    >
-      <div className="card-media-stage">
-        <button
-          type="button"
-          className="card-media-link"
-          onClick={() => onOpen(false)}
-          aria-label={`Open details for ${displayName}`}
-        >
-          <ListingThumbnail listing={listing} className="card-thumb">
-            <span className="listing-type-badge">{listing.type}</span>
-          </ListingThumbnail>
-        </button>
-        <button
-          type="button"
-          className={`save-button media-save-button ${saved ? "is-saved" : ""}`}
-          onClick={onSave}
-          aria-label={`${saved ? "Remove saved" : "Save"} ${listing.name}`}
-          aria-pressed={saved}
-        >
-          <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
-        </button>
-      </div>
-
-      <div className="card-content-panel">
-        <div className="card-vendor-head">
-          <VendorLogo listing={listing} size="sm" />
-          <div className="card-vendor-title">
-            <ListingHeading listing={listing} onClick={() => onOpen(false)} />
-            <span className="card-vendor-sub">
-              {listing.type} · ~{listing.distanceKm} km (sample)
-            </span>
-          </div>
-        </div>
-
-        <ListingMetaLabels listing={listing} />
-
-        <div className="listing-rating-row">
-          <div className="listing-rating">
-            <span>
-              <Star size={12} fill="currentColor" aria-hidden="true" /> {listing.rating.toFixed(1)}
-            </span>
-            <span className="muted">({listing.reviews})</span>
-          </div>
-          <OpeningPill listing={listing} now={now} />
-          <span className={`availability-pill is-${listing.availability}`}>
-            {availabilityLabels[listing.availability]}
-          </span>
-        </div>
-
-        <p className="listing-offer">{listing.offer}</p>
-
-        <div className="product-tags">
-          {listing.products.slice(0, 3).map((p) => (
-            <span key={p}>{p}</span>
-          ))}
-        </div>
-
-        <div className="card-price-footer">
-          <div className="card-price-block">
-            <span className="card-price-label">
-              {priceUnit ? `From ${priceMain}` : priceMain}
-              {priceUnit && <span className="card-price-unit"> / {priceUnit}</span>}
-            </span>
-            <div className="card-price-meta">
-              {listing.moq ? (
-                <span className="moq-pill">MOQ {listing.moq}</span>
-              ) : (
-                <span className="moq-pill is-flex">Flexible qty</span>
-              )}
-              {listing.deliveryAvailable && (
-                <span className="delivery-hint">
-                  <Truck size={11} aria-hidden="true" /> Delivery
-                </span>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="card-arrow-cta"
-            onClick={() => onOpen(false)}
-            aria-label={`View details for ${displayName}`}
-            title="View full business details"
-          >
-            <ArrowUpRight size={20} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="card-utility-row">
-          <button type="button" className="card-enquire-link" onClick={() => onOpen(true)}>
-            <MessageSquare size={14} aria-hidden="true" /> Enquire
-          </button>
-          {showCompare && onCompare && (
-            <label className="compare-check">
-              <input
-                type="checkbox"
-                checked={Boolean(compared)}
-                disabled={Boolean(compareFull && !compared)}
-                onChange={onCompare}
-                aria-label={`Compare ${listing.name}`}
-              />
-              Compare
-            </label>
-          )}
-        </div>
-      </div>
-    </article>
-  );
-}
-
 const availabilityOptions: { value: AvailabilityStatus; label: string }[] = [
   { value: "in_stock", label: "In stock" },
   { value: "booking_open", label: "Booking open" },
@@ -257,6 +108,10 @@ export function Directory({
   onOpen,
   onReset,
   onSearchSubmit,
+  branchIds,
+  onBranch,
+  compareIds,
+  setCompareIds,
 }: {
   filters: Filters;
   setFilters: (f: Filters) => void;
@@ -264,6 +119,10 @@ export function Directory({
   onSave: (id: string) => void;
   onOpen: (listing: Listing, enquiry: boolean) => void;
   onReset: () => void;
+  branchIds: Record<string, string>;
+  onBranch: (name: string, id: string) => void;
+  compareIds: string[];
+  setCompareIds: React.Dispatch<React.SetStateAction<string[]>>;
   onSearchSubmit?: (query: string) => void;
 }) {
   const [visibleCount, setVisibleCount] = useState(9);
@@ -274,7 +133,13 @@ export function Directory({
   }, []);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [localQuery, setLocalQuery] = useState(filters.query);
-  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const flight = useRef<Flight | null>(null);
+  const toggle = (id: string, photo?: HTMLImageElement | null) => {
+    if (photo?.naturalWidth && !compareIds.includes(id) && compareIds.length < MAX_COMPARE) {
+      flight.current = { id, src: photo.currentSrc, from: photo.getBoundingClientRect() };
+    }
+    setCompareIds(ids => toggleComparison(ids, id));
+  };
   const [compareOpen, setCompareOpen] = useState(false);
   const comparedBusinesses = compareIds.flatMap((id) => listings.filter((l) => l.id === id));
 
@@ -286,6 +151,7 @@ export function Directory({
   }, [filters]);
 
   const results = useMemo(() => filterListings(filters, savedIds, now), [filters, savedIds, now]);
+  const groups = useMemo(() => groupBranches(results), [results]);
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
   const areas = cities.find((c) => c.name === filters.city)?.areas ?? [];
 
@@ -332,6 +198,7 @@ export function Directory({
               ? "Your shortlist is stored on this device."
               : `Discover suppliers, shops and service providers ${filters.city ? `in ${filters.city}` : "across India"}.`}
           </p>
+          <p className="listing-demo">Marketplace demo. Businesses, ratings and prices are fictional.</p>
         </div>
         <button
           className="secondary-button mobile-filter-toggle"
@@ -517,10 +384,12 @@ export function Directory({
 
         <div className="results-main">
           <div className="results-toolbar">
-            <span role="status" className="result-count">
+            <div className="branch-count"><span role="status" className="result-count">
               <strong>{results.length}</strong> {results.length === 1 ? "result" : "results"}
               {filters.query && <> for “{filters.query}”</>}
             </span>
+            {groups.length < results.length && <span> · {groups.length} {groups.length === 1 ? "business" : "businesses"}</span>}
+            </div>
             <label className="sort-field">
               <span>Sort by</span>
               <select
@@ -650,53 +519,31 @@ export function Directory({
             </div>
           )}
 
-          {compareIds.length > 0 && (
-            <div className="comparison-bar">
-              <div>
-                <strong>
-                  <Scale size={18} /> {compareIds.length} of {MAX_COMPARE} selected
-                </strong>
-                <p>
-                  {compareIds.length === MAX_COMPARE
-                    ? "Maximum reached. Remove a selection to choose another."
-                    : compareIds.length === 1
-                      ? "Select one more business to compare."
-                      : "Compare listings across categories and cities."}
-                </p>
-              </div>
-              <div className="comparison-bar-actions">
-                <button className="text-button" onClick={() => setCompareIds([])}>
-                  Clear comparison
-                </button>
-                <button className="primary-button" disabled={compareIds.length < 2} onClick={() => setCompareOpen(true)}>
-                  Compare businesses
-                </button>
-              </div>
-            </div>
-          )}
-
-          {results.length ? (
+          {groups.length ? (
             <>
               <div className="listing-grid">
-                {results.slice(0, visibleCount).map((l) => (
-                  <ListingCard
-                    key={l.id}
-                    listing={l}
+                {groups.slice(0, visibleCount).map(({name, branches}) => {
+                  const listing = branches.find(item => item.id === branchIds[name]) ?? branches[0];
+                  return <ListingCard
+                    key={name}
+                    listing={listing}
+                    branches={branches}
+                    onBranch={(id) => onBranch(name, id)}
                     now={now}
-                    saved={savedIds.includes(l.id)}
-                    compared={compareIds.includes(l.id)}
+                    saved={savedIds.includes(listing.id)}
+                    compared={compareIds.includes(listing.id)}
                     compareFull={compareIds.length >= MAX_COMPARE}
-                    onCompare={() => setCompareIds((ids) => toggleComparison(ids, l.id))}
-                    onSave={() => onSave(l.id)}
-                    onOpen={(enquiry) => onOpen(l, enquiry)}
-                  />
-                ))}
+                    onCompare={(photo) => toggle(listing.id, photo)}
+                    onSave={() => onSave(listing.id)}
+                    onOpen={(enquiry) => onOpen(listing, enquiry)}
+                  />;
+                })}
               </div>
               <div className="load-more">
                 <span>
-                  Showing {Math.min(visibleCount, results.length)} of {results.length}
+                  Showing {Math.min(visibleCount, groups.length)} of {groups.length} {groups.length === 1 ? "business" : "businesses"}
                 </span>
-                {visibleCount < results.length && (
+                {visibleCount < groups.length && (
                   <button className="secondary-button" onClick={() => setVisibleCount((n) => n + 9)}>
                     Load more listings
                   </button>
@@ -720,6 +567,10 @@ export function Directory({
         </div>
       </div>
 
+      {compareIds.length > 0 && (
+        <ComparisonTray items={comparedBusinesses} flight={flight} remove={toggle}
+          clear={() => setCompareIds([])} compare={() => setCompareOpen(true)} />
+      )}
       {compareOpen && <CompareDialog businesses={comparedBusinesses} onClose={() => setCompareOpen(false)} />}
     </section>
   );

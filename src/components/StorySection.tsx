@@ -13,9 +13,13 @@ import {
   MessagesSquare,
   ListFilter,
   Handshake,
+  Pause,
+  Play,
+  RotateCcw,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { StoryData, Feature } from "../data/stories";
+import type { Sector } from "../data/sectors";
 import Scene3D from "./Scene3D";
 
 const icons: Record<string, LucideIcon> = {
@@ -39,12 +43,7 @@ const paths = [
     "M62 234 Q133 305 250 150",
     "M438 234 Q367 305 250 150",
   ],
-  [
-    "M62 66H140V120H250",
-    "M438 66H360V120H250",
-    "M62 234H140V180H250",
-    "M438 234H360V180H250",
-  ],
+  ["M62 66H140V120H250", "M438 66H360V120H250", "M62 234H140V180H250", "M438 234H360V180H250"],
   [
     "M62 66 C150 66 92 217 250 150",
     "M438 66 C350 66 408 217 250 150",
@@ -58,11 +57,7 @@ function FeatureIcon({ feature }: { feature: Feature }) {
   return <Icon aria-hidden="true" />;
 }
 function tilt(e: PointerEvent<HTMLDivElement>) {
-  if (
-    matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    e.pointerType === "touch"
-  )
-    return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || e.pointerType === "touch") return;
   const el = e.currentTarget,
     rect = el.getBoundingClientRect();
   el.style.transform =
@@ -73,12 +68,10 @@ function tilt(e: PointerEvent<HTMLDivElement>) {
     "deg)";
 }
 
-export default function StorySection({ story }: { story: StoryData }) {
+export default function StorySection({ story, palette }: { story: StoryData; palette: Sector }) {
   const [selected, setSelected] = useState(-1);
   const [hovered, setHovered] = useState(-1);
-  const [paused, setPaused] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+  const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
   const [rotation, setRotation] = useState({ angle: 0 });
@@ -91,9 +84,7 @@ export default function StorySection({ story }: { story: StoryData }) {
   useEffect(() => {
     const el = visual.current;
     if (!el) return;
-    const obs = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
+    const obs = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
@@ -114,9 +105,7 @@ export default function StorySection({ story }: { story: StoryData }) {
         obs.unobserve(target);
       }
     });
-    el.querySelectorAll(".intro,.features").forEach((item) =>
-      obs.observe(item),
-    );
+    el.querySelectorAll(".intro,.features").forEach((item) => obs.observe(item));
     return () => obs.disconnect();
   }, []);
   function select(i: number) {
@@ -138,12 +127,7 @@ export default function StorySection({ story }: { story: StoryData }) {
         </div>
         <div
           ref={visual}
-          className={
-            "visual visual" +
-            index +
-            (paused ? " still" : "") +
-            (!visible ? " offscreen" : "")
-          }
+          className={"visual visual" + index + (paused ? " still" : "") + (!visible ? " offscreen" : "")}
         >
           <div className="stage">
             <svg className="wires" viewBox="0 0 500 300" aria-hidden="true">
@@ -154,7 +138,13 @@ export default function StorySection({ story }: { story: StoryData }) {
                 </g>
               ))}
             </svg>
-            <Scene3D index={index} rotation={rotation} onReady={setReady} />
+            <Scene3D
+              paused={paused}
+              palette={palette}
+              index={index}
+              rotation={rotation}
+              onReady={setReady}
+            />
             {features.map((feature, i) => (
               <button
                 key={feature.title}
@@ -180,14 +170,10 @@ export default function StorySection({ story }: { story: StoryData }) {
               aria-label={(paused ? "Play" : "Pause") + " network animation"}
               onClick={() => setPaused((v) => !v)}
             >
-              {paused ? "▷" : "Ⅱ"}
+              {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
             </button>
             <span>
-              {selected >= 0
-                ? features[selected].title
-                : ready
-                  ? "Drag to rotate"
-                  : "Select a feature"}
+              {selected >= 0 ? features[selected].title : ready ? "Drag to rotate" : "Select a feature"}
             </span>
             <button
               type="button"
@@ -195,7 +181,7 @@ export default function StorySection({ story }: { story: StoryData }) {
               aria-label="Reset rotation"
               onClick={() => setRotation({ angle: 0 })}
             >
-              ↺
+              <RotateCcw size={18} aria-hidden="true" />
             </button>
           </div>
         </div>

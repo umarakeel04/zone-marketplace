@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
-import { Bookmark, Menu } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bookmark, Menu, X } from "lucide-react";
 
 const navLinks = [
   ["Discover", "#market"],
   ["Categories", "#categories"],
-  ["Featured", "#featured"],
   ["Listings", "#listings"],
+  ["Featured", "#featured"],
   ["About Marketplace", "#0"],
   ["Vendors", "#1"],
   ["Customers", "#2"],
@@ -22,8 +22,31 @@ export default function Navbar({
   onNavigateHome?: (hash?: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const extraLinks = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState("#market");
+  const progressBar = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [overHero, setOverHero] = useState(!onNavigateHome);
+
+  useEffect(() => {
+    if (!open) return;
+    extraLinks.current?.querySelector("a")?.focus({ preventScroll: true });
+    function closeOutside(event: Event) {
+      const target = event.target as Node;
+      if (!extraLinks.current?.contains(target) && !toggle.current?.contains(target)) setOpen(false);
+    }
+    const wide = matchMedia("(min-width: 1200px)");
+    const close = () => setOpen(false);
+    wide.addEventListener("change", close);
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      wide.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, [open]);
 
   useEffect(() => {
     let frame: number | null = null;
@@ -35,8 +58,26 @@ export default function Navbar({
       const progress =
         maxScroll > 0 ? Math.min(1, Math.max(0, page.scrollTop / maxScroll)) : 0;
 
-      setScrollProgress(progress);
       setScrolled(page.scrollTop > 8);
+      setOverHero((document.getElementById("market")?.getBoundingClientRect().bottom ?? 0) >= 105);
+      // Use document order, independent of the order of the navigation links.
+      const line = Math.min(innerHeight * 0.35, 200);
+      let closest = -Infinity;
+      let hash = "";
+      for (const [, href] of navLinks) {
+        const top = document.getElementById(href.slice(1))?.getBoundingClientRect().top;
+        if (top !== undefined && top <= line && top > closest) {
+          closest = top;
+          hash = href;
+        }
+      }
+      setCurrent(hash);
+      // Paint the continuous progress indicator without rendering the entire menu each frame.
+      const bar = progressBar.current;
+      if (bar) {
+        bar.style.setProperty("--progress", String(progress));
+        bar.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+      }
     }
 
     function scheduleUpdate() {
@@ -66,37 +107,48 @@ export default function Navbar({
     }
   }
 
+  function link([label, href]: typeof navLinks[number]) {
+    return (
+      <a key={href} href={href} aria-current={current === href ? "location" : undefined}
+        onClick={(event) => handleNavClick(event, href)}>
+        {label}
+      </a>
+    );
+  }
+
   return (
-    <header className={scrolled ? "site-header is-scrolled" : "site-header"}>
+    <header
+      data-hero={overHero}
+      className={scrolled ? "site-header is-scrolled" : "site-header"}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
+    >
       <div
         className="scroll-progress"
         role="progressbar"
         aria-label="Page scroll progress"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(scrollProgress * 100)}
+        ref={progressBar}
       >
         <div
           className="scroll-progress-fill"
-          style={{ transform: `scaleX(${scrollProgress})` }}
+          style={{ transform: "scaleX(var(--progress, 0))" }}
         />
       </div>
       <a href="#market" aria-label="ZONE Marketplace home" onClick={(e) => handleNavClick(e, "#market")}>
-        <strong className="word">
-          <i />
-          IDZONE
-        </strong>
+        <strong className="word">IDZONE</strong>
       </a>
-      <nav id="main-navigation" className={open ? "open" : ""} aria-label="Main navigation">
-        {navLinks.map(([label, href]) => (
-          <a
-            key={label}
-            href={href}
-            onClick={(e) => handleNavClick(e, href)}
-          >
-            {label}
-          </a>
-        ))}
+      <nav id="main-navigation" aria-label="Main navigation">
+        {navLinks.slice(0, 3).map(link)}
+        <div id="secondary-links" ref={extraLinks} className={open ? "expanded" : ""}>
+          {navLinks.slice(3).map(link)}
+        </div>
       </nav>
       <button
         className="saved-nav"
@@ -110,14 +162,15 @@ export default function Navbar({
         <b>{savedCount}</b>
       </button>
       <button
+        ref={toggle}
         id="menu"
         type="button"
         aria-label="Toggle menu"
         aria-expanded={open}
-        aria-controls="main-navigation"
+        aria-controls="secondary-links"
         onClick={() => setOpen((v) => !v)}
       >
-        <Menu />
+        {open ? <X /> : <Menu />}
       </button>
     </header>
   );
