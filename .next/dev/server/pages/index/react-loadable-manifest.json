@@ -1,0 +1,10 @@
+{
+  "[project]/src/App.tsx [client] (ecmascript, next/dynamic entry)": {
+    "id": "[project]/src/App.tsx [client] (ecmascript, next/dynamic entry)",
+    "files": [
+      "static/chunks/src_components_createScene_ts_11dkr5dj38-bg._.js",
+      "static/chunks/src_0x73j_2hnjikm._.js",
+      "static/chunks/node_modules_17lb7jlozwsyz._.js"
+    ]
+  }
+}
