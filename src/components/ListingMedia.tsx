@@ -1,3 +1,4 @@
+import { depthRef } from "./pageMotion";
 import { BadgeCheck, MapPin, Package, Shield, Sparkles, Truck } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
@@ -125,7 +126,7 @@ export function ListingThumbnail({
 
   return (
     <div
-      className={`listing-media ${resolvedSrc ? "has-photo" : "has-fallback"} ${className}`}
+      ref={depthRef} className={`listing-media ${resolvedSrc ? "has-photo" : "has-fallback"} ${className}`}
       style={{ "--category-color": meta.color } as CSSProperties}
     >
       {resolvedSrc ? (

@@ -1,3 +1,4 @@
+import { paintDepth, resting, watchMotion } from "./pageMotion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Sector } from "../data/sectors";
 import { useWindowMotion } from "./useWindowMotion";
@@ -11,7 +12,8 @@ export function useWindowStudio(scene: number, onScene: (scene: number) => void,
   const [visible, setVisible] = useState(false);
   const [rendered, setRendered] = useState<Sector>();
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [travel, setTravel] = useState(0);
+  const pose = useRef(resting);
+  const redraw = useRef<(() => void) | undefined>(undefined);
   const motion = useWindowMotion(scene, onScene, studio, visible);
   const { frame } = motion;
 
@@ -65,26 +67,24 @@ export function useWindowStudio(scene: number, onScene: (scene: number) => void,
     };
   }, []);
 
-  useEffect(() => {
-    if (!visible || !studio) return;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    let raf = 0;
-    function sync() {
-      raf = 0;
-      setTravel(reduce.matches ? 0 : Math.min(1, scrollY / Math.max(1, innerHeight)));
-    }
-    function scroll() {
-      if (!raf && !reduce.matches) raf = requestAnimationFrame(sync);
-    }
-    sync();
-    window.addEventListener("scroll", scroll, { passive: true });
-    reduce.addEventListener("change", sync);
+  useLayoutEffect(() => {
+    const art = canvas.current!.parentElement!;
+    const title = art.closest(".hero")!.querySelector("h1")!;
+    const stop = watchMotion(
+      art,
+      (next) => {
+        pose.current = next;
+        redraw.current?.();
+        paintDepth(art, next);
+        paintDepth(title, next);
+      },
+      true,
+    );
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", scroll);
-      reduce.removeEventListener("change", sync);
+      stop();
+      paintDepth(title, resting);
     };
-  }, [visible, studio]);
+  }, []);
 
   const [loaded, setLoaded] = useState<Sector>();
   useLayoutEffect(() => {
@@ -106,13 +106,24 @@ export function useWindowStudio(scene: number, onScene: (scene: number) => void,
   useLayoutEffect(() => {
     if (!visible || !studio || !size.width || !size.height || !studio.has(sector)) return;
     studio.resize();
-    try {
-      const ok = studio.draw(sector, (angle * Math.PI) / 180, frame, travel);
-      setRendered(ok ? sector : undefined);
-    } catch {
-      setRendered(undefined);
-    }
-  }, [studio, sector, loaded, angle, size, visible, frame, travel]);
+    const paint = () => {
+      try {
+        return studio.draw(sector, (angle * Math.PI) / 180, frame, pose.current);
+      } catch {
+        return false;
+      }
+    };
+    setRendered(paint() ? sector : undefined);
+    // A scene change already paints each frame. Otherwise update the meshes
+    // directly without committing the search form or carousel through React.
+    if (!frame)
+      redraw.current = () => {
+        if (!paint()) setRendered(undefined);
+      };
+    return () => {
+      redraw.current = undefined;
+    };
+  }, [studio, sector, loaded, angle, size, visible, frame]);
 
   return { canvas, ready: rendered === sector && !!studio, ...motion };
 }

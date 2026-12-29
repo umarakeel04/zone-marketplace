@@ -7,6 +7,7 @@ import "./styles/marketplace.css";
 import "./styles/opening.css";
 import "./styles/window.css";
 import "./styles/market.css";
+import "./styles/motion.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

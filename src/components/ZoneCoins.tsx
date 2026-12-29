@@ -1,3 +1,4 @@
+import { depthRef } from "./pageMotion";
 import { useEffect, useRef, useState } from "react";
 import coin from "../assets/zonecoin.webp";
 
@@ -25,7 +26,7 @@ export default function ZoneCoins() {
             </p>
           </div>
           <button
-            className="coin"
+            ref={depthRef} className="coin"
             type="button"
             aria-haspopup="dialog"
             aria-label="Enlarge ZONE Coin"

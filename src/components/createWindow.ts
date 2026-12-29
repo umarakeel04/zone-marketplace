@@ -1,3 +1,4 @@
+import type { Pose } from "./pageMotion";
 import * as T from "three";
 import type { Sector } from "../data/sectors";
 import type { WindowFrame } from "./useWindowMotion";
@@ -120,7 +121,13 @@ export function createWindow(canvas: HTMLCanvasElement) {
   // first drawn frame doesn't disturb the type or the user's search.
   let width = 0,
     height = 0;
+  let boxes: { size: number; left: number; top: number }[] = [];
   function resize() {
+    boxes = Array.from(canvas.parentElement!.querySelectorAll<HTMLElement>(".subject"), (box) => ({
+      size: box.offsetWidth,
+      left: box.offsetLeft,
+      top: box.offsetTop,
+    }));
     if (canvas.clientWidth === width && canvas.clientHeight === height) return;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
@@ -134,34 +141,41 @@ export function createWindow(canvas: HTMLCanvasElement) {
     camera.updateProjectionMatrix();
   }
 
-  function draw(sector: Sector, yaw: number, frame?: WindowFrame, travel = 0) {
+  function draw(sector: Sector, yaw: number, frame: WindowFrame | undefined, pose: Pose) {
     const meshes = models.get(sector);
     if (!meshes || disposed || !width || !height || renderer.getContext().isContextLost()) return false;
     for (const [entry, parts] of models) for (const mesh of parts) mesh.visible = entry === sector;
-    const poses = canvas.parentElement!.querySelectorAll<HTMLElement>(".subject");
+    const { x: lookX, y: lookY, travel } = pose;
+    const compact = width < 901;
+    const reach = Math.min(width * (compact ? 0.026 : 0.023), 42);
     const presence = frame?.presence ?? 1;
     const sweep = (frame?.side ?? 0) * (frame?.distance ?? 0);
-    key.position.x = -4 + yaw * 12 + sweep * 3;
+    key.position.set(-4 + yaw * 12 + sweep * 3 + lookX * 3, 5 - lookY * 2.5, 6);
+    edge.position.set(4, 1.2 + lookY * 1.6, 1 + lookX * 0.8);
     if (frame) edge.color.set(frame.from).lerp(new T.Color(frame.to), frame.blend);
     else edge.color.set(sector.colour);
     edge.color.lerp(new T.Color(0xffffff), 0.76);
     meshes.forEach((mesh, i) => {
-      const box = poses[i];
-      const size = box.offsetWidth;
-      const x = box.offsetLeft + size / 2 - width / 2;
-      const y = height / 2 - box.offsetTop - size / 2;
+      const { size, left, top } = boxes[i];
+      const x = left + size / 2 - width / 2;
+      const y = height / 2 - top - size / 2;
       const depth = [1, -0.7, 1.6, -1.4][i];
-      const scale = 1 - (1 - presence) * 0.23 + travel * 0.035 * depth;
+      // Move the foreground across the slower backdrop. Smaller objects
+      // travel farther and break away as the visitor scrolls down.
+      const drift = compact ? 0.08 : 0.22;
+      const lift = i > 1 ? height * 0.19 : size * drift;
+      const scale = 1 - (1 - presence) * 0.23 + travel * (compact ? 0.04 : 0.13) * depth;
       mesh.scale.setScalar(size * scale);
       mesh.position.set(
-        x + size * (sweep * 0.41 + yaw * 0.38 * depth),
-        y + size * (travel * depth * 0.22 + sweep * depth * 0.29 + Math.sin(yaw) * 0.11 * depth),
+        x + size * (sweep * 0.41 + yaw * 0.38 * depth) + reach * depth * (lookX + travel * 0.6),
+        y +
+          depth * (size * (sweep * 0.29 + Math.sin(yaw) * 0.11) + travel * lift - reach * lookY * 0.72),
         depth * 100,
       );
       mesh.rotation.set(
-        -yaw * depth * 0.22,
-        yaw * depth * 0.79 + sweep * 0.48,
-        depth * (0.09 * travel + 0.22 * sweep - 0.21 * yaw),
+        depth * (lookY * 0.14 - yaw * 0.22 + travel * 0.09),
+        depth * (yaw * 0.79 + lookX * 0.2) + sweep * 0.48,
+        depth * (0.18 * travel + 0.22 * sweep - 0.21 * yaw - lookX * (i > 1 ? 0.18 : 0.065)),
       );
       mesh.material.opacity = presence;
     });

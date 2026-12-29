@@ -950,15 +950,6 @@
   .detail-stage .gallery-object {
     animation: arrive 0.52s cubic-bezier(0.16, 0.68, 0.21, 1) both;
   }
-  @supports (animation-timeline: view()) {
-    .category-object,
-    .requirement-icon img,
-    .coin img {
-      animation: arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 95%;
-    }
-  }
 }
 @keyframes arrive {
   from {

@@ -41,7 +41,9 @@ Use Previous and Next or swipe horizontally to preview textiles, restaurants and
 
 Drag the featured products or focus the rotation control and use the arrow keys. Home or Reset returns to the starting angle. Each product has a textured relief surface in Three.js, designed for small changes in viewpoint. The search stays in place while the lights, objects and page colours change. The active palette follows the visitor into a business profile and back within the same page session.
 
-The page still supports search and scene selection without WebGL. Reduced motion skips the changeover and scroll parallax. See the [redesign notes](docs/redesign.md) and [artwork credits](docs/assets.md).
+Move the pointer without pressing a button to shift the lighting and viewpoint. Scroll in either direction to move the product layers independently. On phones, scroll vertically or swipe horizontally on the artwork. The gallery, category shelf, listing images, informational models and coin case also respond to movement.
+
+The page still supports search, layered poster movement and scene selection without WebGL. Reduced motion disables automatic changes in viewpoint and skips scene transitions. Direct keyboard and drag controls remain available. See the [redesign notes](docs/redesign.md) and [artwork credits](docs/assets.md).
 
 ## Features
 
@@ -61,6 +63,7 @@ The page still supports search and scene selection without WebGL. Reduced motion
 - `src/components/Hero.tsx` holds the search form and switches between the globe and showcase.
 - `src/data/sectors.ts` connects the three scenes directly to directory categories.
 - `src/components/SectorStage.tsx` supplies the poster and controls. The adjacent `createWindow.ts`, `useWindowStudio.ts` and `useWindowMotion.ts` handle WebGL, lifecycle and timing.
+- `src/components/pageMotion.ts` tracks the pointer and scroll position for visible artwork. `src/styles/motion.css` applies those values to the image layers.
 - `src/components/Directory.tsx`: category grid, filters, listings, details and enquiry.
 - `src/components/RequirementFinder.tsx`: requirement matching and direct enquiry handoff.
 - `src/components/CompareDialog.tsx`: responsive, accessible comparison table.

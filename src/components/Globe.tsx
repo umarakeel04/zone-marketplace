@@ -1,3 +1,4 @@
+import { watchMotion } from "./pageMotion";
 import { useEffect, useRef, useState } from "react";
 import {
   ShoppingCart,
@@ -135,6 +136,7 @@ export default function Globe({
   onSearch: (query: Category) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const look = useRef(0);
   const surface = useRef<ReturnType<typeof globeSurface> | null>(null);
   const fallback = useRef<Point[]>([]);
   const yaw = useRef(-65 * rad),
@@ -146,7 +148,7 @@ export default function Globe({
   const draw = () => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (canvas && ctx) renderGlobe(ctx, yaw.current, surface.current, fallback.current);
+    if (canvas && ctx) renderGlobe(ctx, yaw.current + look.current, surface.current, fallback.current);
   };
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -176,6 +178,22 @@ export default function Globe({
   }, [tone]);
   useEffect(() => {
     if (!visible || !motion) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const stop = watchMotion(
+      canvasRef.current!,
+      ({ x, travel }) => {
+        if (drag.current === null) look.current = x * 0.38 + travel * 0.85;
+      },
+      true,
+    );
+    function preference() {
+      if (reduce.matches) {
+        look.current = 0;
+        setMotion(false);
+        draw();
+      }
+    }
+    reduce.addEventListener("change", preference);
     let id = 0,
       last = 0;
     function frame(now: number) {
@@ -187,7 +205,11 @@ export default function Globe({
       id = requestAnimationFrame(frame);
     }
     id = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(id);
+    return () => {
+      stop();
+      reduce.removeEventListener("change", preference);
+      cancelAnimationFrame(id);
+    };
   }, [visible, motion]);
   return (
     <div className="art">

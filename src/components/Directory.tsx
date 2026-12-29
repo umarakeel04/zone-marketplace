@@ -1,3 +1,4 @@
+import { depthRef } from "./pageMotion";
 import { MapPin, ArrowUpRight, Bookmark, ChevronDown, Clock, Filter, MessageSquare, Scale, Search, SlidersHorizontal, Star, Truck, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -36,7 +37,7 @@ export function CategoryGrid({ category, city, onCategory }: { category: string;
       <div className="category-grid">
         {directoryCategories.map((cat) => (
           <button
-            className={`category-tile ${category === cat.name ? "active" : ""}`}
+            ref={depthRef} className={`category-tile ${category === cat.name ? "active" : ""}`}
             key={cat.name}
             onClick={() => onCategory(cat.name)}
             aria-pressed={category === cat.name}
