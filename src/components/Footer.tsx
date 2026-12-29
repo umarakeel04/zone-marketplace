@@ -1,3 +1,4 @@
+import { depthRef } from "./pageMotion";
 import { Mail, MapPin, Phone } from "lucide-react";
 
 export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => void }) {
@@ -23,7 +24,7 @@ export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => 
       <div className="columns">
         <div>
           <a href="#market" title="ZONE Marketplace">
-            <strong className="word">
+            <strong ref={depthRef} className="word">
               <i></i>IDZONE
             </strong>
           </a>

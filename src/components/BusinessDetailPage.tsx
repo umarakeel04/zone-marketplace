@@ -1,3 +1,4 @@
+import { depthRef } from "./pageMotion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -242,7 +243,7 @@ export default function BusinessDetailPage({
               ))}
             </div>
 
-            <div className="detail-stage">
+            <div ref={depthRef} className="detail-stage">
               <GallerySlideView key={slides[slideIndex].id} slide={slides[slideIndex]} listing={listing} />
               <button
                 type="button"

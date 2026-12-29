@@ -5,3 +5,15 @@ playwright-report/
 .env
 .env.*
 !.env.example
+
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+.next/
+out/
+node_modules/
+dist/
+next-env.d.ts
+*.tsbuildinfo

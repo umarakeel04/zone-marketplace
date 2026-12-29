@@ -1,3 +1,4 @@
+import { resting } from "./pageMotion";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import type { StoryIndex } from "../data/stories";
@@ -168,8 +169,11 @@ export function createScene(index: StoryIndex, base: string, tint: string) {
     }
   }
   // Rendering is on-demand: the React component decides when the angle changes.
-  function draw(yaw: number) {
-    g.rotation.y = yaw;
+  function draw(yaw: number, { x, y, travel } = resting) {
+    const side = index === 1 ? -1 : 1;
+    g.rotation.set(y * 0.14, yaw + x * 0.42 + side * travel * 0.65, -x * 0.045);
+    g.position.set(x * 0.18, -y * 0.14 + travel * 0.28, 0);
+    light.position.set(-4 + x * 3, 9 - y * 2, 5);
     r.render(s, c);
   }
   function dispose() {

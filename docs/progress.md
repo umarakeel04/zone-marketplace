@@ -1,3 +1,13 @@
+# IDZONE · Pointer and scroll interaction
+
+The new [motion layer](motion.md) links pointer position and scroll progress to the three hero compositions, globe, category products, business photographs, requirement graphic, gallery, informational models and coin case. Search, form fields and navigation stay in place. Keyboard and drag controls remain independent of the camera. Users can turn on reduced motion at any point.
+
+- Final `npm test` passed lint, strict TypeScript checks, the production build, 43 unit tests and 43 Chromium browser tests.
+- Tested both entry routes, 69 fallback layouts, and touch swipes with WebGL at 390 × 844. The hero stopped issuing WebGL draws once settled, while offscreen and with reduced motion active.
+- Chromium used software WebGL and emulated touch. Hardware frame rates and other browser engines still need a device check.
+- The source ZIP includes project files, local assets and tests. The package manifest, lockfile, directory data and storage code match the previous redesign.
+- No release or remote repository update was made.
+
 # IDZONE · Marketplace redesign
 
 The user requested a complete visual revision after Phase 2. The new product-led composition replaces the ring in LOOM, TABLE and SOUND, including the fallback artwork. The selected palette follows the user from discovery through the business page, matching, comparisons, informational scenes, coins and footer. Existing directory content, storage and dependencies are unchanged.

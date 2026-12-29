@@ -1,3 +1,4 @@
+import { depthRef } from "./pageMotion";
 import { objectImage } from "../data/artwork";
 import { ArrowRight, MapPin, Search, Star } from "lucide-react";
 import {
@@ -54,7 +55,7 @@ export default function RequirementFinder({ state, setState, onEnquire, onOpenBu
     <section className="directory-section requirement-section" id="requirements" aria-labelledby="requirement-heading">
       <div className="requirement-panel">
         <div className="requirement-intro">
-          <span className="requirement-icon">
+          <span ref={depthRef} className="requirement-icon">
             <img src={objectImage("mail")} width={132} height={120} loading="lazy" alt=""/>
           </span>
           <h2 id="requirement-heading">

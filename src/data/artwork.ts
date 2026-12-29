@@ -1,13 +1,7 @@
 import { directoryCategories, getBusinessDisplayName, type Listing } from "./marketplace";
 
-const objects = import.meta.glob<string>("../assets/objects/*.webp", { import: "default", eager: true });
-const editorial = import.meta.glob<string>("../assets/editorial/*.webp", {
-  import: "default",
-  eager: true,
-});
-
 export function objectImage(key: string) {
-  return objects[`../assets/objects/${key}.webp`];
+  return `/objects/${key}.webp`;
 }
 
 // Each branch uses the same visual in search, featured and gallery views.
@@ -48,5 +42,5 @@ export function listingPhoto(listing: Listing) {
     branches[name]?.[listing.city] ??
     subjects[name] ??
     directoryCategories.find((item) => item.name === listing.category)?.icon;
-  return editorial[`../assets/editorial/${key}.webp`];
+  return `/editorial/${key}.webp`;
 }

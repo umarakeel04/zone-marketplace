@@ -1,3 +1,4 @@
+import { depthRef } from "./pageMotion";
 import { BadgeCheck, MapPin, Package, Shield, Sparkles, Truck } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
@@ -25,12 +26,12 @@ import businessServicesThumb from "../assets/thumbnails/business-services.jpg";
  * consistent studio illustration rendered by `ListingThumbnailFallback`.
  */
 export const categoryThumbnails: Partial<Record<DirectoryCategory, string>> = {
-  Groceries: groceriesThumb,
-  Salons: salonsThumb,
-  Healthcare: healthcareThumb,
-  Automobiles: automobilesThumb,
-  Construction: constructionThumb,
-  "Business Services": businessServicesThumb,
+  Groceries: groceriesThumb.src,
+  Salons: salonsThumb.src,
+  Healthcare: healthcareThumb.src,
+  Automobiles: automobilesThumb.src,
+  Construction: constructionThumb.src,
+  "Business Services": businessServicesThumb.src,
 };
 
 function getCategoryMeta(category: DirectoryCategory) {
@@ -125,7 +126,7 @@ export function ListingThumbnail({
 
   return (
     <div
-      className={`listing-media ${resolvedSrc ? "has-photo" : "has-fallback"} ${className}`}
+      ref={depthRef} className={`listing-media ${resolvedSrc ? "has-photo" : "has-fallback"} ${className}`}
       style={{ "--category-color": meta.color } as CSSProperties}
     >
       {resolvedSrc ? (

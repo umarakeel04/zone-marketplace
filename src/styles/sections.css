@@ -124,7 +124,6 @@
   touch-action: pan-y;
   cursor: grab;
   filter: drop-shadow(0 13px 9px #151e192b);
-  animation: hovering 5s ease-in-out infinite;
 }
 .object:active {
   cursor: grabbing;
@@ -140,11 +139,6 @@
 }
 .object:has(canvas) img {
   display: none;
-}
-@keyframes hovering {
-  50% {
-    translate: 0 -7px;
-  }
 }
 .visual.still *,
 .visual.offscreen * {
@@ -198,6 +192,8 @@
   font-weight: 650;
 }
 .legend button {
+  display: inline-grid;
+  place-items: center;
   width: 42px;
   height: 42px;
   border: 1px solid var(--line);
@@ -207,9 +203,6 @@
 }
 .legend button:hover {
   border-color: currentColor;
-}
-.reset {
-  font-size: 21px;
 }
 .object:focus-visible {
   outline: 2px dashed var(--tone);
@@ -294,6 +287,8 @@
   border-radius: 50%;
   background: var(--tone);
   color: white;
+  display: inline-grid;
+  place-items: center;
   width: 42px;
   height: 42px;
 }

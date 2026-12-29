@@ -1,3 +1,4 @@
+import { paintDepth, resting, watchMotion } from "./pageMotion";
 import { useEffect, useRef } from "react";
 import type { Sector } from "../data/sectors";
 import type { StoryIndex } from "../data/stories";
@@ -15,20 +16,33 @@ const names = [
 
 export type RotationRequest = { angle: number };
 type Props = {
+  paused: boolean;
   palette: Sector;
   index: StoryIndex;
   rotation: RotationRequest;
   onReady: (ready: boolean) => void;
 };
 
-export default function Scene3D({ index, rotation, onReady, palette }: Props) {
+export default function Scene3D({ index, rotation, onReady, palette, paused }: Props) {
+  const pose = useRef(resting);
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof createScene> | null>(null);
   const yaw = useRef(rotation.angle),
     drag = useRef<number | null>(null);
   useEffect(() => {
+    const el = host.current!;
+    if (paused) return;
+    return watchMotion(el, (next) => {
+      if (drag.current !== null) return;
+      pose.current = next;
+      if (scene.current) scene.current.draw(yaw.current, next);
+      else paintDepth(el, next);
+    });
+  }, [paused]);
+
+  useEffect(() => {
     yaw.current = rotation.angle;
-    scene.current?.draw(yaw.current);
+    scene.current?.draw(yaw.current, pose.current);
   }, [rotation]);
 
   useEffect(() => {
@@ -41,6 +55,7 @@ export default function Scene3D({ index, rotation, onReady, palette }: Props) {
       // Stop rendering and expose the already-loaded PNG fallback.
       current?.canvas.remove();
       scene.current = null;
+      paintDepth(el, pose.current);
       onReady(false);
     };
     async function mount() {
@@ -54,7 +69,7 @@ export default function Scene3D({ index, rotation, onReady, palette }: Props) {
           instance.dispose();
           return;
         }
-        instance.draw(yaw.current);
+        instance.draw(yaw.current, pose.current);
         instance.canvas.setAttribute("aria-hidden", "true");
         instance.canvas.addEventListener("webglcontextlost", onLoss);
         el!.append(instance.canvas);
@@ -90,7 +105,7 @@ export default function Scene3D({ index, rotation, onReady, palette }: Props) {
   }, [index, onReady, palette]);
 
   function draw() {
-    scene.current?.draw(yaw.current);
+    scene.current?.draw(yaw.current, pose.current);
   }
   return (
     <div
@@ -125,7 +140,7 @@ export default function Scene3D({ index, rotation, onReady, palette }: Props) {
         draw();
       }}
     >
-      <img src={images[index]} alt="" />
+      <img src={images[index].src} loading="lazy" alt="" />
     </div>
   );
 }

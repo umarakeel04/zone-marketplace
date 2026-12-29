@@ -13,6 +13,9 @@ import {
   MessagesSquare,
   ListFilter,
   Handshake,
+  Pause,
+  Play,
+  RotateCcw,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { StoryData, Feature } from "../data/stories";
@@ -135,7 +138,13 @@ export default function StorySection({ story, palette }: { story: StoryData; pal
                 </g>
               ))}
             </svg>
-            <Scene3D palette={palette} index={index} rotation={rotation} onReady={setReady} />
+            <Scene3D
+              paused={paused}
+              palette={palette}
+              index={index}
+              rotation={rotation}
+              onReady={setReady}
+            />
             {features.map((feature, i) => (
               <button
                 key={feature.title}
@@ -161,7 +170,7 @@ export default function StorySection({ story, palette }: { story: StoryData; pal
               aria-label={(paused ? "Play" : "Pause") + " network animation"}
               onClick={() => setPaused((v) => !v)}
             >
-              {paused ? "▷" : "Ⅱ"}
+              {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
             </button>
             <span>
               {selected >= 0 ? features[selected].title : ready ? "Drag to rotate" : "Select a feature"}
@@ -172,7 +181,7 @@ export default function StorySection({ story, palette }: { story: StoryData; pal
               aria-label="Reset rotation"
               onClick={() => setRotation({ angle: 0 })}
             >
-              ↺
+              <RotateCcw size={18} aria-hidden="true" />
             </button>
           </div>
         </div>

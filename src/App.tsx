@@ -82,6 +82,8 @@ function writeBusinessUrl(id: string | null, enquiry = false, hash?: string) {
 export default function App() {
   const [scene, setScene] = useState(0);
   const palette = sectors[scene];
+  const [branchIds, setBranchIds] = useState<Record<string, string>>({});
+  const [compareIds, setCompareIds] = useState<string[]>([]);
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("");
@@ -113,6 +115,18 @@ export default function App() {
     }
     setSaved((current) => (current.available === available ? current : { ...current, available }));
   }, [savedIds]);
+
+  // The marketplace mounts client-side, after the browser's initial anchor lookup.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || readBusinessIdFromUrl()) return;
+    const frame = requestAnimationFrame(() => {
+      if (window.location.hash === hash && window.scrollY === 0) {
+        document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     function onPopState() {
@@ -150,12 +164,12 @@ export default function App() {
   }
 
   function scrollToElement(id: string) {
-    window.requestAnimationFrame(() =>
+    window.requestAnimationFrame(() => {
       document.getElementById(id)?.scrollIntoView({
         block: "start",
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-      }),
-    );
+        behavior: "auto",
+      });
+    });
   }
 
   function scrollResults() {
@@ -164,6 +178,7 @@ export default function App() {
 
   function changeFilters(next: Filters) {
     const clean = { ...next, query: tidyQuery(next.query), locality: next.city ? next.locality : "" };
+    if (clean.sort !== filters.sort) setBranchIds({});
     setFilters(clean);
     setQuery(clean.query);
     setCity(clean.city);
@@ -355,6 +370,10 @@ export default function App() {
                 }}
               />
               <Directory
+                branchIds={branchIds}
+                onBranch={(name, id) => setBranchIds(current => ({ ...current, [name]: id }))}
+                compareIds={compareIds}
+                setCompareIds={setCompareIds}
                 filters={filters}
                 setFilters={changeFilters}
                 savedIds={savedIds}

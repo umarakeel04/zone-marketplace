@@ -1,0 +1,92 @@
+/* The camera moves the artwork inside each fixed interaction target. */
+@media (prefers-reduced-motion: no-preference) {
+  .market {
+    --look-x: 0;
+    --look-y: 0;
+    --travel: 0;
+  }
+  .category-tile {
+    --side: 1;
+  }
+  .category-tile:nth-child(even) {
+    --side: -1;
+  }
+  .category-object {
+    translate: calc(var(--look-x) * 9px + var(--travel) * var(--side) * 7px)
+      min(5px, calc(var(--look-y) * 5px - var(--travel) * 13px));
+    rotate: calc(var(--look-x) * 8deg + var(--travel) * var(--side) * 15deg);
+    scale: calc(1 - var(--travel) * var(--travel) * 0.13);
+  }
+
+  @media (max-width: 760px) {
+    .category-object {
+      margin-bottom: 10px;
+      translate: calc(var(--look-x) * 5px + var(--travel) * var(--side) * 4px)
+        min(2px, calc(var(--look-y) * 4px - var(--travel) * 11px));
+    }
+  }
+
+  /* Keep spare image area on every side, even at the ends of the scroll. */
+  .listing-media-img,
+  .detail-stage .gallery-slide-img {
+    translate: calc(-3.4% * var(--look-x)) calc(4.5% * var(--travel) - 1.8% * var(--look-y));
+    scale: calc(1.14 + var(--travel) * var(--travel) * 0.06);
+  }
+
+  .coin img,
+  .requirement-icon img,
+  .object img,
+  .detail-stage .gallery-object {
+    translate: calc(12px * var(--look-x)) calc(8px * var(--look-y) - 12px * var(--travel));
+    rotate: calc(5deg * var(--look-x) + var(--travel) * 12deg);
+  }
+  .rewards .coin img,
+  .requirement-icon img,
+  .object img {
+    transform: perspective(840px) rotateX(calc(-12deg * var(--look-y) + 10deg * var(--travel)))
+      rotateY(calc(24deg * var(--look-x) + 18deg * var(--travel)));
+    transition: none;
+  }
+  .coin img {
+    scale: calc(1 - var(--travel) * var(--travel) * 0.14);
+  }
+  footer .word i {
+    rotate: y calc(var(--look-x) * 32deg + var(--travel) * 65deg);
+    translate: 0 calc(var(--look-y) * 3px);
+  }
+
+  @supports (animation-timeline: view()) {
+    .directory-section h2,
+    .detail-page section h2,
+    footer .columns > div {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .coin img,
+    .requirement-icon img,
+    .category-object {
+      animation: unpack linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0.5;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes unpack {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
