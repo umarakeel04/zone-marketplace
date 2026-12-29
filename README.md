@@ -1,6 +1,6 @@
 # ZONE Marketplace — React + TypeScript + Vite
 
-A standalone local-business and B2B/B2C marketplace prototype. The original ZONE Marketplace landing page, full-size interactive Canvas globe, animated informational sections, and ZONE Coins preview are retained. The directory has been added between the original trust strip and informational sections. The sticky gradient scroll-progress header contains marketplace-only navigation. It supports both `/` and `/zonemarketplace/`.
+A local-business marketplace prototype with fictional listings. Search by city and keyword or explore the interactive Canvas globe. The directory follows the demo notice, with Three.js informational sections and a ZONE Coins preview below it. Both `/` and `/zonemarketplace/` are supported.
 
 ## Local development
 
@@ -71,7 +71,7 @@ npm run test:e2e -- --reporter=html
 npx playwright show-report
 ```
 
-Run `npm test` for build, unit and end-to-end tests together. The 35 unit tests cover search, all category-city combinations, filters, sorting, comparison, requirements, opening-hour boundaries and storage edge cases. The 21 browser cases cover the full UI flows including mobile navigation, sticky header, and error handling. Set the optional `CHROMIUM_PATH` environment variable for a preinstalled Chromium binary. See [test cases and QA report](docs/TEST_CASES.md) for expected results, observed results and pending checks.
+Run `npm test` for build, unit and end-to-end tests together. Set the optional `CHROMIUM_PATH` environment variable for a preinstalled Chromium binary. See [current checks and measurements](docs/progress.md) and the [earlier test report](docs/TEST_CASES.md).
 
 ## Demo scope
 

@@ -14,31 +14,31 @@ export const stories: StoryData[] = [
     tag: "01   /   Marketplace",
     title: "About Market Place",
     description:
-      "ZONE Market place is a next-generation digital platform built to empower B2B and B2C commerce through trust, transparency, and technology. It connects verified vendors, suppliers, and service providers directly with customers — eliminating brokers, resellers, and unnecessary commissions. ZONE Marketplace ensures every business on the platform is authentic, verified, and accountable.",
+      "Explore a directory of fictional businesses across India. Try searching for cotton fabric in Coimbatore, then check the supplier’s price per metre and minimum order.",
     features: [
       {
         icon: "badge-check",
-        title: "Vendor Verification",
+        title: "Vendor checks (planned)",
         description:
-          "Every business completes a KYC-based verification before going live, ensuring authenticity and trust.",
+          "A future version could check business documents before publishing a listing. This demo does not verify vendors.",
       },
       {
         icon: "search",
-        title: "Smart Discovery",
+        title: "Local search",
         description:
-          "Customers can explore products, services, or businesses by category, location, and keywords through intelligent search filters.",
+          "Choose a city and enter a product or service. Narrow the results by category or locality.",
       },
       {
         icon: "phone",
-        title: "Direct Contact",
+        title: "Direct contact (planned)",
         description:
-          "Buyers connect directly with vendors using chat, calls, or integrated lead forms — no resellers or third-party interference.",
+          "Future listings could let buyers contact vendors. Demo enquiries stay on this device.",
       },
       {
         icon: "chart-no-axes-combined",
-        title: "Real-Time Insights",
+        title: "Analytics (planned)",
         description:
-          "Businesses can track leads, impressions, and engagement to measure performance and customer reach.",
+          "Vendors could see how many people viewed a listing or asked about a product.",
       },
     ],
   },
@@ -47,31 +47,31 @@ export const stories: StoryData[] = [
     tag: "02   /   Vendors",
     title: "About Vendors",
     description:
-      "ZONE Marketplace helps genuine vendors, manufacturers, and service providers showcase their products and services to verified buyers — all without middlemen or commissions. Every vendor gets a trusted digital identity and access to powerful tools to grow faster, connect smarter, and build long-term credibility.",
+      "See how a shop, manufacturer or service provider could present its work. The sample profiles show what each business offers, where it operates and when it opens.",
     features: [
       {
         icon: "shield-check",
-        title: "Verified Identity",
+        title: "Business identity",
         description:
-          "Build instant trust with customers through verified business profiles, ensuring transparency and authenticity.",
+          "Each demo profile shows a fictional name, business type and location. Identity checks are a proposed feature.",
       },
       {
         icon: "users",
-        title: "Direct Buyer Access",
+        title: "Buyer enquiries",
         description:
-          "No brokers, no resellers — communicate directly with customers who are ready to buy.",
+          "Try a sample request with an order quantity or preferred date. No vendor receives it.",
       },
       {
         icon: "eye",
-        title: "Business Visibility",
+        title: "Business visibility",
         description:
-          "Get discovered by local and national buyers searching for trusted products and services.",
+          "Product names and categories help buyers find a business even when they don’t know its name.",
       },
       {
         icon: "settings",
-        title: "Smart Tools",
+        title: "Vendor tools (planned)",
         description:
-          "Manage listings, track inquiries, and respond instantly from your dashboard.",
+          "A future dashboard could let vendors update listings and respond to enquiries.",
       },
     ],
   },
@@ -80,31 +80,31 @@ export const stories: StoryData[] = [
     tag: "03   /   Customers",
     title: "About Customer",
     description:
-      "ZONE Marketplace makes it easy for customers and buyers to discover trusted businesses, compare genuine offerings, and connect directly with verified vendors — no brokers, no hidden costs. Every profile is verified, so you can shop, hire, or partner with complete confidence.",
+      "Save businesses to a shortlist and compare up to three at a time. Use the sample prices, order sizes and opening hours to see which offer fits your needs.",
     features: [
       {
         icon: "store",
-        title: "Verified Vendors",
+        title: "Business profiles",
         description:
-          "All listed sellers and service providers are identity-checked — you only deal with authentic businesses.",
+          "Explore sample products, services and opening hours for each fictional business.",
       },
       {
         icon: "messages-square",
-        title: "Direct Communication",
+        title: "Demo enquiries",
         description:
-          "Call, chat, or message vendors directly; no middlemen inflating prices.",
+          "Practise writing a request without contacting a supplier. Leave out personal details.",
       },
       {
         icon: "list-filter",
-        title: "Smart Search",
+        title: "Search filters",
         description:
-          "Instantly find what you need using category, location, and keyword filters.",
+          "Filter by price, minimum order or delivery to narrow your shortlist.",
       },
       {
         icon: "handshake",
-        title: "Safe & Transparent Deals",
+        title: "Compare offers",
         description:
-          "Review ratings, certifications, and social proofs before you decide.",
+          "Check the unit next to each price and compare minimum quantities side by side.",
       },
     ],
   },

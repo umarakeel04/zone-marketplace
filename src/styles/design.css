@@ -6,9 +6,9 @@ body{margin:0;background:#080c20;color:#f7f8ff;font:16px Manrope,Arial,sans-seri
 a,button{color:inherit;cursor:pointer;text-decoration:none;font:inherit;font-weight:650;transition:.24s}
 button{background:none;border:0;padding:0}
 svg{vertical-align:middle}
-header,.hero,.trust,nav,.word,small,form,.popular,.controls,.trust b,.apps,.social,.legal,.row{display:flex;align-items:center}
-header,.hero,.trust,.legal,.row{justify-content:space-between}
-header,.hero,.story,footer,.trust{padding-inline:var(--pad)}
+header,.hero,nav,.word,small,form,.popular,.controls,.apps,.social,.legal,.row{display:flex;align-items:center}
+header,.hero,.legal,.row{justify-content:space-between}
+header,.hero,.story,footer{padding-inline:var(--pad)}
 .site-header{
   height:var(--site-header-height);
   font-size:clamp(12px,1vw,15px);
@@ -59,7 +59,8 @@ small:before{content:'';width:32px;height:2px;background:currentColor}
 h1{font-size:clamp(54px,6.5vw,96px);line-height:1.06;letter-spacing:-.065em;margin:23px 0;font-weight:800}
 h1 span{display:block;background:linear-gradient(100deg,#7fd9ff,#9597ff 54%,#ca99ff);color:transparent;background-clip:text}
 p{line-height:1.75}
-.copy p{color:#bdc4df;max-width:475px;font-size:clamp(17px,1.36vw,20px);margin-bottom:32px}
+.hero-disclosure{font-size:13px;letter-spacing:.14em;color:#b7dcff}
+.copy p{color:#faf6ed;text-wrap:balance;font-size:clamp(17px,1.36vw,20px);margin-bottom:32px}
 form{padding:7px 7px 7px 18px;background:white;max-width:550px;border-radius:16px;color:#616682}
 form:focus-within{outline:3px solid #938aff}
 input{min-width:0;flex:1;padding:0 12px;border:0;outline:none;font:inherit}
@@ -77,8 +78,6 @@ canvas:active{cursor:grabbing}
 .node:hover:after,.node:focus-visible:after{opacity:1}
 .controls{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);gap:10px;font-size:12px;color:#bcc7ed;white-space:nowrap}
 #pause{border-radius:50%;border:1px solid #ffffff55;width:30px;height:30px;color:white}
-.trust{border-top:1px solid #e1e7f0;background:#fff;color:#17213c;padding-block:28px;justify-content:space-evenly}
-.trust b{gap:12px}.trust i{background:#edeaff;color:#5544d6;font:18px/32px Manrope;width:32px;border-radius:50%;text-align:center}
 .story{background:#fff;color:#14193b;padding-block:88px;display:grid;grid-template-columns:39% 55%;gap:6%;align-items:center}
 .story:nth-of-type(3){background:#f1f3ff}
 .story small{color:#6255ce}
@@ -128,7 +127,7 @@ h1{font-size:clamp(40px,12.6vw,77px);margin:18px 0}
 small{font-size:10px;letter-spacing:1.5px}
 .art{width:108%;max-width:540px;margin:0 0 24px}.controls{bottom:0}
 input{font-size:14px;padding-inline:8px}form{padding:6px 6px 6px 11px}form button{font-size:14px;padding:13px}
-.popular{font-size:12px;gap:9px}.trust{font-size:13px;flex-wrap:wrap;gap:16px}.trust b{gap:5px}.trust i{font:14px/22px Manrope;width:22px}
+.popular{font-size:12px;gap:9px}
 .rewards .intro{flex-direction:column;gap:26px;align-items:start}.coin{align-self:center}
 }
 @media(max-width:560px){.features,.columns{grid-template-columns:1fr}.feature{padding:20px}.feature h3{display:inline;margin-left:10px;font-size:16px}.feature p{margin-top:10px}.legal{justify-content:start}.controls{font-size:11px}.node{width:11%}}

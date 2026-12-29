@@ -433,3 +433,35 @@ test("UI-25: structured filters, price sort and unknown business URL fallback", 
   await page.getByRole("button", { name: "Return to marketplace" }).click();
   await expect(page.getByRole("heading", { name: "ZONE Marketplace", exact: true })).toBeVisible();
 });
+
+test("UI-26: demo disclosure, Coimbatore cotton search and clearing both filters", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("ZONE Marketplace");
+  await expect(page.getByText("Demo · Fictional listings", { exact: true })).toBeInViewport();
+  await expect(page.getByText("Find local shops, suppliers and services across India.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("note")).toContainText("Enquiries stay on this device.");
+  await expect(page.getByRole("button", { name: "Play globe" })).toBeVisible();
+
+  const city = page.getByLabel("Search city");
+  const query = page.getByRole("searchbox", { name: "Search marketplace" });
+  await city.selectOption("Coimbatore");
+  await query.fill("cotton fabric");
+  await expect(page.getByRole("listbox", { name: "Search suggestions" })).toBeVisible();
+  await query.press("Escape");
+  await expect(query).toBeFocused();
+  await expect(query).toHaveAttribute("aria-expanded", "false");
+  await expect(query).toHaveValue("cotton fabric");
+  await query.press("Enter");
+
+  const count = page.getByRole("status");
+  await expect(count).toHaveText("1 result for “cotton fabric”");
+  await expect(page.locator(".listing-card")).toHaveAttribute("data-city", "Coimbatore");
+  await expect(page.locator(".listing-name")).toHaveText("Loomcrest Textiles");
+  await page.getByRole("button", { name: "Clear all", exact: true }).press("Enter");
+  await expect(count).toHaveText("168 results");
+  await expect(city).toHaveValue("");
+  await expect(query).toHaveValue("");
+  await expect(page.getByRole("searchbox", { name: "Filter keywords" })).toHaveValue("");
+  await expect(page.locator(".listing-card")).toHaveCount(9);
+});

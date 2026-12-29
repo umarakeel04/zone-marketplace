@@ -1,0 +1,48 @@
+# The ZONE Window · Phase 1, Day 1
+
+28 December 2026 (IST) · Tested locally. GitHub and Railway are unchanged.
+
+## Working version
+
+Started from a clean [main at 23897a8](https://github.com/umarakeel04/zone-marketplace/commit/23897a81b964ac19aed4b8b64af1483faa2cec1b). Both entry HTML files, main JavaScript and CSS built from this commit matched the [Railway site](https://zone-marketplace-production-65c699b3.up.railway.app/) byte for byte. This confirms the served frontend content. Railway deployment metadata was unavailable.
+
+The live DOM went from the globe to the trust strip and directory. Neither the checkout nor production rendered `SectorStage`. The master prompt describes an additional stage after Hero in the ZIP. The upload exceeded the 32 MiB import limit, so the archive could not be compared or ported. Only the written fashion and sushi reference notes were available.
+
+## Local changes
+
+- `Hero.tsx` retains the H1 and search labels. The line now reads “Find local shops, suppliers and services across India.” A fictional-listings label appears above the H1. The notice replaces the verification promises and explains that enquiries stay on the device.
+- `App.tsx`, `BusinessDetailPage.tsx`, `Scene3D.tsx` and `data/stories.ts` distinguish fictional profiles from proposed verification, messaging and analytics. The data, storage keys and Three.js rendering are unchanged.
+- `styles/design.css` and `styles/marketplace.css` remove the old trust strip styles and set the notice to 15 px. On ivory, the body text has 16.24∶1 contrast and the emerald label has 11.30∶1.
+- Both entry HTML files reference `public/favicon.svg`. `tests/marketplace.spec.ts` adds UI-26. The README links to this report.
+
+## Measurements and checks
+
+Node 24.22.3 meets the README requirement. Used npm 11.19.1, `npm ci`, Playwright 1.66.1 and installed Chromium 156.0.8078.79 via `CHROMIUM_PATH=/usr/bin/chromium`. No dependency changes.
+
+| Check | Baseline | Day 1 |
+| --- | --- | --- |
+| ESLint, strict TypeScript and Vite production build | Pass | Pass |
+| Unit tests | 43/43 | 43/43 |
+| Browser tests | 25/25 | 26/26 |
+| Local initial JS transfer / compressed body | 132,174 / 131,874 B | 131,836 / 131,536 B |
+| Decoded initial JS | 442,872 B | 442,161 B |
+| Hero image | 0 B | 0 B |
+| Initial console errors | Desktop favicon 404 | None at all three sizes |
+
+Measured cold loads before scrolling in fresh headless Chromium contexts at 1× pixel density. The table uses Resource Timing on the local Vite production preview. Railway used Brotli and transferred 108,219 B of JS including overhead, with no initial console errors. The globe uses a 1,100 × 1,100 Canvas drawing surface. The lazy Three.js chunk remains 510,002 B, triggering the existing Vite size warning.
+
+Ran `npm run check`, focused browser tests UI-23 and UI-26, and full `npm test`. Reproduced a pre-existing Escape bug on the original build. Chromium cleared the query and reopened discovery. Escape now dismisses suggestions and preserves the query and focus.
+
+| Emulated viewport | Full notice top before → after | Keyboard and reduced motion |
+| --- | --- | --- |
+| 390 × 844 | 1,129 → 932 px | Pass |
+| 768 × 1024 | 1,253 → 1,138 px | Pass |
+| 1440 × 900 | 904 → 774 px | Pass |
+
+At all three sizes the demo label and search controls fit the first screen without horizontal overflow. The full notice follows the globe. Verified Tab navigation, Escape, Enter, paused globe and reversible arrow-key rotation. Coimbatore + “cotton fabric” returned one fictional supplier, Loomcrest Textiles. Clear all reset city and keyword and restored 168 results, nine initially visible. Both `/` and `/zonemarketplace/` passed. No physical-device testing.
+
+## Next
+
+Compare the smaller archive when available. Day 2 covers layout and navigation and has not started. No release was requested.
+
+Suggested commit — `Clarify marketplace demo copy and preserve search terms on Escape`

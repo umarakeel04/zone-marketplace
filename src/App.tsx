@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Footer from "./components/Footer";
@@ -292,12 +292,6 @@ export default function App() {
               onBrowseCategories={() => scrollToElement("categories")}
             />
             <div className="marketplace-directory">
-              <div className="demo-notice">
-                <ShieldCheck size={18} />
-                <span>
-                  <strong>Marketplace demo</strong> — All businesses, ratings, prices and enquiries are simulated. Explore the experience without contacting real vendors.
-                </span>
-              </div>
               {!saved.available && (
                 <p className="storage-notice" role="alert">
                   Browser storage is unavailable. Bookmarks work for this session but will not persist after refresh.
@@ -340,7 +334,7 @@ export default function App() {
             </div>
             <div id="about-marketplace" className="marketplace-vision">
               <div className="vision-note">
-                Marketplace vision: Vendor verification, live communication, analytics and rewards are proposed capabilities. The listings above use demo data.
+                Vendor verification, messaging, analytics and rewards are proposed features. This demo uses fictional listings.
               </div>
               {stories.map((story) => (
                 <StorySection key={story.index} story={story} />

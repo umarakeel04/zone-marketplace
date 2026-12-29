@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
-  BadgeCheck,
   Building2,
   ChevronDown,
   Clock,
   Grid2X2,
+  Info,
   MapPin,
   Search,
   Tag,
@@ -59,7 +59,7 @@ export default function Hero({
   onCategory,
   onBrowseCategories,
 }: Props) {
-  const [placeholder, setPlaceholder] = useState("Search products, suppliers or services");
+  const [placeholder, setPlaceholder] = useState("Try “cotton fabric”");
   const [focused, setFocused] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -119,6 +119,8 @@ export default function Hero({
       event.preventDefault();
       selectSuggestion(suggestions[activeIndex]);
     } else if (event.key === "Escape") {
+      // Dismiss suggestions without triggering the search input's native clear.
+      event.preventDefault();
       setPanelOpen(false);
       setActiveIndex(-1);
     }
@@ -135,16 +137,11 @@ export default function Hero({
     <>
       <section className="hero row" id="market">
         <div className="copy">
-          <small>
-            <BadgeCheck /> SEARCH • CONNECT • FOREVER
-          </small>
+          <small className="hero-disclosure">Demo · Fictional listings</small>
           <h1>
             ZONE<span>Marketplace</span>
           </h1>
-          <p>
-            The place where every need gets fulfilled by everyone — directly,
-            securely, and without middlemen.
-          </p>
+          <p>Find local shops, suppliers and services across India.</p>
 
           <div className="hero-search-controls" ref={wrapRef}>
             <div className="hero-location-row">
@@ -341,21 +338,14 @@ export default function Hero({
           </div>
 
           <a className="hero-requirement-link" href="#requirements">
-            Have a specific requirement? Find matching businesses <ArrowRight size={15} />
+            Have a specific requirement? Find a match <ArrowRight size={15} aria-hidden="true" />
           </a>
         </div>
         <Globe onSearch={onCategory} />
       </section>
-      <div className="trust">
-        <b>
-          <i>✓</i> No Brokers
-        </b>
-        <b>
-          <i>✓</i> No Resellers
-        </b>
-        <b>
-          <i>✓</i> Only Legit Business
-        </b>
+      <div className="demo-notice" role="note">
+        <strong><Info size={20} aria-hidden="true" /> Marketplace demo</strong>
+        <span>Businesses, ratings and prices are fictional. Enquiries stay on this device.</span>
       </div>
     </>
   );

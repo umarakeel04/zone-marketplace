@@ -7,11 +7,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Info,
   MapPin,
   MessageSquare,
   Package,
   Share2,
-  ShieldCheck,
   Star,
   Store,
   Truck,
@@ -167,11 +167,9 @@ export default function BusinessDetailPage({
 
   return (
     <div className="detail-page">
-      <div className="demo-notice">
-        <ShieldCheck size={18} />
-        <span>
-          <strong>Fictional business page</strong> — All details, products, prices, hours, reviews and enquiries are simulated demo data.
-        </span>
+      <div className="demo-notice" role="note">
+        <strong><Info size={20} aria-hidden="true" /> Fictional business</strong>
+        <span>Products, prices, hours and reviews are examples. Enquiries stay on this device.</span>
       </div>
 
       <div className="detail-container">

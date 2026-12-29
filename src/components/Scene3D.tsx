@@ -8,7 +8,7 @@ import scene2 from "../assets/scene2.png";
 const images = [scene0, scene1, scene2];
 const names = [
   "Marketplace storefront",
-  "Verified vendor identity card",
+  "Sample vendor identity card",
   "Customer shopping bag and parcel",
 ];
 
