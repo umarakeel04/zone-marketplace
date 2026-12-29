@@ -1,6 +1,6 @@
-# ZONE Marketplace — React + TypeScript + Vite
+# ZONE Marketplace — Next.js, React and TypeScript
 
-A local-business marketplace prototype with fictional listings. Search by city and keyword, preview a sector in the ZONE Window or explore the globe. The directory follows the demo notice, with Three.js informational sections and a ZONE Coins preview below it. Both `/` and `/zonemarketplace/` are supported.
+A local-business marketplace prototype with fictional listings. Search by city and keyword or preview a category in the ZONE Window. The directory follows the demo notice, with Three.js informational sections and a ZONE Coins preview below it. Both `/` and `/zonemarketplace/` are supported.
 
 ## Local development
 
@@ -11,14 +11,14 @@ npm ci
 npm run dev
 ```
 
-Open the localhost URL printed by Vite. For a production build:
+Open the localhost URL printed by Next.js. For a production build:
 
 ```sh
 npm run build
 npm run preview
 ```
 
-Static hosting serves `dist/`, including both entry HTML files and bundled assets.
+Static hosting serves `out/`, including both entry HTML files and bundled assets.
 
 ## Code quality checks
 
@@ -30,25 +30,25 @@ npm run check        # Run both checks; fail if either reports an issue
 ```
 
 - `eslint.config.js` uses ESLint's flat config, the recommended JavaScript and TypeScript rules, and React Hooks rules (including effect dependencies). Lint warnings also fail the check. Generated builds and test reports are excluded.
-- `tsconfig.json` retains strict checking for the React app. `tsconfig.tools.json` extends it to check Vite/Playwright configuration and unit/end-to-end tests, including their Node types.
-- The production build runs both checks before Vite bundles the site, and `npm test` runs that build before the unit and browser tests. If either check fails, the build stops so the failing code is not bundled.
+- `tsconfig.json` retains strict checking for the React app. `tsconfig.tools.json` extends it to check Playwright configuration and unit/end-to-end tests, including their Node types.
+- The production build runs both checks before Next.js builds the site, and `npm test` runs that build before the unit and browser tests. If either check fails, the build stops so the failing code is not bundled.
 
 For example, an unused variable or a variable declared with `let` that is never reassigned can trigger a lint error; assigning a string to a variable typed as a number triggers a type error. Fix the diagnostic and rerun `npm run check` before pushing changes. These checks supplement runtime testing; they do not guarantee that the UI or business logic works correctly.
 
 ## The ZONE Window
 
-Use Previous and Next or swipe horizontally to preview textiles, restaurants and electronics. The Explore action applies the category for the current city. Previewing leaves the search and directory alone. Select Explore globe to switch views.
+The hero is one screen tall. Scroll down to browse categories, or use the Categories link. Use the picker, arrow buttons or a horizontal swipe to preview Electronics, Restaurants, Textiles, Groceries and Gifts. The Explore button applies the current category and city to the directory. Previewing alone leaves the directory filters unchanged.
 
-Drag the featured products or focus the rotation control and use the arrow keys. Home or Reset returns to the starting angle. Each product has a textured relief surface in Three.js, designed for small changes in viewpoint. The search stays in place while the lights, objects and page colours change. The active palette follows the visitor into a business profile and back within the same page session.
+Move the cursor to tilt the product or drag it to adjust the viewing angle. With the product focused, the arrow keys adjust the angle and Home resets it. Use the 360° button to play a two-second turntable video on demand. Vertical scrolling never seeks a video or selects a new product.
 
-Move the pointer without pressing a button to shift the lighting and viewpoint. Scroll in either direction to move the product layers independently. On phones, scroll vertically or swipe horizontally on the artwork. The gallery, category shelf, listing images, informational models and coin case also respond to movement.
-
-The page still supports search, layered poster movement and scene selection without WebGL. Reduced motion disables automatic changes in viewpoint and skips scene transitions. Direct keyboard and drag controls remain available. See the [redesign notes](docs/redesign.md) and [artwork credits](docs/assets.md).
+GSAP animates deliberate slide changes. Reduced motion switches scenes immediately, and ScrollTrigger stops playback when the hero leaves the viewport. Serve the export at the domain root with byte-range support, including the `/zonemarketplace/` route. The local preview server supports these requests.
 
 ## Features
 
-- 14 categories and 168 explicitly fictional businesses, spanning Coimbatore, Chennai, Bengaluru, Hyderabad, Mumbai and Delhi.
+- 14 categories and 168 fictional branches of 28 businesses, spanning Coimbatore, Chennai, Bengaluru, Hyderabad, Mumbai and Delhi.
 - Category tiles, normalized keyword and city search, locality/business type/rating filters, removable filter chips, sorting, result counts and load more.
+- The directory groups matching demo branches by business name after filtering and sorting. The highest-ranked match appears first. Choose another city on the card to save, compare or enquire about that branch.
+- Hover over a card or activate More to reveal products, availability, opening status, delivery, response time and Compare over the photo. Escape closes the panel. Reduced motion disables tilt, sliding and the photo flight to the comparison tray.
 - Side-by-side comparison of two or three listings, preserved across filters until cleared or the page is refreshed.
 - Guided product/service requirement matcher with preferred category/city, optional quantity, ranked matches and prefilled demo enquiry.
 - Sample business opening hours calculated in IST, open-now and rating shortcuts, and schedules in listing details/comparison.
@@ -60,11 +60,12 @@ The page still supports search, layered poster movement and scene selection with
 
 - `src/App.tsx`: shared query/filter/listing/saved state.
 - `src/data/marketplace.ts`: category definitions, sample city/locality data, seed records, typed filters and pure filter/sort function.
-- `src/components/Hero.tsx` holds the search form and switches between the globe and showcase.
-- `src/data/sectors.ts` connects the three scenes directly to directory categories.
-- `src/components/SectorStage.tsx` supplies the poster and controls. The adjacent `createWindow.ts`, `useWindowStudio.ts` and `useWindowMotion.ts` handle WebGL, lifecycle and timing.
+- `src/components/Hero.tsx` holds the city picker, search form and category action.
+- `src/data/sectors.ts` connects the five scenes directly to directory categories.
+- `src/components/SectorStage.tsx` handles the product picker, poster loading and turntable playback.
 - `src/components/pageMotion.ts` tracks the pointer and scroll position for visible artwork. `src/styles/motion.css` applies those values to the image layers.
-- `src/components/Directory.tsx`: category grid, filters, listings, details and enquiry.
+- `src/components/Directory.tsx`: category grid, filters and grouped results.
+- `src/components/ListingCard.tsx` and `ComparisonTray.tsx` handle branch selection and comparisons.
 - `src/components/RequirementFinder.tsx`: requirement matching and direct enquiry handoff.
 - `src/components/CompareDialog.tsx`: responsive, accessible comparison table.
 - `src/utils/storage.ts`: defensive bookmark and enquiry persistence.
@@ -86,7 +87,7 @@ npm run test:e2e -- --reporter=html
 npx playwright show-report
 ```
 
-Run `npm test` for build, unit and end-to-end tests together. Set the optional `CHROMIUM_PATH` environment variable for a preinstalled Chromium binary. See [current checks and measurements](docs/progress.md) and the [earlier test report](docs/TEST_CASES.md).
+Run `npm test` for build, unit and end-to-end tests together. Set the optional `CHROMIUM_PATH` environment variable for a preinstalled Chromium binary. Earlier checks are archived in [progress](docs/progress.md) and the [test report](docs/TEST_CASES.md).
 
 ## Demo scope
 

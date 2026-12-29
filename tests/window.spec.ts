@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 const scenes = [
-  ["LOOM", "Explore textiles", "Textiles & Apparel"],
-  ["TABLE", "Explore restaurants", "Restaurants"],
   ["SOUND", "Explore electronics", "Electronics"],
+  ["TABLE", "Explore restaurants", "Restaurants"],
+  ["LOOM", "Explore textiles", "Textiles & Apparel"],
+  ["APPLE", "Explore groceries", "Groceries"],
+  ["GIFT", "Explore gifts", "Gifts"],
 ];
 
 for (const [index, [word, action, category]] of scenes.entries()) {
@@ -21,20 +23,18 @@ for (const [index, [word, action, category]] of scenes.entries()) {
     const original = await cards.allTextContents();
     await stage.getByRole("button", { name: "Next", exact: true }).press("Enter");
     await expect(stage.getByRole("button", { name: "Explore restaurants" })).toBeVisible();
-    if (index !== 1) {
+    if (index > 2) {
+      await stage.locator(".picker button").nth(index).press("Enter");
+    } else if (index !== 1) {
       await stage.getByRole("button", { name: index ? "Next" : "Previous" }).press("Space");
     }
     await expect(stage.locator(".window-word")).toHaveText(word);
-    await expect(stage.locator(".window-index")).toHaveText(`0${index + 1} / 03`);
+    await expect(stage.locator(".window-index")).toHaveText(`0${index + 1} / 05`);
     await expect(city).toHaveValue("Coimbatore");
     await expect(query).toHaveValue("cotton fabric");
     expect(await cards.allTextContents()).toEqual(original);
-    await page.getByRole("button", { name: "Explore globe" }).click();
-    await expect(stage).toHaveCount(0);
-    await expect(page.locator("#market canvas")).toHaveCount(1);
-    await page.locator(".art canvas").press("ArrowRight");
-    await page.getByRole("button", { name: "Back to showcase" }).click();
-    await expect(page.locator(".art")).toHaveCount(0);
+    await expect(stage.locator(".picker button").nth(index)).toHaveAttribute("aria-current", "true");
+    await expect(page.locator("#market canvas")).toHaveCount(0);
     await expect(query).toHaveValue("cotton fabric");
     await stage.getByRole("button", { name: action }).press("Enter");
     await expect(
@@ -80,18 +80,23 @@ test("Window • functional poster and category controls without WebGL", async (
   });
   await page.goto("/zonemarketplace/");
   const stage = page.locator(".sector");
-  await expect(stage.getByRole("slider")).toHaveCount(0);
+  await expect(stage.getByRole("slider")).toBeVisible();
+  await stage.getByRole("button", { name: "Next" }).click();
+  await expect(stage.locator(".window-word")).toHaveText("TABLE");
   await stage.getByRole("button", { name: "Previous" }).click();
-  await expect(stage.locator("img")).toHaveAttribute("alt", /Graphite/);
-  await expect(stage.locator(".still-life")).toHaveCSS("opacity", "1");
+  await expect(stage.locator(".window-word")).toHaveText("SOUND");
+  await expect(stage).toHaveAttribute("data-moving", "false");
+  await expect(stage.locator(".world:visible .subject-0 img")).toHaveAttribute("alt", /Graphite/);
+  await expect(stage.locator(".world:visible .subject-0 picture")).toHaveCSS("visibility", "visible");
   expect(
-    await stage.locator("img").evaluate(async (image: HTMLImageElement) => {
+    await stage.locator(".world:visible .subject-0 img").evaluate(async (image: HTMLImageElement) => {
       await image.decode();
       return image.naturalWidth;
     }),
   ).toBeGreaterThanOrEqual(640);
   await stage.getByRole("button", { name: "Explore electronics" }).click();
-  await expect(page.locator('.listing-card[data-category="Electronics"]')).toHaveCount(9);
+  await expect(page.locator('.listing-card[data-category="Electronics"]')).toHaveCount(2);
+  await expect(page.locator(".branch-picker option")).toHaveCount(12);
 });
 
 test("Window • rapid input and typing during a live transition", async ({ page }) => {
@@ -132,7 +137,7 @@ test("Window • stale downloads cannot replace a newer choice, total failure re
     release = resolve;
   });
   let fail = false;
-  await page.route(/\/table-[^/]+\.webp$/, async (route) => {
+  await page.route(/\/table-1280\.[^/]+\.webp$/, async (route) => {
     if (fail) return route.abort();
     await stalled;
     return route.continue();
@@ -142,34 +147,34 @@ test("Window • stale downloads cannot replace a newer choice, total failure re
   const next = stage.getByRole("button", { name: "Next" });
   const previous = stage.getByRole("button", { name: "Previous" });
   await expect(stage.getByRole("slider")).toBeVisible({ timeout: 15000 });
-  const pending = page.waitForRequest(/\/table-[^/]+\.webp$/);
+  const pending = page.waitForRequest(/\/table-1280\.[^/]+\.webp$/);
   await next.click();
   await pending;
-  await expect(stage.locator(".window-action")).toHaveText("Explore textiles");
-  await next.click();
   await expect(stage.locator(".window-action")).toHaveText("Explore electronics");
-  const finished = page.waitForResponse(/\/table-[^/]+\.webp$/);
+  await next.click();
+  await expect(stage.locator(".window-action")).toHaveText("Explore textiles");
+  const finished = page.waitForResponse(/\/table-1280\.[^/]+\.webp$/);
   release();
   await finished;
-  await expect(stage.locator(".window-word")).toHaveText("SOUND");
+  await expect(stage.locator(".window-word")).toHaveText("LOOM");
   await expect(stage).toHaveAttribute("data-moving", "false");
   fail = true;
   await page.reload();
-  await previous.click();
-  await expect(stage.locator(".window-action")).toHaveText("Explore electronics");
+  await stage.locator(".picker button").nth(2).click();
+  await expect(stage.locator(".window-action")).toHaveText("Explore textiles");
   await previous.click();
   await expect(stage.getByRole("alert")).toHaveText(/Preview unavailable/);
-  await expect(stage.locator(".window-word")).toHaveText("SOUND");
-  await expect(stage.locator(".window-action")).toHaveText("Explore electronics");
-  await next.click();
-  await expect(stage.getByRole("alert")).toHaveCount(0);
   await expect(stage.locator(".window-word")).toHaveText("LOOM");
+  await expect(stage.locator(".window-action")).toHaveText("Explore textiles");
+  await stage.locator(".picker button").first().click();
+  await expect(stage.getByRole("alert")).toHaveCount(0);
+  await expect(stage.locator(".window-word")).toHaveText("SOUND");
 });
 
-test("Window • delayed or failed object texture keeps the matching poster and action", async ({
+test("Window • delayed or failed turntable keeps the matching poster and action", async ({
   page,
 }) => {
-  await page.route(/\/table-(?!1280-|640-)[^/]+\.webp$/, async (route) => {
+  await page.route(/\/turns\/table\.webm$/, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 850));
     await route.abort();
   });
@@ -179,11 +184,15 @@ test("Window • delayed or failed object texture keeps the matching poster and 
   await stage.getByRole("button", { name: "Next" }).click();
   await expect(stage.locator(".window-action")).toHaveText("Explore restaurants");
   await expect(stage).toHaveAttribute("data-moving", "false");
-  await expect(stage.locator(".still-life")).toHaveCSS("opacity", "1");
-  await expect(stage.locator("img")).toHaveAttribute("alt", /dosa/);
-  await expect(stage.getByRole("slider")).toHaveCount(0);
+  const failed = page.waitForEvent("requestfailed", (request) => request.url().endsWith("/turns/table.webm"));
+  await stage.getByRole("button", { name: "Play 360° view" }).click();
+  await failed;
+  await expect(stage.locator(".world:visible .subject-0 picture")).toHaveCSS("visibility", "visible");
+  await expect(stage.locator(".world:visible .subject-0 img")).toHaveAttribute("alt", /dosa/);
+  await expect(stage.getByRole("slider")).toBeVisible();
   await stage.locator(".window-action").click();
-  await expect(page.locator('.listing-card[data-category="Restaurants"]')).toHaveCount(9);
+  await expect(page.locator('.listing-card[data-category="Restaurants"]')).toHaveCount(2);
+  await expect(page.locator(".branch-picker option")).toHaveCount(12);
 });
 
 test("Window • horizontal touch switches scenes and vertical touch scrolls", async ({ browser }) => {
@@ -201,12 +210,12 @@ test("Window • horizontal touch switches scenes and vertical touch scrolls", a
     async function swipe(dx: number, dy: number) {
       await session.send("Input.dispatchTouchEvent", {
         type: "touchStart",
-        touchPoints: [{ x: 213, y: 675 }],
+        touchPoints: [{ x: 213, y: 285 }],
       });
       for (let i = 1; i <= 4; i++) {
         await session.send("Input.dispatchTouchEvent", {
           type: "touchMove",
-          touchPoints: [{ x: 213 + (dx * i) / 4, y: 675 + (dy * i) / 4 }],
+          touchPoints: [{ x: 213 + (dx * i) / 4, y: 285 + (dy * i) / 4 }],
         });
       }
       await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -216,10 +225,10 @@ test("Window • horizontal touch switches scenes and vertical touch scrolls", a
     await expect(stage).toHaveAttribute("data-moving", "false");
     expect(await page.evaluate(() => scrollY)).toBe(0);
     await swipe(120, 4);
-    await expect(stage.locator(".window-word")).toHaveText("LOOM");
+    await expect(stage.locator(".window-word")).toHaveText("SOUND");
     await swipe(4, -165);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(25);
-    await expect(stage.locator(".window-word")).toHaveText("LOOM");
+    await expect(stage.locator(".window-word")).toHaveText("SOUND");
   } finally {
     await page.close();
   }
@@ -231,18 +240,21 @@ test("Scene colours follow visitors into business details and back", async ({ pa
   const shell = page.locator(".market");
   const surfaces = () =>
     page
-      .locator(".site-header, .featured-section, .requirement-section, .results-section, footer")
+      .locator(".featured-section, .requirement-section, .results-section, footer")
       .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
   const first = await surfaces();
-  expect(first).toHaveLength(5);
+  expect(first).toHaveLength(4);
+  await expect(page.locator(".site-header")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await page.locator(".window-arrows button").last().click();
   await expect(shell).toHaveAttribute("data-palette", "TABLE");
   const second = await surfaces();
-  second.forEach((value, i) => expect(value).not.toEqual(first[i]));
+  for (const i of [0, 1, 3]) expect(second[i]).not.toEqual(first[i]);
+  expect(first[2]).toEqual("rgb(244, 244, 241)");
+  expect(second[2]).toEqual(first[2]);
   await page.locator(".listing-card .listing-name").first().click();
   await expect(page.locator(".detail-page")).toBeVisible();
   await expect(shell).toHaveAttribute("data-palette", "TABLE");
-  await expect(page.locator(".detail-spec-card")).toHaveCSS("background-color", second[0]);
+  await expect(page.locator(".detail-spec-card")).toHaveCSS("background-color", await page.locator(".site-header").evaluate((el) => getComputedStyle(el).backgroundColor));
   await page.locator(".detail-back-btn").click();
   await expect(page.locator(".window-word")).toHaveText("TABLE");
   expect(await surfaces()).toEqual(second);
@@ -267,8 +279,8 @@ test("Narrow phone keeps controls apart and the business gallery stable", async 
   await page.locator(".window-arrows button").last().click();
   await expect(page.locator(".window-word")).toHaveText("TABLE");
   const action = (await page.locator(".window-action").boundingBox())!;
-  const globe = (await page.locator(".globe-toggle").boundingBox())!;
-  expect(action.x + action.width).toBeLessThan(globe.x);
+  const arrows = (await page.locator(".window-arrows").boundingBox())!;
+  expect(action.x + action.width).toBeLessThan(arrows.x);
   await page.locator(".window-action").click();
   await page.locator(".listing-card .listing-name").first().click();
   const stage = page.locator(".detail-stage");

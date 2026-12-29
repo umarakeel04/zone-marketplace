@@ -24,7 +24,8 @@ const viewport = new IntersectionObserver((entries) => {
 });
 
 function schedule() {
-  if (!raf && visible.size && !document.hidden && !reduced.matches) raf = requestAnimationFrame(render);
+  if (!raf && visible.size && !document.hidden && !reduced.matches)
+    raf = requestAnimationFrame(render);
 }
 
 function clamp(n: number) {
@@ -34,16 +35,24 @@ function clamp(n: number) {
 // Blend a common camera movement with a stronger response near each product.
 // Read the stationary parent, never the transformed artwork inside it.
 function target(el: Element, hero: boolean): Pose {
+  if (hero) {
+    // Keep cursor tilt relative to the viewport as the user scrolls past.
+    return pointer
+      ? {
+          x: clamp((2 * pointer.x) / innerWidth - 1),
+          y: clamp((2 * pointer.y) / innerHeight - 1),
+          travel: 0,
+        }
+      : resting;
+  }
   const rect = el.getBoundingClientRect();
   const cx = rect.left + rect.width / 2,
     cy = rect.top + rect.height / 2;
-  const travel = hero
-    ? clamp(scrollY / innerHeight)
-    : clamp((innerHeight - 2 * cy) / (innerHeight + rect.height));
+  const travel = clamp((innerHeight - 2 * cy) / (innerHeight + rect.height));
   if (!pointer) return { x: 0, y: 0, travel };
   const dx = (pointer.x - cx) / Math.max(85, rect.width * 0.5);
   const dy = (pointer.y - cy) / Math.max(85, rect.height * 0.5);
-  const influence = hero ? 0 : Math.max(0, 1 - Math.hypot(dx, dy) / 2);
+  const influence = Math.max(0, 1 - Math.hypot(dx, dy) / 2);
   return {
     x: clamp(((2 * pointer.x) / innerWidth - 1) * (1 - influence * 0.7) + dx * influence),
     y: clamp(((2 * pointer.y) / innerHeight - 1) * (1 - influence * 0.7) + dy * influence),

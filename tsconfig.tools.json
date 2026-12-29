@@ -2,7 +2,15 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "allowImportingTsExtensions": true,
-    "types": ["node", "vite/client"]
+    "types": [
+      "node",
+      "next",
+      "next/image-types/global"
+    ]
   },
-  "include": ["vite.config.ts", "playwright.config.ts", "tests/**/*.ts", "tests/**/*.tsx"]
+  "include": [
+    "playwright.config.ts",
+    "tests/**/*.ts",
+    "tests/**/*.tsx"
+  ]
 }

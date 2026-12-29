@@ -25,8 +25,9 @@ export default function Navbar({
   const toggle = useRef<HTMLButtonElement>(null);
   const extraLinks = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState("#market");
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBar = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [overHero, setOverHero] = useState(!onNavigateHome);
 
   useEffect(() => {
     if (!open) return;
@@ -57,8 +58,8 @@ export default function Navbar({
       const progress =
         maxScroll > 0 ? Math.min(1, Math.max(0, page.scrollTop / maxScroll)) : 0;
 
-      setScrollProgress(progress);
       setScrolled(page.scrollTop > 8);
+      setOverHero((document.getElementById("market")?.getBoundingClientRect().bottom ?? 0) >= 105);
       // Use document order, independent of the order of the navigation links.
       const line = Math.min(innerHeight * 0.35, 200);
       let closest = -Infinity;
@@ -71,6 +72,12 @@ export default function Navbar({
         }
       }
       setCurrent(hash);
+      // Paint the continuous progress indicator without rendering the entire menu each frame.
+      const bar = progressBar.current;
+      if (bar) {
+        bar.style.setProperty("--progress", String(progress));
+        bar.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+      }
     }
 
     function scheduleUpdate() {
@@ -111,6 +118,7 @@ export default function Navbar({
 
   return (
     <header
+      data-hero={overHero}
       className={scrolled ? "site-header is-scrolled" : "site-header"}
       onKeyDown={(event) => {
         if (open && event.key === "Escape") {
@@ -126,18 +134,15 @@ export default function Navbar({
         aria-label="Page scroll progress"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(scrollProgress * 100)}
+        ref={progressBar}
       >
         <div
           className="scroll-progress-fill"
-          style={{ transform: `scaleX(${scrollProgress})` }}
+          style={{ transform: "scaleX(var(--progress, 0))" }}
         />
       </div>
       <a href="#market" aria-label="ZONE Marketplace home" onClick={(e) => handleNavClick(e, "#market")}>
-        <strong className="word">
-          <i />
-          IDZONE
-        </strong>
+        <strong className="word">IDZONE</strong>
       </a>
       <nav id="main-navigation" aria-label="Main navigation">
         {navLinks.slice(0, 3).map(link)}

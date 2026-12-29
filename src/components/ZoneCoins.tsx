@@ -35,7 +35,7 @@ export default function ZoneCoins() {
             <img
               width={960}
               height={1441}
-              src={coin}
+              src={coin.src}
               loading="lazy"
               alt="Silver ZONE Coin in its IDZONE presentation case"
             />
@@ -55,7 +55,7 @@ export default function ZoneCoins() {
         </button>
         <img
           loading="lazy"
-          src={coin}
+          src={coin.src}
           alt="ZONE Coin in its IDZONE presentation case"
         />
       </dialog>

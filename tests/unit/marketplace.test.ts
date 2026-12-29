@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cities, directoryCategories, businessTypes, filterListings, initialFilters, listings, tidyQuery, toggleComparison, MAX_QUERY_LENGTH, matchRequirement, getIndiaTime, isOpenAt, isOpenNow, formatBusinessHours, getBusinessDisplayName, isVerifiedListing, getVendorInitials, parsePriceParts, computeRecommendationScore, getSearchSuggestions, parseQuantityInput, evaluateQuantityFit, getFeaturedListings, getRelatedListings } from "../../src/data/marketplace.ts";
+import { cities, directoryCategories, businessTypes, filterListings, groupBranches, initialFilters, listings, tidyQuery, toggleComparison, MAX_QUERY_LENGTH, matchRequirement, getIndiaTime, isOpenAt, isOpenNow, formatBusinessHours, getBusinessDisplayName, isVerifiedListing, getVendorInitials, parsePriceParts, computeRecommendationScore, getSearchSuggestions, parseQuantityInput, evaluateQuantityFit, getFeaturedListings, getRelatedListings } from "../../src/data/marketplace.ts";
 import type { Filters } from "../../src/data/marketplace.ts";
 const search = (overrides: Partial<Filters> = {}, saved: string[] = []) => filterListings({...initialFilters,...overrides},saved);
 const ids = (values: typeof listings) => values.map(l=>l.id);
@@ -235,4 +235,18 @@ test("FEAT-01: featured tabs and related listings return populated, deterministi
   const related=getRelatedListings(listings[0],4);
   assert.equal(related.length,4);
   assert.ok(related.every(r=>r.id!==listings[0].id));
+});
+
+test("Grouped businesses preserve branch rank and every matching listing", () => {
+  const ranked = search({ sort: "rating" });
+  const groups = groupBranches(ranked);
+  assert.equal(groups.length, 28);
+  assert.deepEqual(groups.map(g => g.name), [...new Set(ranked.map(getBusinessDisplayName))]);
+  for (const { name, branches } of groups) {
+    assert.equal(branches.length, 6);
+    assert.deepEqual(branches, ranked.filter(l => getBusinessDisplayName(l) === name));
+  }
+  const saved = groups[0].branches.slice(1, 3);
+  const selected = search({ savedOnly: true, sort: "rating" }, ids(saved));
+  assert.deepEqual(groupBranches(selected), [{ name: groups[0].name, branches: saved }]);
 });

@@ -26,12 +26,12 @@ import businessServicesThumb from "../assets/thumbnails/business-services.jpg";
  * consistent studio illustration rendered by `ListingThumbnailFallback`.
  */
 export const categoryThumbnails: Partial<Record<DirectoryCategory, string>> = {
-  Groceries: groceriesThumb,
-  Salons: salonsThumb,
-  Healthcare: healthcareThumb,
-  Automobiles: automobilesThumb,
-  Construction: constructionThumb,
-  "Business Services": businessServicesThumb,
+  Groceries: groceriesThumb.src,
+  Salons: salonsThumb.src,
+  Healthcare: healthcareThumb.src,
+  Automobiles: automobilesThumb.src,
+  Construction: constructionThumb.src,
+  "Business Services": businessServicesThumb.src,
 };
 
 function getCategoryMeta(category: DirectoryCategory) {

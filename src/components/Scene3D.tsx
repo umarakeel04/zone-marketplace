@@ -140,7 +140,7 @@ export default function Scene3D({ index, rotation, onReady, palette, paused }: P
         draw();
       }}
     >
-      <img src={images[index]} alt="" />
+      <img src={images[index].src} loading="lazy" alt="" />
     </div>
   );
 }
