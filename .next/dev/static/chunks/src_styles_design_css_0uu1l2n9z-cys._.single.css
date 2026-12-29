@@ -1,0 +1,273 @@
+/* [project]/src/styles/design.css [client] (css) */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  color: #101a17;
+  background: #f9fcf7;
+  margin: 0;
+  font: 16px DM Sans, Arial, sans-serif;
+}
+
+a, button {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 620;
+  text-decoration: none;
+  transition: color .2s, background-color .2s, border-color .2s, transform .25s;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+svg {
+  vertical-align: middle;
+}
+
+.word, small, form, .apps, .social, .legal, .row {
+  align-items: center;
+  display: flex;
+}
+
+.legal, .row {
+  justify-content: space-between;
+}
+
+.story, footer {
+  padding-inline: var(--pad);
+}
+
+.word {
+  font-size: 23px;
+}
+
+.word i {
+  clip-path: polygon(16% 0, 100% 0, 87% 26%, 42% 74%, 100% 74%, 86% 100%, 0 100%, 13% 74%, 58% 26%, 2% 26%);
+  width: 31px;
+  height: 31px;
+}
+
+small {
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--tone);
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 680;
+}
+
+small:before {
+  content: "";
+  background: currentColor;
+  width: 32px;
+  height: 1px;
+}
+
+p {
+  line-height: 1.65;
+}
+
+input {
+  min-width: 0;
+  font: inherit;
+  border: 0;
+  outline: none;
+  flex: 1;
+  padding: 0 12px;
+}
+
+h2 {
+  letter-spacing: -.062em;
+  margin: 18px 0;
+  font-size: clamp(36px, 4.1vw, 67px);
+  font-weight: 535;
+  line-height: 1.06;
+}
+
+dialog {
+  color: var(--ink);
+  border: none;
+  border-radius: 22px;
+  width: min(92%, 530px);
+  padding: 25px;
+}
+
+dialog::backdrop {
+  background: #080f0cb5;
+}
+
+dialog h2 {
+  font-size: 32px;
+}
+
+dialog button {
+  padding: 10px;
+}
+
+dialog p {
+  color: var(--muted);
+}
+
+footer {
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 1px solid #ffffff30;
+  padding-block: 75px 28px;
+  font-size: 14px;
+}
+
+.columns {
+  grid-template-columns: 1.12fr 1.24fr .86fr 1fr;
+  gap: 4%;
+  display: grid;
+}
+
+footer p, footer a, .badges {
+  color: color-mix(in srgb, var(--tint) 42%, white);
+  font-weight: 450;
+  line-height: 1.6;
+}
+
+footer .word {
+  color: #fff;
+  font-size: 28px;
+}
+
+.market footer .word i {
+  background: var(--tint);
+}
+
+footer a:hover {
+  color: #fff;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+
+.market footer :focus-visible, .market .rewards :focus-visible {
+  outline-color: var(--tint);
+}
+
+.badges {
+  font-size: 13px;
+}
+
+.badges a, .columns > div > a {
+  margin-bottom: 10px;
+  display: block;
+}
+
+.columns h3 {
+  letter-spacing: -.025em;
+  margin: 6px 0 22px;
+  font-size: 18px;
+  font-weight: 570;
+}
+
+.columns .lucide {
+  margin-right: 5px;
+}
+
+.apps, .social, .legal {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.apps, .social {
+  margin-bottom: 24px;
+}
+
+.apps a, .social a {
+  color: #fff;
+  border: 1px solid #ffffff56;
+  border-radius: 27px;
+  padding: 9px 16px;
+}
+
+.social a {
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: grid;
+}
+
+.social .lucide {
+  margin: 0;
+}
+
+.apps a:hover, .social a:hover {
+  background: var(--tint);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.social span {
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  overflow: hidden;
+}
+
+.legal {
+  border-top: 1px solid #ffffff25;
+  gap: 15px;
+  margin-top: 32px;
+  padding-top: 24px;
+  font-size: 13px;
+}
+
+.legal b {
+  margin-right: auto;
+}
+
+@media (max-width: 1140px) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 800px) {
+  .word {
+    font-size: 20px;
+  }
+
+  small {
+    letter-spacing: 1.5px;
+    font-size: 10px;
+  }
+
+  input {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  footer {
+    padding-block: 43px 32px;
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .legal {
+    justify-content: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/*# sourceMappingURL=src_styles_design_css_0uu1l2n9z-cys._.single.css.map*/
