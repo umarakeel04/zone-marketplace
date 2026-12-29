@@ -1,21 +1,33 @@
-# The ZONE Window · Phase 1, Day 1
+# The ZONE Window · Phase 1
+
+## Day 2 · Art direction and responsive layout
+
+Implemented and verified locally on the Day 1 checkout. GitHub and Railway are unchanged. See the [Day 2 report](day-2.md) for changed files, removed selectors, assets and measurements.
+
+- The emerald opening uses a five-column search area and seven-column globe. Small screens put search before the artwork. The primary links stay visible and Escape returns focus to the compact menu button.
+- Lint, strict TypeScript, production build, 43 unit tests and 29 Chromium tests passed. Checked 18 widths, 200% zoom, keyboard navigation, reduced motion, all eight header anchors and both entry paths.
+- The uploaded archive and recordings remain unavailable. The next scheduled task is the Day 3 LOOM still. Work stopped after Day 2.
+
+Suggested commit — `Build a responsive emerald marketplace hero and keyboard-friendly navigation`
+
+## Day 1 · Baseline and opening copy
 
 28 December 2026 (IST) · Tested locally. GitHub and Railway are unchanged.
 
-## Working version
+### Working version
 
 Started from a clean [main at 23897a8](https://github.com/umarakeel04/zone-marketplace/commit/23897a81b964ac19aed4b8b64af1483faa2cec1b). Both entry HTML files, main JavaScript and CSS built from this commit matched the [Railway site](https://zone-marketplace-production-65c699b3.up.railway.app/) byte for byte. This confirms the served frontend content. Railway deployment metadata was unavailable.
 
 The live DOM went from the globe to the trust strip and directory. Neither the checkout nor production rendered `SectorStage`. The master prompt describes an additional stage after Hero in the ZIP. The upload exceeded the 32 MiB import limit, so the archive could not be compared or ported. Only the written fashion and sushi reference notes were available.
 
-## Local changes
+### Local changes
 
 - `Hero.tsx` retains the H1 and search labels. The line now reads “Find local shops, suppliers and services across India.” A fictional-listings label appears above the H1. The notice replaces the verification promises and explains that enquiries stay on the device.
 - `App.tsx`, `BusinessDetailPage.tsx`, `Scene3D.tsx` and `data/stories.ts` distinguish fictional profiles from proposed verification, messaging and analytics. The data, storage keys and Three.js rendering are unchanged.
 - `styles/design.css` and `styles/marketplace.css` remove the old trust strip styles and set the notice to 15 px. On ivory, the body text has 16.24∶1 contrast and the emerald label has 11.30∶1.
 - Both entry HTML files reference `public/favicon.svg`. `tests/marketplace.spec.ts` adds UI-26. The README links to this report.
 
-## Measurements and checks
+### Measurements and checks
 
 Node 24.22.3 meets the README requirement. Used npm 11.19.1, `npm ci`, Playwright 1.66.1 and installed Chromium 156.0.8078.79 via `CHROMIUM_PATH=/usr/bin/chromium`. No dependency changes.
 
@@ -40,9 +52,3 @@ Ran `npm run check`, focused browser tests UI-23 and UI-26, and full `npm test`.
 | 1440 × 900 | 904 → 774 px | Pass |
 
 At all three sizes the demo label and search controls fit the first screen without horizontal overflow. The full notice follows the globe. Verified Tab navigation, Escape, Enter, paused globe and reversible arrow-key rotation. Coimbatore + “cotton fabric” returned one fictional supplier, Loomcrest Textiles. Clear all reset city and keyword and restored 168 results, nine initially visible. Both `/` and `/zonemarketplace/` passed. No physical-device testing.
-
-## Next
-
-Compare the smaller archive when available. Day 2 covers layout and navigation and has not started. No release was requested.
-
-Suggested commit — `Clarify marketplace demo copy and preserve search terms on Escape`

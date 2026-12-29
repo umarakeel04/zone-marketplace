@@ -465,3 +465,67 @@ test("UI-26: demo disclosure, Coimbatore cotton search and clearing both filters
   await expect(page.getByRole("searchbox", { name: "Filter keywords" })).toHaveValue("");
   await expect(page.locator(".listing-card")).toHaveCount(9);
 });
+
+test("UI-27: secondary navigation returns focus on Escape and closes after following a link", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/zonemarketplace/");
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  const toggle = page.getByRole("button", { name: "Toggle menu" });
+  for (const name of ["Discover", "Categories", "Listings"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toBeInViewport();
+  }
+  await expect(page.locator(".saved-nav")).toBeInViewport();
+  await toggle.press("Enter");
+  const featured = nav.getByRole("link", { name: "Featured" });
+  await expect(featured).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(featured).toBeHidden();
+  await toggle.press("Space");
+  await featured.press("Enter");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page).toHaveURL(/\/zonemarketplace\/#featured$/);
+  await expect(featured).toBeHidden();
+  await expect(page.locator("#featured")).toBeInViewport();
+  const header = await page.locator(".site-header").boundingBox();
+  expect((await page.locator("#featured").boundingBox())!.y).toBeGreaterThanOrEqual(header!.height);
+});
+
+test("UI-28: search fits a short phone and globe shortcuts still work at reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const city = page.getByLabel("Search city");
+  const query = page.getByRole("searchbox", { name: "Search marketplace" });
+  await city.selectOption("Coimbatore");
+  await expect(city).toBeInViewport({ ratio: 1 });
+  await expect(query).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeInViewport({ ratio: 1 });
+  await query.fill("cotton fabric");
+  await page.getByRole("button", { name: "Clear search query" }).click();
+  await expect(query).toBeFocused();
+  await query.press("Escape");
+  const globe = page.locator("#market canvas");
+  await expect(page.getByRole("button", { name: "Play globe" })).toBeVisible();
+  const browse = page.getByRole("button", { name: "Browse Categories" });
+  expect((await browse.boundingBox())!.y).toBeGreaterThan((await globe.boundingBox())!.y);
+  await page.locator(".art").getByRole("button", { name: "Electronics" }).press("Enter");
+  await expect(page.getByRole("status")).toHaveText("2 results");
+  await expect(page.locator('.listing-card[data-city="Coimbatore"][data-category="Electronics"]')).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("UI-29: navigation from a business restores the requested hash and clears the detail URL", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?business=demo-0-9-0");
+  await expect(page.getByRole("heading", { name: "Loomcrest Textiles" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Categories" }).click();
+  await expect(page).toHaveURL("/#categories");
+  await expect(page.locator("#categories")).toBeInViewport();
+  await expect(page.locator(".category-tile")).toHaveCount(14);
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Loomcrest Textiles" })).toBeVisible();
+});

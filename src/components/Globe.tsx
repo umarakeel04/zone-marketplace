@@ -1,210 +1,108 @@
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
-import { ShoppingCart, Laptop, Gift, BedDouble, Scissors } from "lucide-react";
+import { ShoppingCart, Laptop, Gift, BedDouble, Scissors, Pause, Play, MoveHorizontal } from "lucide-react";
 import type { Category } from "../data/categories";
-import { land } from "../data/earth";
+import { globeSurface, loadAtlas, project } from "./globeSurface";
 
 type Point = [number, number, number];
-const pi = Math.PI,
-  rad = pi / 180;
-function xyz([lon, lat]: [number, number]): Point {
-  const a = lon * rad,
-    b = lat * rad;
+const pi = Math.PI;
+const rad = pi / 180;
+const radius = 213;
+const nodes = [
+  { name: "Groceries", icon: ShoppingCart, left: "17%", top: "26%" },
+  { name: "Electronics", icon: Laptop, left: "76%", top: "19%" },
+  { name: "Gifts", icon: Gift, left: "90%", top: "52%" },
+  { name: "Hotels", icon: BedDouble, left: "73%", top: "82%" },
+  { name: "Salons", icon: Scissors, left: "17%", top: "74%" },
+] as const;
+
+function xyz([lon, lat]: number[]): Point {
+  const a = lon * rad, b = lat * rad;
   return [Math.sin(a) * Math.cos(b), -Math.sin(b), Math.cos(a) * Math.cos(b)];
 }
-const points = land.map(xyz);
-const coordinates: [number, number][] = [
-  [-74, 40],
-  [-1, 51],
-  [3, 6],
-  [31, 30],
-  [55, 25],
-  [77, 13],
-  [104, 1],
-  [139, 36],
-  [116, 40],
-  [151, -34],
-  [-46, -24],
-  [18, -34],
-  [-122, 38],
-  [-99, 19],
-  [-70, -33],
-  [37, 56],
-  [90, 23],
-  [72, 19],
-];
-const cities = coordinates.map(xyz);
-const routes = [
-  [0, 1],
-  [1, 4],
-  [1, 2],
-  [1, 15],
-  [2, 5],
-  [4, 5],
-  [5, 6],
-  [5, 8],
-  [5, 11],
-  [6, 7],
-  [6, 9],
-  [3, 8],
-  [11, 2],
-  [0, 10],
-  [10, 2],
-  [12, 0],
-  [13, 14],
-  [12, 7],
-  [14, 10],
-  [17, 16],
-  [15, 8],
-].map(([a, b]) =>
-  Array.from({ length: 71 }, (_, i): Point => {
-    const t = i / 70,
-      v = cities[a].map((n, j) => n * (1 - t) + cities[b][j] * t);
-    const scale = (1 + 0.22 * Math.sin(pi * t)) / Math.hypot(...v);
+
+// A stylised network centred on southern India. These points are decorative,
+// separate from the six selectable directory cities.
+const hubs = [
+  [77, 11], [72, 19], [77, 29], [55, 25], [104, 1], [139, 36],
+  [31, 30], [18, -34], [0, 51], [-74, 40], [-46, -24], [151, -34],
+].map(xyz);
+const routes = [[0, 3], [0, 4], [0, 7], [2, 5], [1, 8], [3, 6], [4, 11], [8, 9], [9, 10], [7, 10]].map(
+  ([a, b]) => Array.from({ length: 61 }, (_, i): Point => {
+    const t = i / 60;
+    const v = hubs[a].map((n, j) => n * (1 - t) + hubs[b][j] * t);
+    const scale = (1 + 0.14 * Math.sin(pi * t)) / Math.hypot(...v);
     return [v[0] * scale, v[1] * scale, v[2] * scale];
   }),
 );
 
-const nodes = [
-  {
-    name: "Groceries",
-    icon: ShoppingCart,
-    left: "20%",
-    top: "23%",
-    angle: "-10deg",
-    color: "#009e81",
-  },
-  {
-    name: "Electronics",
-    icon: Laptop,
-    left: "79%",
-    top: "20%",
-    angle: "10deg",
-    color: "#6069d9",
-  },
-  {
-    name: "Gifts",
-    icon: Gift,
-    left: "92%",
-    top: "54%",
-    angle: "8deg",
-    color: "#f28228",
-  },
-  {
-    name: "Hotels",
-    icon: BedDouble,
-    left: "77%",
-    top: "84%",
-    angle: "-6deg",
-    color: "#008e83",
-  },
-  {
-    name: "Salons",
-    icon: Scissors,
-    left: "17%",
-    top: "73%",
-    angle: "-10deg",
-    color: "#d45983",
-  },
-] as const;
-
 function renderGlobe(
   ctx: CanvasRenderingContext2D,
-  size: number,
   yaw: number,
-  time: number,
+  surface: ReturnType<typeof globeSurface> | null,
+  fallback: Point[],
 ) {
+  const size = ctx.canvas.width;
   ctx.setTransform(size / 620, 0, 0, size / 620, size / 2, size / 2);
   ctx.clearRect(-310, -310, 620, 620);
-  const s = Math.sin(yaw),
-    c = Math.cos(yaw);
-  function project([x, y, z]: Point): Point {
-    const d = z * c - x * s;
-    return [
-      (x * c + z * s) * 211,
-      (y * 0.94 + d * 0.341) * 211,
-      d * 0.94 - y * 0.341,
-    ];
-  }
-  function circle(
-    x: number,
-    y: number,
-    r: number,
-    color: string | CanvasGradient,
-  ) {
-    ctx.fillStyle = color;
+  const s = Math.sin(yaw), c = Math.cos(yaw);
+  const rotate = ([x, y, z]: Point) => project(x * c + z * s, y, z * c - x * s);
+  function dot(x: number, y: number, r: number, color: string | CanvasGradient) {
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, pi * 2);
+    ctx.arc(x, y, r, 0, 2 * pi);
+    ctx.fillStyle = color;
     ctx.fill();
   }
-  ctx.lineWidth = 0.7;
-  for (let k = 0; k < 2; k++) {
+
+  // The orbit passes behind the far side and in front of the near side.
+  const orbit = (start: number) => {
     ctx.beginPath();
-    ctx.ellipse(0, 0, 295, 119, k ? -0.49 : 0.37, 0, pi * 2);
-    ctx.strokeStyle = "#849aff70";
+    ctx.ellipse(0, 0, 300, 96, -0.37, start, start + pi);
+    ctx.lineWidth = 0.85;
+    ctx.strokeStyle = "#f9deb7b0";
     ctx.stroke();
+  };
+  orbit(pi);
+  if (surface) {
+    ctx.drawImage(surface(yaw), -radius, -radius, radius * 2, radius * 2);
+  } else {
+    const shade = ctx.createRadialGradient(-84, -97, 0, 0, 0, radius);
+    shade.addColorStop(0, "#417568");
+    shade.addColorStop(1, "#01241f");
+    dot(0, 0, radius, shade);
+    for (const point of fallback) {
+      const [x, y, z] = rotate(point);
+      if (z > 0) dot(x * radius, y * radius, 0.6 + 1.4 * z, "#eac384");
+    }
   }
-  const grad = ctx.createRadialGradient(-70, -105, 8, 0, 0, 213);
-  ["#304898", "#192e78", "#101e58", "#0d1448", "#3348b7", "#92eaff"].forEach(
-    (col, i) => grad.addColorStop([0, 0.47, 0.77, 0.91, 0.978, 1][i], col),
-  );
-  ctx.shadowBlur = 44;
-  ctx.shadowColor = "#415fff";
-  circle(0, 0, 211, grad);
-  ctx.shadowBlur = 0;
-  for (let k = 0; k < 12; k++) {
+  const edge = ctx.createRadialGradient(0, 0, radius * 0.88, 0, 0, radius);
+  edge.addColorStop(0, "#fffce200");
+  edge.addColorStop(0.9, "#fffce21a");
+  edge.addColorStop(1, "#fffce2b0");
+  dot(0, 0, radius, edge);
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = "#fff3ccbb";
+  for (const route of routes) {
     ctx.beginPath();
-    ctx.ellipse(
-      0,
-      0,
-      Math.max(1, Math.abs(Math.cos(yaw + (k * pi) / 12)) * 211),
-      211,
-      0,
-      0,
-      pi * 2,
-    );
-    ctx.strokeStyle = "#738dfc25";
-    ctx.stroke();
-  }
-  for (const p of points) {
-    const [x, y, z] = project(p);
-    if (z > 0)
-      circle(
-        x,
-        y,
-        0.65 + 1.19 * z,
-        y < -50 ? "#92dfff" : x > 40 ? "#928dff" : "#669aff",
-      );
-  }
-  routes.forEach((route, i) => {
-    const path = route.map(project);
-    ctx.beginPath();
-    let first = true;
-    for (const [x, y, z] of path) {
-      if (z < 0 && x * x + y * y < 44521) {
-        first = true;
+    let visible = false;
+    for (const point of route) {
+      const [x, y, z] = rotate(point);
+      if (z < 0 && x * x + y * y < 1) {
+        visible = false;
         continue;
       }
-      if (first) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-      first = false;
+      if (visible) ctx.lineTo(x * radius, y * radius);
+      else ctx.moveTo(x * radius, y * radius);
+      visible = true;
     }
-    ctx.strokeStyle = i % 3 ? "#7ceaffca" : "#dbb8ff";
-    ctx.lineWidth = 1.25;
     ctx.stroke();
-    const [x, y, z] = path[Math.floor((time / 48 + i * 17) % 70)];
-    if (z > 0) {
-      circle(x, y, 6, "#9ceaff33");
-      circle(x, y, 2.4, "white");
-    }
-  });
-  for (const p of cities) {
-    const [x, y, z] = project(p);
-    if (z <= 0) continue;
-    circle(x, y, 11, "#8fdcff36");
-    circle(x, y, 6, "#46e7ff88");
-    circle(x, y, 3.3, "#fff");
   }
+  for (const point of hubs) {
+    const [x, y, z] = rotate(point);
+    if (z <= 0) continue;
+    dot(x * radius, y * radius, 6, "#ffe6bb57");
+    dot(x * radius, y * radius, 2.7, "#fffcde");
+  }
+  orbit(0);
 }
 
 export default function Globe({
@@ -213,8 +111,9 @@ export default function Globe({
   onSearch: (query: Category) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const yaw = useRef(-49 * rad),
-    time = useRef(0),
+  const surface = useRef<ReturnType<typeof globeSurface> | null>(null);
+  const fallback = useRef<Point[]>([]);
+  const yaw = useRef(-65 * rad),
     drag = useRef<number | null>(null);
   const [motion, setMotion] = useState(
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -224,30 +123,42 @@ export default function Globe({
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (canvas && ctx)
-      renderGlobe(ctx, canvas.width, yaw.current, time.current);
+      renderGlobe(ctx, yaw.current, surface.current, fallback.current);
   };
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (ctx) renderGlobe(ctx, canvas.width, yaw.current, time.current);
+    let disposed = false;
+    canvas.width = canvas.height = Math.min(1200, Math.max(640, Math.round(canvas.clientWidth * 1.6)));
+    draw();
+    void loadAtlas().then(map => {
+      if (disposed) return;
+      surface.current = globeSurface(Math.round(canvas.width * radius / 310), map);
+      draw();
+    }).catch(async () => {
+      const { land } = await import("../data/earth");
+      if (disposed) return;
+      fallback.current = land.map(xyz);
+      draw();
+    });
     const observer = new IntersectionObserver(([entry]) =>
       setVisible(entry.isIntersecting),
     );
     observer.observe(canvas);
-    return () => observer.disconnect();
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      surface.current = null;
+    };
   }, []);
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || !visible || !motion) return;
+    if (!visible || !motion) return;
     let id = 0,
       last = 0;
     function frame(now: number) {
-      if (now - last >= 33) {
-        if (drag.current === null) yaw.current += 0.002;
-        time.current = now;
-        renderGlobe(ctx!, canvas!.width, yaw.current, now);
+      if (now - last >= 40 && drag.current === null && !document.hidden) {
+        yaw.current += Math.min(now - last, 80) * 0.000042;
+        draw();
         last = now;
       }
       id = requestAnimationFrame(frame);
@@ -285,16 +196,16 @@ export default function Globe({
           }
         }}
       />
-      {nodes.map(({ name, icon: Icon, left, top, angle, color }) => (
+      {nodes.map(({ name, icon: Icon, left, top }) => (
         <button
           key={name}
           type="button"
           className="node"
           aria-label={name}
-          style={{ left, top, "--a": angle, "--ink": color } as CSSProperties}
+          style={{ left, top }}
           onClick={() => onSearch(name)}
         >
-          <Icon />
+          <Icon aria-hidden="true" />
         </button>
       ))}
       <div className="controls">
@@ -304,9 +215,9 @@ export default function Globe({
           aria-label={motion ? "Pause globe" : "Play globe"}
           onClick={() => setMotion((v) => !v)}
         >
-          {motion ? "❚❚" : "▷"}
-        </button>{" "}
-        Drag to rotate
+          {motion ? <Pause size={14} /> : <Play size={14} />}
+        </button>
+        <MoveHorizontal size={16} aria-hidden="true" /> Drag to rotate
       </div>
     </div>
   );

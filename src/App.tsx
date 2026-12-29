@@ -54,7 +54,7 @@ function readBusinessIdFromUrl(): string | null {
   }
 }
 
-function writeBusinessUrl(id: string | null, enquiry = false) {
+function writeBusinessUrl(id: string | null, enquiry = false, hash?: string) {
   try {
     const url = new URL(window.location.href);
     if (id) {
@@ -65,6 +65,7 @@ function writeBusinessUrl(id: string | null, enquiry = false) {
       url.searchParams.delete("business");
       url.searchParams.delete("section");
     }
+    if (hash !== undefined) url.hash = hash;
     window.history.pushState({ businessId: id }, "", url.toString());
   } catch {
     /* ignore restricted history API */
@@ -193,8 +194,8 @@ export default function App() {
     if (activeBusinessId) {
       setActiveBusinessId(null);
       setDetailEnquiry(false);
-      writeBusinessUrl(null);
-      if (targetId) window.setTimeout(() => scrollToElement(targetId), 60);
+      writeBusinessUrl(null, false, hash);
+      if (targetId) scrollToElement(targetId);
       else window.scrollTo({ top: 0, behavior: "auto" });
       return;
     }
