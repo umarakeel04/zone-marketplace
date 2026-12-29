@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import coin from "../assets/zonecoin.png";
+import coin from "../assets/zonecoin.webp";
 
 export default function ZoneCoins() {
   const [open, setOpen] = useState(false);
@@ -32,8 +32,8 @@ export default function ZoneCoins() {
             onClick={() => setOpen(true)}
           >
             <img
-              width={1706}
-              height={2560}
+              width={960}
+              height={1441}
               src={coin}
               loading="lazy"
               alt="Silver ZONE Coin in its IDZONE presentation case"

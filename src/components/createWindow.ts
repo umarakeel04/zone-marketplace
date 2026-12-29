@@ -1,195 +1,70 @@
 import * as T from "three";
-import type { WindowFrame } from "./useWindowMotion";
 import type { Sector } from "../data/sectors";
+import type { WindowFrame } from "./useWindowMotion";
 
-const cameraDistance = 4.88;
-
-function painted(w: number, h: number, paint: (c: CanvasRenderingContext2D) => void) {
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  paint(canvas.getContext("2d")!);
-  return new T.CanvasTexture(canvas);
-}
-
-// Equirectangular studio. Softboxes above left, reflected floor, strip on the right.
-function softboxes() {
-  const map = painted(768, 384, (c) => {
-    const wash = c.createLinearGradient(0, 0, 0, 384);
-    ["#b3bec7", "#111826", "#666871", "#14161a", "#b7a999"].forEach((x, i) =>
-      wash.addColorStop(i / 4, x),
-    );
-    c.fillStyle = wash;
-    c.fillRect(0, 0, 768, 384);
-    for (const [x, y, w, h, angle] of [
-      [675, 77, 183, 88, -0.36],
-      [534, 169, 18, 210, 0.22],
-      [176, 87, 240, 46, 0.19],
-      [638, 276, 230, 37, 0.04],
-      [18, 176, 34, 185, 0.18],
-      [346, 192, 25, 324, -0.3],
-    ]) {
-      c.save();
-      c.translate(x, y);
-      c.rotate(angle);
-      c.fillStyle = "#fff";
-      c.fillRect(-w / 2, -h / 2, w, h);
-      c.restore();
-    }
-    c.fillStyle = "#17191e";
-    c.beginPath();
-    c.moveTo(578, 244);
-    c.lineTo(720, 114);
-    c.lineTo(740, 204);
-    c.fill();
-  });
-  map.mapping = T.EquirectangularReflectionMapping;
+// Each photographed subject has its own short arc of travel. The fabric has
+// a much deeper gathered fold and a separate high frequency thread texture.
+function modelFor(sector: Sector, index: number, photo: HTMLImageElement) {
+  const map = new T.Texture(photo);
   map.colorSpace = T.SRGBColorSpace;
-  return map;
-}
-
-// Closed 2.00 × 1.72 × 0.12 lathed section. The corners have a 0.015 radius.
-function silver() {
-  const points: T.Vector2[] = [];
-  for (const [r, z, start] of [
-    [0.985, 0.045, 0],
-    [0.875, 0.045, 90],
-    [0.875, -0.045, 180],
-    [0.985, -0.045, 270],
-  ]) {
-    for (let i = 0; i <= 6; i++) {
-      const a = ((start + i * 15) * Math.PI) / 180;
-      points.push(new T.Vector2(r + 0.015 * Math.cos(a), z + 0.015 * Math.sin(a)));
-    }
-  }
-  points.push(points[0].clone());
-  const geometry = new T.LatheGeometry(points, 240).rotateX(Math.PI / 2);
-  const normals = geometry.attributes.normal;
-  const uv = geometry.attributes.uv;
-  // Index v by distance around the profile so long faces get enough brushing lines.
-  let distance = 0;
-  for (let i = 0; i < points.length; i++) {
-    if (i) distance += points[i].distanceTo(points[i - 1]);
-    for (let j = 0; j <= 240; j++) {
-      const k = j * points.length + i;
-      uv.setY(k, distance / 0.5);
-      if (i === 6 || i === 7) {
-        const angle = (j * Math.PI) / 120,
-          slope = i === 6 ? 0.09 : -0.09;
-        normals.setXYZ(k, Math.sin(angle) * slope, -Math.cos(angle) * slope, 0.996);
-      }
-      if (!i || i === points.length - 1)
-        normals.setXYZ(k, Math.sin((j * Math.PI) / 120), -Math.cos((j * Math.PI) / 120), 0);
-    }
-  }
-  const grain = painted(256, 512, (c) => {
-    for (let j = 0; j < 512; j++) {
-      const n = j > 348 && j < 376 ? 52 : 152 + 53 * Math.sin(j * 47.47) + 24 * Math.cos(j * 23.7);
-      c.fillStyle = "rgb(" + n + "," + n + "," + n + ")";
-      c.fillRect(0, j, 256, 1);
-    }
-  });
-  grain.anisotropy = 4;
-  const mat = new T.MeshStandardMaterial({
-    color: 0xf6f6f9,
-    metalness: 0.96,
-    roughness: 0.32,
-    roughnessMap: grain,
-    envMapIntensity: 1.25,
-  });
-  return new T.Mesh(geometry, mat);
-}
-
-function floor() {
-  const map = painted(256, 96, (c) => {
-    c.scale(128, 48);
-    const shadow = c.createRadialGradient(1, 1, 0, 1, 1, 1);
-    shadow.addColorStop(0, "rgba(0,0,0,.82)");
-    shadow.addColorStop(0.45, "rgba(0,0,0,.38)");
-    shadow.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = shadow;
-    c.fillRect(0, 0, 2, 2);
-  });
-  const mesh = new T.Mesh(
-    new T.PlaneGeometry(2.4, 0.29),
-    new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }),
-  );
-  mesh.position.set(0.05, -1.19, -0.46);
-  mesh.renderOrder = -1;
-  return mesh;
-}
-
-function cotton(map: T.Texture) {
-  const weave = painted(64, 64, (c) => {
-    for (let y = 0; y < 64; y++) {
-      for (let x = 0; x < 64; x++) {
-        const over = ((x >> 3) + (y >> 3)) % 2;
-        const n = 123 + 75 * Math.sin(((over ? x : y) * Math.PI) / 4) + 18 * Math.sin(x * 17 + y * 7);
-        c.fillStyle = "rgb(" + n + "," + n + "," + n + ")";
-        c.fillRect(x, y, 1, 1);
-      }
-    }
-  });
-  weave.wrapS = weave.wrapT = T.RepeatWrapping;
-  weave.repeat.set(44, 44);
-  // Rear loop, gathered waist and flared front pleats. Preserve the projected
-  // weave at rest by compensating for each vertex's distance from the camera.
-  const geometry = new T.PlaneGeometry(2.31, 2.31, 152, 144);
+  map.needsUpdate = true;
+  const fabric = sector.word === "LOOM" && index === 1;
+  const geometry = new T.PlaneGeometry(1, 1, fabric ? 128 : 48, fabric ? 128 : 48);
   const p = geometry.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
       y = p.getY(i);
-    const roll = Math.tanh((y - 0.13) * 3.6);
-    const gathered = Math.atan2(x - 0.2, 0.15 - y) * 14;
-    const folds =
-      y < 0
-        ? Math.sin(gathered) * 0.068 + Math.sin(gathered * 2 + 0.3) * 0.017
-        : 0.056 * Math.sin(23 * y + 3 * Math.sin(x * 4));
-    const z =
-      -0.5 * roll +
-      0.235 * x +
-      0.06 +
-      0.1 * Math.cos(5 * x + 2 * y) +
-      folds * Math.min(1, Math.abs(y) * 4);
-    p.setXYZ(
-      i,
-      (0.9 * x + 0.234) * (1 - z / cameraDistance),
-      (0.9 * y - 0.083) * (1 - z / cameraDistance),
-      z,
-    );
+    let depth: number;
+    if (fabric) {
+      const fold = Math.tanh((y - 0.05) * 9);
+      const gather = Math.atan2(x - 0.08, 0.07 - y) * 14;
+      const pleat =
+        y < 0
+          ? Math.sin(gather) * 0.039 + Math.sin(gather * 2) * 0.009
+          : 0.035 * Math.sin(53 * y + 3 * Math.sin(x * 9));
+      depth = -0.18 * fold + 0.04 * Math.cos(13 * x + 5 * y) + pleat * Math.min(1, Math.abs(y) * 11);
+    } else if (sector.word === "TABLE") {
+      const radial = Math.hypot(2 * x, 2.6 * y);
+      depth =
+        0.048 * Math.tanh((radial - 0.8) * 10) + 0.04 * Math.exp(-65 * (y - x * 0.71) ** 2) - y * 0.14;
+    } else if (sector.word === "SOUND" && index === 0) {
+      const cup = (cx: number, cy: number) => Math.exp(-((x - cx) ** 2 * 26 + (y - cy) ** 2 * 16));
+      depth = 0.16 * cup(0.13, -0.19) - 0.11 * cup(-0.2, -0.2) + 0.035 * Math.sin(x * 8);
+    } else if (index === 0) {
+      const u = (x + 0.09) * 2.5;
+      const flap = 0.035 * Math.exp(-((y + 0.05 + x * 0.16) ** 2) * 370);
+      depth = 0.12 * (1 - u * u) + flap - 0.055 * Math.tanh((y - 0.15) * 14);
+    } else {
+      depth = 0.09 * Math.cos(x * 5 + y * 2);
+    }
+    p.setZ(i, depth);
   }
   geometry.computeVertexNormals();
-  return new T.Mesh(
-    geometry,
-    new T.MeshStandardMaterial({
-      map,
-      transparent: true,
-      roughness: 0.89,
-      bumpMap: weave,
-      bumpScale: 0.002,
-      side: T.DoubleSide,
-    }),
-  );
-}
-
-function product(name: Sector["word"], maps: T.Texture[]) {
-  const group = new T.Group();
-  function photo(map: T.Texture, w: number, x: number, y: number, z: number) {
-    const mesh = new T.Mesh(
-      new T.PlaneGeometry(w, (w * map.image.height) / map.image.width),
-      new T.MeshBasicMaterial({ map, transparent: true }),
-    );
-    mesh.position.set(x, y, z);
-    group.add(mesh);
+  const material = new T.MeshStandardMaterial({
+    map,
+    transparent: true,
+    depthWrite: false,
+    roughness: fabric ? 0.84 : 0.56,
+  });
+  if (fabric) {
+    const data = new Uint8Array(64 * 64);
+    for (let i = 0; i < data.length; i++) {
+      const x = i % 64,
+        y = i >> 6;
+      data[i] = 127 + 96 * Math.sin(((((x >> 3) + (y >> 3)) % 2 ? x : y) * Math.PI) / 4);
+    }
+    const weave = new T.DataTexture(data, 64, 64, T.RedFormat);
+    weave.wrapS = weave.wrapT = T.RepeatWrapping;
+    weave.repeat.set(23, 23);
+    weave.generateMipmaps = true;
+    weave.minFilter = T.LinearMipmapLinearFilter;
+    weave.needsUpdate = true;
+    material.bumpMap = weave;
+    material.bumpScale = 0.003;
   }
-  if (name === "LOOM") group.add(cotton(maps[0]));
-  if (name === "TABLE") {
-    photo(maps[0], 2.08, 0, 0.025, 0.54);
-    photo(maps[1], 0.35, -0.95, 0.64, 0.52);
-    photo(maps[2], 0.27, 0.96, -0.68, 0.55);
-  }
-  if (name === "SOUND") photo(maps[0], 1.86, -0.015, 0.04, 0.48);
-  return group;
+  const mesh = new T.Mesh(geometry, material);
+  mesh.renderOrder = [2, 1, 3, 4][index];
+  return mesh;
 }
 
 export function createWindow(canvas: HTMLCanvasElement) {
@@ -198,72 +73,39 @@ export function createWindow(canvas: HTMLCanvasElement) {
     antialias: true,
     powerPreference: "low-power",
   });
-  if (!context) throw new Error("WebGL 2 is unavailable");
+  if (!context) throw new Error("WebGL unavailable");
   const renderer = new T.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-  const camera = new T.PerspectiveCamera(32, 1, 0.1, 15);
-  camera.position.z = cameraDistance;
   const scene = new T.Scene();
-  const ring = silver();
-  ring.rotation.set(-0.11, -0.27, -0.05, "YXZ");
-  scene.environment = softboxes();
-  const key = new T.DirectionalLight(0xfff7e9, 2.1);
-  key.position.set(-3, 5, 4);
-  const rim = new T.DirectionalLight(0xe2f8ff, 1.25);
-  rim.position.set(4, 1.2, -2);
-  const fill = new T.HemisphereLight(0xffffff, 0xffffff, 1.86);
-  scene.add(key, rim, fill, ring, floor());
-  const aperture = { value: 1 };
-  const resolution = { value: 1 };
-
-  // Mask the product in screen space. Only the solid rim remains at the cut.
-  function mask(mesh: T.Object3D) {
-    if (!(mesh instanceof T.Mesh)) return;
-    mesh.material.onBeforeCompile = (shader: T.WebGLProgramParametersWithUniforms) => {
-      shader.uniforms.aperture = aperture;
-      shader.uniforms.resolutionX = resolution;
-      shader.fragmentShader =
-        `
-        uniform float aperture;
-        uniform float resolutionX;
-      ` +
-        shader.fragmentShader.replace(
-          "#include <alphamap_fragment>",
-          `
-        #include <alphamap_fragment>
-        float x = abs(2.0 * gl_FragCoord.x / resolutionX - 1.0);
-        diffuseColor.a *= smoothstep(x, x + 0.09, aperture * 1.1);
-      `,
-        );
-    };
-  }
-  const models = new Map<Sector, T.Group>();
+  const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 12000);
+  camera.position.z = 5000;
+  const key = new T.DirectionalLight(0xfff9e9, 1.15);
+  key.position.set(-4, 5, 6);
+  const edge = new T.DirectionalLight(0xffffff, 0.75);
+  edge.position.set(4, 1.2, 1);
+  const fill = new T.HemisphereLight(0xffffff, 0xfff5eb, 2.03);
+  scene.add(key, fill, edge);
+  const models = new Map<Sector, ReturnType<typeof modelFor>[]>();
   const loading = new Map<Sector, Promise<void>>();
   let disposed = false;
-
   function prepare(sector: Sector) {
     let pending = loading.get(sector);
     if (!pending) {
       pending = Promise.all(
-        sector.objects.map(async (url) => {
+        sector.objects.map(async (src) => {
           const image = new Image();
-          image.src = url;
+          image.src = src;
           await image.decode();
           return image;
         }),
       )
         .then((images) => {
           if (disposed) return;
-          const maps = images.map((image) => {
-            const texture = new T.Texture(image);
-            texture.colorSpace = T.SRGBColorSpace;
-            texture.needsUpdate = true;
-            return texture;
-          });
-          const model = product(sector.word, maps);
-          model.traverse(mask);
-          model.visible = false;
-          models.set(sector, model);
-          scene.add(model);
+          const meshes = images.map((img, index) => modelFor(sector, index, img));
+          models.set(sector, meshes);
+          for (const mesh of meshes) {
+            mesh.visible = false;
+            scene.add(mesh);
+          }
         })
         .catch((error) => {
           loading.delete(sector);
@@ -274,53 +116,72 @@ export function createWindow(canvas: HTMLCanvasElement) {
     return pending;
   }
 
+  // Use the same layout boxes for the accessible still and WebGL so the
+  // first drawn frame doesn't disturb the type or the user's search.
+  let width = 0,
+    height = 0;
   function resize() {
-    // The DOM fixes a square camera gate even on narrow or very wide screens.
-    const side = Math.min(1200, Math.ceil(canvas.clientWidth * Math.min(devicePixelRatio, 1.75)));
-    if (side && side !== canvas.width) renderer.setSize(side, side, false);
+    if (canvas.clientWidth === width && canvas.clientHeight === height) return;
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(devicePixelRatio, 1.6, 2200 / width, 1400 / height);
+    renderer.setSize(Math.round(width * ratio), Math.round(height * ratio), false);
+    camera.left = -width / 2;
+    camera.right = width / 2;
+    camera.top = height / 2;
+    camera.bottom = -height / 2;
+    camera.updateProjectionMatrix();
   }
 
-  function draw(sector: Sector, yaw: number, frame?: WindowFrame) {
-    const model = models.get(sector);
-    if (!model || disposed || renderer.getContext().isContextLost()) return false;
-    for (const entry of models.values()) entry.visible = entry === model;
-    // The ring and textile share a pivot. The two photographs travel a
-    // much shorter arc, with the nearer leaves on independent depth planes.
-    const open = frame?.aperture ?? 1;
-    const side = frame?.side ?? 0;
-    resolution.value = canvas.width;
-    aperture.value = open;
-    ring.rotation.x = -0.11 * open;
-    ring.rotation.y = open * (-0.27 + yaw) + ((1 - open) * side * Math.PI) / 2;
-    model.visible = open > 0;
-    model.position.z = -0.19 * (frame?.distance ?? 0);
-    model.rotation.y = sector.word === "LOOM" ? yaw : yaw * 0.23;
-    model.position.x = sector.word === "LOOM" ? 0 : yaw * 0.12;
-    if (frame) fill.groundColor.set(frame.from).lerp(new T.Color(frame.to), frame.blend);
-    else fill.groundColor.set(sector.colour);
-    fill.groundColor.lerp(new T.Color(0xffffff), 0.6);
+  function draw(sector: Sector, yaw: number, frame?: WindowFrame, travel = 0) {
+    const meshes = models.get(sector);
+    if (!meshes || disposed || !width || !height || renderer.getContext().isContextLost()) return false;
+    for (const [entry, parts] of models) for (const mesh of parts) mesh.visible = entry === sector;
+    const poses = canvas.parentElement!.querySelectorAll<HTMLElement>(".subject");
+    const presence = frame?.presence ?? 1;
+    const sweep = (frame?.side ?? 0) * (frame?.distance ?? 0);
+    key.position.x = -4 + yaw * 12 + sweep * 3;
+    if (frame) edge.color.set(frame.from).lerp(new T.Color(frame.to), frame.blend);
+    else edge.color.set(sector.colour);
+    edge.color.lerp(new T.Color(0xffffff), 0.76);
+    meshes.forEach((mesh, i) => {
+      const box = poses[i];
+      const size = box.offsetWidth;
+      const x = box.offsetLeft + size / 2 - width / 2;
+      const y = height / 2 - box.offsetTop - size / 2;
+      const depth = [1, -0.7, 1.6, -1.4][i];
+      const scale = 1 - (1 - presence) * 0.23 + travel * 0.035 * depth;
+      mesh.scale.setScalar(size * scale);
+      mesh.position.set(
+        x + size * (sweep * 0.41 + yaw * 0.38 * depth),
+        y + size * (travel * depth * 0.22 + sweep * depth * 0.29 + Math.sin(yaw) * 0.11 * depth),
+        depth * 100,
+      );
+      mesh.rotation.set(
+        -yaw * depth * 0.22,
+        yaw * depth * 0.79 + sweep * 0.48,
+        depth * (0.09 * travel + 0.22 * sweep - 0.21 * yaw),
+      );
+      mesh.material.opacity = presence;
+    });
     renderer.render(scene, camera);
     return !renderer.getContext().isContextLost();
   }
-
   function dispose() {
     disposed = true;
-    scene.traverse((node) => {
-      if (!(node instanceof T.Mesh)) return;
-      node.geometry.dispose();
-      const material = node.material;
-      material.map?.dispose();
-      material.bumpMap?.dispose();
-      material.roughnessMap?.dispose();
-      material.dispose();
-    });
-    scene.environment?.dispose();
+    for (const parts of models.values())
+      for (const mesh of parts) {
+        mesh.geometry.dispose();
+        mesh.material.map?.dispose();
+        mesh.material.bumpMap?.dispose();
+        mesh.material.dispose();
+      }
     renderer.dispose();
     renderer.forceContextLoss();
     models.clear();
     loading.clear();
   }
-  return { prepare, draw, resize, dispose, has: (sector: Sector) => models.has(sector) };
+  return { draw, resize, prepare, dispose, has: (sector: Sector) => models.has(sector) };
 }
-
 export type WindowStudio = ReturnType<typeof createWindow>;

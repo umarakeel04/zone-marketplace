@@ -1,6 +1,25 @@
-export default function Footer() {
+import { Mail, MapPin, Phone } from "lucide-react";
+
+export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => void }) {
   return (
-    <footer>
+    <footer
+      onClick={(e) => {
+        if (
+          !onNavigate ||
+          !(e.target instanceof Element) ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.altKey
+        )
+          return;
+        const anchor = e.target.closest<HTMLAnchorElement>('a[href^="#"]');
+        if (anchor) {
+          e.preventDefault();
+          onNavigate(anchor.hash);
+        }
+      }}
+    >
       <div className="columns">
         <div>
           <a href="#market" title="ZONE Marketplace">
@@ -8,9 +27,7 @@ export default function Footer() {
               <i></i>IDZONE
             </strong>
           </a>
-          <p>
-            Discover products, services and suppliers through ZONE Marketplace, powered by IDZONE.
-          </p>
+          <p>Discover products, services and suppliers through ZONE Marketplace, powered by IDZONE.</p>
           <div className="badges">
             <a href="https://www.xyloinc.com/" title="">
               XYLOINC Technology Pvt Ltd ↗
@@ -21,17 +38,17 @@ export default function Footer() {
         <div>
           <h3>Contact Us</h3>
           <a href="tel:+91 90801 57234" title="+91 90801 57234">
-            📞 +91 90801 57234
+            <Phone size={15} aria-hidden="true" /> +91 90801 57234
           </a>
           <a href="tel:+12233121415" title="+1 (223) 312-1415">
-            📞 +1 (223) 312-1415
+            <Phone size={15} aria-hidden="true" /> +1 (223) 312-1415
           </a>
           <a href="mailto:admin@idzone.in" title="admin@idzone.in">
-            ✉️ admin@idzone.in
+            <Mail size={15} aria-hidden="true" /> admin@idzone.in
           </a>
           <p>
-            📍 No.99/100, Vinayagar kovil street, Sivananda Colony, Tatabad,
-            Coimbatore, Tamil Nadu 641002
+            <MapPin size={15} aria-hidden="true" /> No.99/100, Vinayagar kovil street, Sivananda Colony,
+            Tatabad, Coimbatore, Tamil Nadu 641002
           </p>
         </div>
         <div>
@@ -46,10 +63,7 @@ export default function Footer() {
         <div>
           <h3>We are available at</h3>
           <div className="apps">
-            <a
-              href="https://apps.apple.com/in/app/idzone/id6754559764"
-              title="iOS"
-            >
+            <a href="https://apps.apple.com/in/app/idzone/id6754559764" title="iOS">
               iOS
             </a>
             <a
@@ -111,10 +125,7 @@ export default function Footer() {
               </svg>
               <span>Threads</span>
             </a>
-            <a
-              href="https://www.youtube.com/channel/UC4hnpye6jmuNrQ6XlsDlYwg"
-              title="YouTube"
-            >
+            <a href="https://www.youtube.com/channel/UC4hnpye6jmuNrQ6XlsDlYwg" title="YouTube">
               <svg
                 stroke="currentColor"
                 fill="currentColor"
@@ -129,10 +140,7 @@ export default function Footer() {
               </svg>
               <span>YouTube</span>
             </a>
-            <a
-              href="https://www.facebook.com/profile.php?id=61564955674573"
-              title="Facebook"
-            >
+            <a href="https://www.facebook.com/profile.php?id=61564955674573" title="Facebook">
               <svg
                 stroke="currentColor"
                 fill="currentColor"
@@ -157,10 +165,7 @@ export default function Footer() {
           Terms of Service
         </a>{" "}
         |{" "}
-        <a
-          href="https://idzone.in/refundcancellationpolicy"
-          title="Refund and Cancellation Policy"
-        >
+        <a href="https://idzone.in/refundcancellationpolicy" title="Refund and Cancellation Policy">
           Refund and Cancellation Policy
         </a>{" "}
         |{" "}

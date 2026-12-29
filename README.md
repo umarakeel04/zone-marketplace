@@ -39,7 +39,9 @@ For example, an unused variable or a variable declared with `let` that is never 
 
 Use Previous and Next or swipe horizontally to preview textiles, restaurants and electronics. The Explore action applies the category for the current city. Previewing leaves the search and directory alone. Select Explore globe to switch views.
 
-Drag the silver ring or focus it and press the arrow keys. Home or Reset returns to the initial view. Static artwork supports browsing without WebGL. Reduced motion skips the changeover. See [Phase 2 checks](docs/phase-2.md) and [artwork credits](docs/assets.md).
+Drag the featured products or focus the rotation control and use the arrow keys. Home or Reset returns to the starting angle. Each product has a textured relief surface in Three.js, designed for small changes in viewpoint. The search stays in place while the lights, objects and page colours change. The active palette follows the visitor into a business profile and back within the same page session.
+
+The page still supports search and scene selection without WebGL. Reduced motion skips the changeover and scroll parallax. See the [redesign notes](docs/redesign.md) and [artwork credits](docs/assets.md).
 
 ## Features
 
@@ -67,7 +69,9 @@ Drag the silver ring or focus it and press the arrow keys. Home or Reset returns
 - `src/components/Navbar.tsx`: sticky header, scroll progress and standalone navigation.
 - `src/components/Footer.tsx`: marketplace-only footer.
 - `src/styles/marketplace.css`: directory-specific visual styling and responsive layouts.
-- The original StorySection, Three.js scenes and ZONE Coins components render below the directory; existing assets and interactions are retained.
+- `src/styles/window.css` defines the colour system and responsive product layouts. `src/styles/market.css` carries those colours through the directory and business pages.
+- `src/data/artwork.ts` maps products and businesses to local images.
+- StorySection, the three informational models and ZONE Coins appear below the directory.
 
 ## Test
 

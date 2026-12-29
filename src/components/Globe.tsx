@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { ShoppingCart, Laptop, Gift, BedDouble, Scissors, Pause, Play, MoveHorizontal } from "lucide-react";
+import {
+  ShoppingCart,
+  Laptop,
+  Gift,
+  BedDouble,
+  Scissors,
+  Pause,
+  Play,
+  MoveHorizontal,
+} from "lucide-react";
 import type { Category } from "../data/categories";
 import { globeSurface, loadAtlas, project } from "./globeSurface";
 
@@ -16,18 +25,40 @@ const nodes = [
 ] as const;
 
 function xyz([lon, lat]: number[]): Point {
-  const a = lon * rad, b = lat * rad;
+  const a = lon * rad,
+    b = lat * rad;
   return [Math.sin(a) * Math.cos(b), -Math.sin(b), Math.cos(a) * Math.cos(b)];
 }
 
 // A stylised network centred on southern India. These points are decorative,
 // separate from the six selectable directory cities.
 const hubs = [
-  [77, 11], [72, 19], [77, 29], [55, 25], [104, 1], [139, 36],
-  [31, 30], [18, -34], [0, 51], [-74, 40], [-46, -24], [151, -34],
+  [77, 11],
+  [72, 19],
+  [77, 29],
+  [55, 25],
+  [104, 1],
+  [139, 36],
+  [31, 30],
+  [18, -34],
+  [0, 51],
+  [-74, 40],
+  [-46, -24],
+  [151, -34],
 ].map(xyz);
-const routes = [[0, 3], [0, 4], [0, 7], [2, 5], [1, 8], [3, 6], [4, 11], [8, 9], [9, 10], [7, 10]].map(
-  ([a, b]) => Array.from({ length: 61 }, (_, i): Point => {
+const routes = [
+  [0, 3],
+  [0, 4],
+  [0, 7],
+  [2, 5],
+  [1, 8],
+  [3, 6],
+  [4, 11],
+  [8, 9],
+  [9, 10],
+  [7, 10],
+].map(([a, b]) =>
+  Array.from({ length: 61 }, (_, i): Point => {
     const t = i / 60;
     const v = hubs[a].map((n, j) => n * (1 - t) + hubs[b][j] * t);
     const scale = (1 + 0.14 * Math.sin(pi * t)) / Math.hypot(...v);
@@ -44,7 +75,8 @@ function renderGlobe(
   const size = ctx.canvas.width;
   ctx.setTransform(size / 620, 0, 0, size / 620, size / 2, size / 2);
   ctx.clearRect(-310, -310, 620, 620);
-  const s = Math.sin(yaw), c = Math.cos(yaw);
+  const s = Math.sin(yaw),
+    c = Math.cos(yaw);
   const rotate = ([x, y, z]: Point) => project(x * c + z * s, y, z * c - x * s);
   function dot(x: number, y: number, r: number, color: string | CanvasGradient) {
     ctx.beginPath();
@@ -53,15 +85,6 @@ function renderGlobe(
     ctx.fill();
   }
 
-  // The orbit passes behind the far side and in front of the near side.
-  const orbit = (start: number) => {
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 300, 96, -0.37, start, start + pi);
-    ctx.lineWidth = 0.85;
-    ctx.strokeStyle = "#f9deb7b0";
-    ctx.stroke();
-  };
-  orbit(pi);
   if (surface) {
     ctx.drawImage(surface(yaw), -radius, -radius, radius * 2, radius * 2);
   } else {
@@ -102,12 +125,13 @@ function renderGlobe(
     dot(x * radius, y * radius, 6, "#ffe6bb57");
     dot(x * radius, y * radius, 2.7, "#fffcde");
   }
-  orbit(0);
 }
 
 export default function Globe({
   onSearch,
+  tone,
 }: {
+  tone: string;
   onSearch: (query: Category) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -122,8 +146,7 @@ export default function Globe({
   const draw = () => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (canvas && ctx)
-      renderGlobe(ctx, yaw.current, surface.current, fallback.current);
+    if (canvas && ctx) renderGlobe(ctx, yaw.current, surface.current, fallback.current);
   };
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -131,26 +154,26 @@ export default function Globe({
     let disposed = false;
     canvas.width = canvas.height = Math.min(1200, Math.max(640, Math.round(canvas.clientWidth * 1.6)));
     draw();
-    void loadAtlas().then(map => {
-      if (disposed) return;
-      surface.current = globeSurface(Math.round(canvas.width * radius / 310), map);
-      draw();
-    }).catch(async () => {
-      const { land } = await import("../data/earth");
-      if (disposed) return;
-      fallback.current = land.map(xyz);
-      draw();
-    });
-    const observer = new IntersectionObserver(([entry]) =>
-      setVisible(entry.isIntersecting),
-    );
+    void loadAtlas()
+      .then((map) => {
+        if (disposed) return;
+        surface.current = globeSurface(Math.round((canvas.width * radius) / 310), map, tone);
+        draw();
+      })
+      .catch(async () => {
+        const { land } = await import("../data/earth");
+        if (disposed) return;
+        fallback.current = land.map(xyz);
+        draw();
+      });
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     observer.observe(canvas);
     return () => {
       disposed = true;
       observer.disconnect();
       surface.current = null;
     };
-  }, []);
+  }, [tone]);
   useEffect(() => {
     if (!visible || !motion) return;
     let id = 0,
@@ -180,8 +203,7 @@ export default function Globe({
         }}
         onPointerMove={(e) => {
           if (drag.current === null) return;
-          yaw.current +=
-            ((e.clientX - drag.current) * 4) / e.currentTarget.clientWidth;
+          yaw.current += ((e.clientX - drag.current) * 4) / e.currentTarget.clientWidth;
           drag.current = e.clientX;
           draw();
         }}

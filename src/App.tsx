@@ -1,11 +1,15 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type CSSProperties } from "react";
 import { ArrowLeft } from "lucide-react";
+import { sectors } from "./data/sectors";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Footer from "./components/Footer";
 import StorySection from "./components/StorySection";
 import ZoneCoins from "./components/ZoneCoins";
-import RequirementFinder, { initialRequirementState, type RequirementFinderState } from "./components/RequirementFinder";
+import RequirementFinder, {
+  initialRequirementState,
+  type RequirementFinderState,
+} from "./components/RequirementFinder";
 import FeaturedBusinesses from "./components/FeaturedBusinesses";
 import BusinessDetailPage from "./components/BusinessDetailPage";
 import { stories } from "./data/stories";
@@ -32,7 +36,10 @@ import {
 
 function readSaved() {
   try {
-    return readSavedIds(window.localStorage, listings.map((l) => l.id));
+    return readSavedIds(
+      window.localStorage,
+      listings.map((l) => l.id),
+    );
   } catch {
     return { ids: [], available: false };
   }
@@ -73,6 +80,8 @@ function writeBusinessUrl(id: string | null, enquiry = false, hash?: string) {
 }
 
 export default function App() {
+  const [scene, setScene] = useState(0);
+  const palette = sectors[scene];
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("");
@@ -89,7 +98,8 @@ export default function App() {
     }
   });
   const [activeRequirement, setActiveRequirement] = useState<Requirement | null>(null);
-  const [requirementState, setRequirementState] = useState<RequirementFinderState>(initialRequirementState);
+  const [requirementState, setRequirementState] =
+    useState<RequirementFinderState>(initialRequirementState);
   const [detailRequirement, setDetailRequirement] = useState<Requirement | undefined>(undefined);
 
   const activeListing = getListingById(activeBusinessId);
@@ -124,7 +134,9 @@ export default function App() {
     try {
       setRecentSearches(recordRecentSearch(window.localStorage, clean));
     } catch {
-      setRecentSearches((prev) => [clean, ...prev.filter((i) => i.toLowerCase() !== clean.toLowerCase())].slice(0, 6));
+      setRecentSearches((prev) =>
+        [clean, ...prev.filter((i) => i.toLowerCase() !== clean.toLowerCase())].slice(0, 6),
+      );
     }
   }, []);
 
@@ -156,7 +168,10 @@ export default function App() {
     setQuery(clean.query);
     setCity(clean.city);
     setActiveRequirement((current) =>
-      current && current.product === clean.query && current.city === clean.city && current.category === clean.category
+      current &&
+      current.product === clean.query &&
+      current.city === clean.city &&
+      current.category === clean.category
         ? current
         : null,
     );
@@ -169,7 +184,11 @@ export default function App() {
     scrollResults();
   }
 
-  function applySuggestion(payload: { query: string; category?: DirectoryCategory; type?: BusinessType }) {
+  function applySuggestion(payload: {
+    query: string;
+    category?: DirectoryCategory;
+    type?: BusinessType;
+  }) {
     const clean = tidyQuery(payload.query);
     if (clean) rememberSearch(clean);
     changeFilters({
@@ -235,8 +254,10 @@ export default function App() {
 
   function handleSeeAllFeatured(tab: FeaturedTabId) {
     if (tab === "top_rated") changeFilters({ ...initialFilters, city, sort: "rating" });
-    else if (tab === "suppliers") changeFilters({ ...initialFilters, city, type: "Wholesaler", sort: "reviews" });
-    else if (tab === "nearby") changeFilters({ ...initialFilters, city, maxDistance: "10", sort: "recommended" });
+    else if (tab === "suppliers")
+      changeFilters({ ...initialFilters, city, type: "Wholesaler", sort: "reviews" });
+    else if (tab === "nearby")
+      changeFilters({ ...initialFilters, city, maxDistance: "10", sort: "recommended" });
     else changeFilters({ ...initialFilters, city, sort: "recommended" });
     scrollResults();
   }
@@ -244,7 +265,11 @@ export default function App() {
   const showingDetail = Boolean(activeBusinessId);
 
   return (
-    <>
+    <div
+      className="market"
+      data-palette={palette.word}
+      style={{ "--base": palette.colour, "--light": palette.light } as CSSProperties}
+    >
       <Navbar
         savedCount={savedIds.length}
         onSaved={showSaved}
@@ -267,7 +292,10 @@ export default function App() {
           ) : (
             <section className="detail-not-found">
               <h1>Business not found</h1>
-              <p>We could not find a demo listing matching “{activeBusinessId}”. It may have been removed or the URL may be incomplete.</p>
+              <p>
+                We could not find a demo listing matching “{activeBusinessId}”. It may have been removed
+                or the URL may be incomplete.
+              </p>
               <button type="button" className="primary-button" onClick={backToDirectory}>
                 <ArrowLeft size={16} aria-hidden="true" /> Return to marketplace
               </button>
@@ -276,6 +304,8 @@ export default function App() {
         ) : (
           <>
             <Hero
+              scene={scene}
+              onScene={setScene}
               query={query}
               setQuery={setQuery}
               city={city}
@@ -295,7 +325,8 @@ export default function App() {
             <div className="marketplace-directory">
               {!saved.available && (
                 <p className="storage-notice" role="alert">
-                  Browser storage is unavailable. Bookmarks work for this session but will not persist after refresh.
+                  Browser storage is unavailable. Bookmarks work for this session but will not persist
+                  after refresh.
                 </p>
               )}
               <CategoryGrid city={city} category={filters.category} onCategory={chooseCategory} />
@@ -335,17 +366,18 @@ export default function App() {
             </div>
             <div id="about-marketplace" className="marketplace-vision">
               <div className="vision-note">
-                Vendor verification, messaging, analytics and rewards are proposed features. This demo uses fictional listings.
+                Vendor verification, messaging, analytics and rewards are proposed features. This demo
+                uses fictional listings.
               </div>
               {stories.map((story) => (
-                <StorySection key={story.index} story={story} />
+                <StorySection key={story.index} story={story} palette={palette} />
               ))}
               <ZoneCoins />
             </div>
           </>
         )}
       </main>
-      <Footer />
-    </>
+      <Footer onNavigate={showingDetail ? navigateHome : undefined} />
+    </div>
   );
 }

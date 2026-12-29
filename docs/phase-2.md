@@ -1,3 +1,5 @@
+> Historical report for the previous design. The current version is described in [the redesign notes](redesign.md).
+
 # The ZONE Window • Phase 2
 
 Local increment on the verified Day 2 project. The earlier large source ZIP could not be compared, so this work continues on the GitHub-based Day 2 tree. No changes were pushed to Railway or GitHub.

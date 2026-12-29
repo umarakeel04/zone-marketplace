@@ -87,6 +87,16 @@ export default function FeaturedBusinesses({ city, savedIds, onSave, onOpenBusin
           const saved = savedIds.includes(listing.id);
           return (
             <article className="atrio-card" key={`${activeTab}-${listing.id}`} data-id={listing.id}>
+              <button
+                type="button"
+                className="atrio-media-link"
+                onClick={() => onOpenBusiness(listing)}
+                aria-label={`View ${displayName} details`}
+              >
+                <ListingThumbnail listing={listing} className="atrio-thumb">
+                  <span className="atrio-thumb-cat">{listing.category}</span>
+                </ListingThumbnail>
+              </button>
               <div className="atrio-card-top">
                 <VendorLogo listing={listing} size="md" />
                 <div className="atrio-card-identity">
@@ -138,16 +148,7 @@ export default function FeaturedBusinesses({ city, savedIds, onSave, onOpenBusin
                 </li>
               </ul>
 
-              <button
-                type="button"
-                className="atrio-media-link"
-                onClick={() => onOpenBusiness(listing)}
-                aria-label={`View ${displayName} details`}
-              >
-                <ListingThumbnail listing={listing} className="atrio-thumb" eager>
-                  <span className="atrio-thumb-cat">{listing.category}</span>
-                </ListingThumbnail>
-              </button>
+
 
               <button type="button" className="atrio-cta" onClick={() => onOpenBusiness(listing)}>
                 <span>{listing.price}</span>

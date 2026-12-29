@@ -17,7 +17,7 @@ import {
 import Globe from "./Globe";
 import SectorStage from "./SectorStage";
 import { sectors } from "../data/sectors";
-import type { CSSProperties } from "react";
+
 import { popularCategories } from "../data/categories";
 import {
   cities,
@@ -30,6 +30,8 @@ import {
 } from "../data/marketplace";
 
 type Props = {
+  scene: number;
+  onScene: (index: number) => void;
   query: string;
   setQuery: (query: string) => void;
   city: string;
@@ -37,13 +39,19 @@ type Props = {
   recentSearches: string[];
   onClearRecent: () => void;
   onSearch: (overrideQuery?: string) => void;
-  onApplySuggestion: (payload: { query: string; category?: DirectoryCategory; type?: BusinessType }) => void;
+  onApplySuggestion: (payload: {
+    query: string;
+    category?: DirectoryCategory;
+    type?: BusinessType;
+  }) => void;
   onOpenBusiness: (listingId: string) => void;
   onCategory: (category: DirectoryCategory) => void;
   onBrowseCategories: () => void;
 };
 
 export default function Hero({
+  scene,
+  onScene,
   query,
   setQuery,
   city,
@@ -57,8 +65,7 @@ export default function Hero({
   onBrowseCategories,
 }: Props) {
   const [globe, setGlobe] = useState(false);
-  const [scene, setScene] = useState(0);
-  const palette = sectors[globe ? 0 : scene];
+  const palette = sectors[scene];
   const [panelOpen, setPanelOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -85,7 +92,9 @@ export default function Hero({
 
   useEffect(() => {
     if (showAutocomplete && activeIndex >= 0) {
-      document.getElementById(`suggestion-${activeIndex}`)?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      document
+        .getElementById(`suggestion-${activeIndex}`)
+        ?.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
   }, [showAutocomplete, activeIndex]);
 
@@ -134,18 +143,25 @@ export default function Hero({
 
   return (
     <>
-      <section className="hero" id="market" data-scene={palette.word}
-        style={{ "--evergreen": palette.colour, "--key": palette.light } as CSSProperties}>
+      <section className={globe ? "hero globe-view" : "hero"} id="market" data-scene={palette.word}>
         <div className="copy">
           <div className="hero-topline">
             <small className="hero-disclosure">Demo · Fictional listings</small>
-            <button type="button" className="globe-toggle" onClick={() => setGlobe(!globe)}>
-              {globe ? <GalleryHorizontalEnd size={16} aria-hidden="true" /> : <Globe2 size={16} aria-hidden="true" />}
-              {globe ? "Back to showcase" : "Explore globe"}
-            </button>
           </div>
-          <h1>
-            ZONE<span>Marketplace</span>
+          <h1 aria-label="ZONE Marketplace">
+            <span className="hero-zone">ZONE</span>
+            <span className="hero-name">
+              Marketplace
+              <svg aria-hidden="true" viewBox="0 0 220 20" fill="none">
+                <path
+                  d="M3 16Q92 -2 216 8Q162 5 95 15"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
           </h1>
           <p>Find local shops, suppliers and services across India.</p>
 
@@ -171,7 +187,9 @@ export default function Hero({
                   onChange={(e) => setCity(e.target.value)}
                 >
                   <option value="">All India</option>
-                  {cities.map((c) => <option key={c.name}>{c.name}</option>)}
+                  {cities.map((c) => (
+                    <option key={c.name}>{c.name}</option>
+                  ))}
                 </select>
                 <ChevronDown size={15} aria-hidden="true" />
               </label>
@@ -191,7 +209,9 @@ export default function Hero({
                 aria-label="Search marketplace"
                 aria-expanded={showAutocomplete || showDiscovery}
                 aria-controls={showAutocomplete || showDiscovery ? "hero-search-panel" : undefined}
-                aria-activedescendant={showAutocomplete && activeIndex >= 0 ? `suggestion-${activeIndex}` : undefined}
+                aria-activedescendant={
+                  showAutocomplete && activeIndex >= 0 ? `suggestion-${activeIndex}` : undefined
+                }
                 aria-autocomplete="list"
                 autoComplete="off"
                 placeholder="Try “cotton fabric”"
@@ -319,21 +339,25 @@ export default function Hero({
           <div className="hero-popular-row">
             <span className="popular-label">Popular:</span>
             {popularCategories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                onClick={() => onCategory(category)}
-              >
+              <button key={category} type="button" onClick={() => onCategory(category)}>
                 {category}
               </button>
             ))}
           </div>
         </div>
         {globe ? (
-          <Globe onSearch={onCategory} />
+          <Globe tone={palette.colour} onSearch={onCategory} />
         ) : (
-          <SectorStage scene={scene} onScene={setScene} onCategory={onCategory} />
+          <SectorStage scene={scene} onScene={onScene} onCategory={onCategory} />
         )}
+        <button type="button" className="globe-toggle" onClick={() => setGlobe(!globe)}>
+          {globe ? (
+            <GalleryHorizontalEnd size={16} aria-hidden="true" />
+          ) : (
+            <Globe2 size={16} aria-hidden="true" />
+          )}
+          {globe ? "Back to showcase" : "Explore globe"}
+        </button>
         <div className="hero-actions">
           <button type="button" className="browse-categories-btn" onClick={onBrowseCategories}>
             <Grid2X2 size={17} aria-hidden="true" />
@@ -345,7 +369,9 @@ export default function Hero({
         </div>
       </section>
       <div className="demo-notice" role="note">
-        <strong><Info size={20} aria-hidden="true" /> Marketplace demo</strong>
+        <strong>
+          <Info size={20} aria-hidden="true" /> Marketplace demo
+        </strong>
         <span>Businesses, ratings and prices are fictional. Enquiries stay on this device.</span>
       </div>
     </>

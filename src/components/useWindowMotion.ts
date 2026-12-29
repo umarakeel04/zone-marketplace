@@ -14,15 +14,15 @@ function ease(time: number, start: number, end: number) {
 // A single playhead drives the camera, studio light, lettering and caption.
 export function frameAt(ms: number, direction: number, from: Sector, to: Sector) {
   const entering = ms >= swap;
-  const aperture = entering ? ease(ms, swap, 820) : 1 - ease(ms, 120, swap);
+  const presence = entering ? ease(ms, swap, 820) : 1 - ease(ms, 120, swap);
   const caption = entering ? ease(ms, 530, duration) : 1 - ease(ms, 0, 180);
   const word = entering ? ease(ms, 510, 890) : 1 - ease(ms, 0, 230);
-  const distance = entering ? 1 - ease(ms, swap, duration) : ease(ms, 0, 180);
+  const distance = entering ? 1 - ease(ms, swap, duration) : ease(ms, 0, swap);
   const blend = ease(ms, 180, 650);
   const mix = (a: string, b: string) =>
     "color-mix(in srgb, " + a + " " + (100 - blend * 100) + "%, " + b + ")";
   return {
-    aperture,
+    presence,
     caption,
     word,
     distance,
@@ -91,16 +91,13 @@ export function useWindowMotion(
   }, [visible, onScene]);
 
   useLayoutEffect(() => {
-    const hero = stage.current?.closest<HTMLElement>(".hero");
-    if (!hero || !frame) return;
-    const root = document.documentElement;
-    hero.style.setProperty("--blend-base", frame.colour);
-    hero.style.setProperty("--blend-key", frame.light);
-    root.style.setProperty("--window-header", "color-mix(in srgb, " + frame.colour + " 69%, black)");
+    const market = stage.current?.closest<HTMLElement>(".market");
+    if (!market || !frame) return;
+    market.style.setProperty("--scene-base", frame.colour);
+    market.style.setProperty("--scene-light", frame.light);
     return () => {
-      hero.style.removeProperty("--blend-base");
-      hero.style.removeProperty("--blend-key");
-      root.style.removeProperty("--window-header");
+      market.style.removeProperty("--scene-base");
+      market.style.removeProperty("--scene-light");
     };
   }, [frame]);
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { Sector } from "../data/sectors";
 import type { StoryIndex } from "../data/stories";
 import type { createScene } from "./createScene";
 import scene0 from "../assets/scene0.png";
@@ -14,12 +15,13 @@ const names = [
 
 export type RotationRequest = { angle: number };
 type Props = {
+  palette: Sector;
   index: StoryIndex;
   rotation: RotationRequest;
   onReady: (ready: boolean) => void;
 };
 
-export default function Scene3D({ index, rotation, onReady }: Props) {
+export default function Scene3D({ index, rotation, onReady, palette }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof createScene> | null>(null);
   const yaw = useRef(rotation.angle),
@@ -47,7 +49,7 @@ export default function Scene3D({ index, rotation, onReady }: Props) {
         const { createScene } = await import("./createScene");
         if (disposed) return;
         // The renderer requests WebGL 2 and throws if it is unavailable.
-        instance = createScene(index);
+        instance = createScene(index, palette.colour, palette.light);
         if (disposed) {
           instance.dispose();
           return;
@@ -85,7 +87,7 @@ export default function Scene3D({ index, rotation, onReady }: Props) {
       }
       scene.current = null;
     };
-  }, [index, onReady]);
+  }, [index, onReady, palette]);
 
   function draw() {
     scene.current?.draw(yaw.current);
@@ -96,10 +98,7 @@ export default function Scene3D({ index, rotation, onReady }: Props) {
       ref={host}
       tabIndex={0}
       role="group"
-      aria-label={
-        names[index] +
-        ". Drag or use arrow keys to rotate when 3D is available."
-      }
+      aria-label={names[index] + ". Drag or use arrow keys to rotate when 3D is available."}
       onPointerDown={(e) => {
         if (!scene.current) return;
         drag.current = e.clientX;
@@ -107,8 +106,7 @@ export default function Scene3D({ index, rotation, onReady }: Props) {
       }}
       onPointerMove={(e) => {
         if (drag.current === null || !scene.current) return;
-        yaw.current +=
-          ((e.clientX - drag.current) * 5) / e.currentTarget.clientWidth;
+        yaw.current += ((e.clientX - drag.current) * 5) / e.currentTarget.clientWidth;
         drag.current = e.clientX;
         draw();
       }}
@@ -116,10 +114,7 @@ export default function Scene3D({ index, rotation, onReady }: Props) {
         drag.current = null;
       }}
       onKeyDown={(e) => {
-        if (
-          scene.current &&
-          (e.key === "ArrowLeft" || e.key === "ArrowRight")
-        ) {
+        if (scene.current && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
           e.preventDefault();
           yaw.current += e.key === "ArrowLeft" ? -0.3 : 0.3;
           draw();

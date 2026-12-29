@@ -7,6 +7,13 @@ export default defineConfig({
   base: "./",
   build: {
     rollupOptions: {
+      output: {
+        // Both studios import the same core. Keep it cacheable independently
+        // of the renderer and the site's own scene definitions.
+        manualChunks(id) {
+          if (id.endsWith("/three/build/three.core.js")) return "three-core";
+        },
+      },
       input: {
         home: fileURLToPath(new URL("./index.html", import.meta.url)),
         marketplace: fileURLToPath(

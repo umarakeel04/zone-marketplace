@@ -1,19 +1,25 @@
 # The ZONE Window artwork
 
-The three isolated subjects are original AI-generated illustrations with photographic lighting, made for IDZONE with OpenAI ImageGen from the campaign briefs. They represent product categories. They are not photos of a specific vendor's goods. No third-party photography, reference footage or gallery artwork is bundled.
+## Current edition
 
-| In src/assets/window | Transparent WebP | Art direction |
+The product scenes, category miniatures and editorial illustrations are original OpenAI ImageGen artwork for this prototype. They illustrate activities and merchandise in the demo directory. They do not document the premises or inventory of a particular vendor. All files used at runtime are local.
+
+| Collection | Content | Where it appears |
 | --- | --- | --- |
-| loom.webp | 1254 × 1254 | Coimbatore cotton, antique gold selvedge and tassels |
-| table.webp | 1254 × 1254 | Terracotta, rolled dosa and steel chutney cup |
-| leaf-left.webp and leaf-right.webp | 218 × 240 and 214 × 240 | Two curry leaves isolated from the TABLE master |
-| sound.webp | 1254 × 1254 | Graphite headphones with brushed metal yokes |
-| Each name with -640 or -1280 | 640 × 640 or 1280 × 1280 | Flattened subject, annulus, leaves where applicable and contact shadow. Outer alpha preserves the live background and typography. |
+| LOOM | Woven emerald bag, gold-edged cotton and thread spool | Textiles & Apparel |
+| TABLE | Dosa, terracotta plate, steel chutney bowl and curry leaves | Restaurants |
+| SOUND | Graphite headphones, portable speaker and earbud | Electronics |
+| Objects | 14 category objects, a yellow bag and an envelope | Category browser, requirements and profile gallery |
+| Editorial | 32 WebP illustrations of goods, places and services | Featured businesses, directory and detail pages |
 
-The square master cutouts and 1650 px Three.js studio renders are kept outside the web bundle. The 32° perspective, keyed environment, silver profile and shadow were made for this project. Inspected silhouettes at 200% against ivory, including stitching, tassels, dosa edge and leaf. Removed residue from splitting the leaves and adjusted depth around the rim before exporting.
+The transparent product layers in `src/assets/window/` are mapped onto separately contoured meshes. The cloth also uses a procedural weave texture. Perspective changes are limited to the photographed side. A small or large poster shows the lead object in browsers without WebGL. The secondary objects remain separate. The window has no ring, including in the fallback images.
 
-## References
+`src/data/artwork.ts` selects editorial images by trading name, city and category. A supplied thumbnail URL takes priority. The six earlier category thumbnails remain available as backups. Some branches share imagery. A category illustration covers unavailable images.
 
-Reviewed the five supplied screen recordings. The fashion and silk clips informed the calm copy column and fabric silhouette. The sushi clip informed the layered display word. The hotel walkthrough informed reveal pacing and the motorbike clip informed metal highlights. Looked at six example thumbnails from [Landing Love](https://www.landing.love/categories/3d-website/) including Continuance. [Dribbble](https://dribbble.com/tags/3d-website) returned an access challenge.
+The existing coin artwork was exported to WebP for the page and the zoom view. Its original PNG remains in the source tree. The earlier atlas, story images and WebGL models still support the globe and information sections.
 
-The decorative capitals use [Anton Latin 400](https://cdn.jsdelivr.net/fontsource/fonts/anton@latest/latin-400-normal.woff2) from Fontsource, by the Anton Project Authors. The SIL Open Font License is in public/anton-OFL.txt. The existing Manrope and Instrument Serif files serve the interface and title.
+The site uses a locally hosted variable [DM Sans](https://github.com/googlefonts/dm-fonts) Latin WOFF2 from Fontsource under the SIL Open Font License in `public/dm-OFL.txt`. Previous typefaces are retained in the source archive for continuity.
+
+## Creative references
+
+The five supplied recordings informed the fabric composition, separate food layers, surface highlights and changeover timing. The [Landing Love gallery](https://www.landing.love/categories/3d-website/), [Eduwerks](https://dribbble.com/shots/23812587-Eduwerks-Web-Design-for-Education-Website-E-Learning-Website) and [Cogni-wave](https://dribbble.com/shots/22786757-Cogni-wave-Web-Design-for-Mental-Health-Websites) informed the product framing, editorial scale, light colour fields and dark featured band. The broader Dribbble tag page returned an access challenge. No reference copy, footage, logos or shot imagery is distributed with this project.

@@ -243,7 +243,7 @@ export default function BusinessDetailPage({
             </div>
 
             <div className="detail-stage">
-              <GallerySlideView slide={slides[slideIndex]} listing={listing} />
+              <GallerySlideView key={slides[slideIndex].id} slide={slides[slideIndex]} listing={listing} />
               <button
                 type="button"
                 className="gallery-arrow gallery-arrow-prev"

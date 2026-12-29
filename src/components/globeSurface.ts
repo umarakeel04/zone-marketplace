@@ -27,9 +27,10 @@ export async function loadAtlas() {
   return map;
 }
 
-// Cache the jade and brass lighting model for each elevation and incident
+// Cache the sea and brass lighting model for each elevation and incident
 // light level. Read the palette in native RGBA word order when painting.
-function materials() {
+function materials(tone: string) {
+  const sea = [1, 3, 5].map((i) => parseInt(tone.slice(i, i + 2), 16));
   const colors = new Uint8ClampedArray(256 * 256 * 4);
   for (let l = 0; l < 256; l++) {
     for (let h = 0; h < 256; h++) {
@@ -38,9 +39,9 @@ function materials() {
       const land = Math.min(1, Math.max(0, (h - 66) / 46));
       const relief = (h - 180) * 1.05;
       const ocean = Math.min(24, h - 36);
-      colors[i] = 3 + light * ((15 + ocean) * (1 - land) + (221 + relief) * land);
-      colors[i + 1] = 14 + light * ((75 + ocean) * (1 - land) + (167 + relief) * land);
-      colors[i + 2] = 13 + light * ((68 + ocean) * (1 - land) + (92 + relief) * land);
+      colors[i] = 3 + light * ((sea[0] + ocean) * (1 - land) + (221 + relief) * land);
+      colors[i + 1] = 14 + light * ((sea[1] + ocean) * (1 - land) + (167 + relief) * land);
+      colors[i + 2] = 13 + light * ((sea[2] + ocean) * (1 - land) + (92 + relief) * land);
       colors[i + 3] = 255;
     }
   }
@@ -49,17 +50,17 @@ function materials() {
 
 // Precompute the inverse orthographic projection once per canvas size.
 // Only the longitude changes during a drag or an automatic rotation.
-export function globeSurface(size: number, map: Uint8Array) {
+export function globeSurface(size: number, map: Uint8Array, tone: string) {
   const disk = document.createElement("canvas");
   disk.width = disk.height = size;
   const ctx = disk.getContext("2d")!;
   const frame = ctx.createImageData(size, size);
   const pixels = new Uint32Array(frame.data.buffer);
   const lookup = new Uint32Array(pixels.length);
-  const palette = materials();
+  const palette = materials(tone);
   for (let i = 0; i < pixels.length; i++) {
-    const x = 2 * ((i % size) + 0.5) / size - 1;
-    const y = 2 * (Math.floor(i / size) + 0.5) / size - 1;
+    const x = (2 * ((i % size) + 0.5)) / size - 1;
+    const y = (2 * (Math.floor(i / size) + 0.5)) / size - 1;
     const depth = 1 - x * x - y * y;
     if (depth <= 0) continue;
     const z = Math.sqrt(depth);
@@ -74,7 +75,7 @@ export function globeSurface(size: number, map: Uint8Array) {
   }
 
   return (yaw: number) => {
-    const offset = Math.round(-yaw * width / (Math.PI * 2));
+    const offset = Math.round((-yaw * width) / (Math.PI * 2));
     for (let i = 0; i < pixels.length; i++) {
       const uv = lookup[i];
       if (uv === 0) continue;

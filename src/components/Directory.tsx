@@ -1,4 +1,4 @@
-import { ArrowUpRight, Bookmark, ChevronDown, Clock, Filter, MessageSquare, Scale, Search, SlidersHorizontal, Star, Truck, X } from "lucide-react";
+import { MapPin, ArrowUpRight, Bookmark, ChevronDown, Clock, Filter, MessageSquare, Scale, Search, SlidersHorizontal, Star, Truck, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
   availabilityLabels,
@@ -19,7 +19,7 @@ import {
   type Filters,
   type Listing,
 } from "../data/marketplace";
-import CategoryIcon from "./CategoryIcon";
+import { objectImage } from "../data/artwork";
 import CompareDialog from "./CompareDialog";
 import { ListingHeading, ListingMetaLabels, ListingThumbnail, VendorLogo } from "./ListingMedia";
 
@@ -31,7 +31,7 @@ export function CategoryGrid({ category, city, onCategory }: { category: string;
           <h2>Browse by category</h2>
           <p>Explore everyday services and business supplies.</p>
         </div>
-        <span className="muted">{city || "All India"}</span>
+        <span className="muted category-location"><MapPin size={16} aria-hidden="true" /> {city || "All India"}</span>
       </div>
       <div className="category-grid">
         {directoryCategories.map((cat) => (
@@ -41,7 +41,7 @@ export function CategoryGrid({ category, city, onCategory }: { category: string;
             onClick={() => onCategory(cat.name)}
             aria-pressed={category === cat.name}
           >
-            <CategoryIcon category={cat.name} />
+            <img className="category-object" src={objectImage(cat.icon)} alt="" width="114" height="100" loading="lazy" />
             <strong>{cat.name}</strong>
             <span>{listings.filter((l) => l.category === cat.name && (!city || city === l.city)).length} listings</span>
           </button>

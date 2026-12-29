@@ -10,7 +10,8 @@ export function useWindowStudio(scene: number, onScene: (scene: number) => void,
   const [studio, setStudio] = useState<WindowStudio>();
   const [visible, setVisible] = useState(false);
   const [rendered, setRendered] = useState<Sector>();
-  const [size, setSize] = useState(0);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [travel, setTravel] = useState(0);
   const motion = useWindowMotion(scene, onScene, studio, visible);
   const { frame } = motion;
 
@@ -45,7 +46,9 @@ export function useWindowStudio(scene: number, onScene: (scene: number) => void,
       onScreen = entry.isIntersecting;
       update();
     });
-    const resize = new ResizeObserver(([entry]) => setSize(entry.contentRect.width));
+    const resize = new ResizeObserver(([entry]) =>
+      setSize({ width: entry.contentRect.width, height: entry.contentRect.height }),
+    );
     viewport.observe(node);
     resize.observe(node);
     document.addEventListener("visibilitychange", update);
@@ -61,6 +64,27 @@ export function useWindowStudio(scene: number, onScene: (scene: number) => void,
       instance?.dispose();
     };
   }, []);
+
+  useEffect(() => {
+    if (!visible || !studio) return;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let raf = 0;
+    function sync() {
+      raf = 0;
+      setTravel(reduce.matches ? 0 : Math.min(1, scrollY / Math.max(1, innerHeight)));
+    }
+    function scroll() {
+      if (!raf && !reduce.matches) raf = requestAnimationFrame(sync);
+    }
+    sync();
+    window.addEventListener("scroll", scroll, { passive: true });
+    reduce.addEventListener("change", sync);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", scroll);
+      reduce.removeEventListener("change", sync);
+    };
+  }, [visible, studio]);
 
   const [loaded, setLoaded] = useState<Sector>();
   useLayoutEffect(() => {
@@ -80,15 +104,15 @@ export function useWindowStudio(scene: number, onScene: (scene: number) => void,
   }, [studio, visible, sector]);
 
   useLayoutEffect(() => {
-    if (!visible || !studio || !size || !studio.has(sector)) return;
+    if (!visible || !studio || !size.width || !size.height || !studio.has(sector)) return;
     studio.resize();
     try {
-      const ok = studio.draw(sector, (angle * Math.PI) / 180, frame);
+      const ok = studio.draw(sector, (angle * Math.PI) / 180, frame, travel);
       setRendered(ok ? sector : undefined);
     } catch {
       setRendered(undefined);
     }
-  }, [studio, sector, loaded, angle, size, visible, frame]);
+  }, [studio, sector, loaded, angle, size, visible, frame, travel]);
 
   return { canvas, ready: rendered === sector && !!studio, ...motion };
 }

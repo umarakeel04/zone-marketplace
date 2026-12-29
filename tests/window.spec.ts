@@ -46,7 +46,7 @@ for (const [index, [word, action, category]] of scenes.entries()) {
 
 test("Window • bounded pointer and keyboard rotation with reset", async ({ page }) => {
   await page.goto("/");
-  const slider = page.getByRole("slider", { name: "Turn the silver ring" });
+  const slider = page.getByRole("slider", { name: "Turn featured products" });
   await expect(slider).toBeVisible({ timeout: 15000 });
   const box = (await slider.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -83,7 +83,7 @@ test("Window • functional poster and category controls without WebGL", async (
   await expect(stage.getByRole("slider")).toHaveCount(0);
   await stage.getByRole("button", { name: "Previous" }).click();
   await expect(stage.locator("img")).toHaveAttribute("alt", /Graphite/);
-  await expect(stage.locator("picture")).toHaveCSS("opacity", "1");
+  await expect(stage.locator(".still-life")).toHaveCSS("opacity", "1");
   expect(
     await stage.locator("img").evaluate(async (image: HTMLImageElement) => {
       await image.decode();
@@ -179,7 +179,7 @@ test("Window • delayed or failed object texture keeps the matching poster and 
   await stage.getByRole("button", { name: "Next" }).click();
   await expect(stage.locator(".window-action")).toHaveText("Explore restaurants");
   await expect(stage).toHaveAttribute("data-moving", "false");
-  await expect(stage.locator("picture")).toHaveCSS("opacity", "1");
+  await expect(stage.locator(".still-life")).toHaveCSS("opacity", "1");
   await expect(stage.locator("img")).toHaveAttribute("alt", /dosa/);
   await expect(stage.getByRole("slider")).toHaveCount(0);
   await stage.locator(".window-action").click();
@@ -223,4 +223,65 @@ test("Window • horizontal touch switches scenes and vertical touch scrolls", a
   } finally {
     await page.close();
   }
+});
+
+test("Scene colours follow visitors into business details and back", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const shell = page.locator(".market");
+  const surfaces = () =>
+    page
+      .locator(".site-header, .featured-section, .requirement-section, .results-section, footer")
+      .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
+  const first = await surfaces();
+  expect(first).toHaveLength(5);
+  await page.locator(".window-arrows button").last().click();
+  await expect(shell).toHaveAttribute("data-palette", "TABLE");
+  const second = await surfaces();
+  second.forEach((value, i) => expect(value).not.toEqual(first[i]));
+  await page.locator(".listing-card .listing-name").first().click();
+  await expect(page.locator(".detail-page")).toBeVisible();
+  await expect(shell).toHaveAttribute("data-palette", "TABLE");
+  await expect(page.locator(".detail-spec-card")).toHaveCSS("background-color", second[0]);
+  await page.locator(".detail-back-btn").click();
+  await expect(page.locator(".window-word")).toHaveText("TABLE");
+  expect(await surfaces()).toEqual(second);
+  await expect(page.locator(".category-object")).toHaveCount(14);
+  expect(
+    await page.locator(".category-object").evaluateAll(async (images: HTMLImageElement[]) => {
+      await Promise.all(
+        images.map((image) => {
+          image.loading = "eager";
+          return image.decode();
+        }),
+      );
+      return new Set(images.map((img) => img.currentSrc)).size;
+    }),
+  ).toEqual(14);
+});
+
+test("Narrow phone keeps controls apart and the business gallery stable", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator(".window-arrows button").last().click();
+  await expect(page.locator(".window-word")).toHaveText("TABLE");
+  const action = (await page.locator(".window-action").boundingBox())!;
+  const globe = (await page.locator(".globe-toggle").boundingBox())!;
+  expect(action.x + action.width).toBeLessThan(globe.x);
+  await page.locator(".window-action").click();
+  await page.locator(".listing-card .listing-name").first().click();
+  const stage = page.locator(".detail-stage");
+  const photo = (await stage.boundingBox())!;
+  for (let i = 1; i < 4; i++) {
+    await page.locator(".gallery-arrow-next").click();
+    await expect(stage.locator(".gallery-counter")).toHaveText(i + 1 + " / 4");
+    await expect(stage.locator(".gallery-object")).toBeVisible();
+    expect((await stage.boundingBox())!.height).toBe(photo.height);
+    expect(await stage.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  }
+  await page.locator('footer a[href="#categories"]').click();
+  await expect(page.locator("#categories h2")).toBeInViewport();
+  await expect(page.locator(".market")).toHaveAttribute("data-palette", "TABLE");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

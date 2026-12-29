@@ -1,3 +1,13 @@
+# IDZONE · Marketplace redesign
+
+The user requested a complete visual revision after Phase 2. The new product-led composition replaces the ring in LOOM, TABLE and SOUND, including the fallback artwork. The selected palette follows the user from discovery through the business page, matching, comparisons, informational scenes, coins and footer. Existing directory content, storage and dependencies are unchanged.
+
+- Local source only. GitHub and Railway remain unchanged.
+- `npm test` passed ESLint, both strict TypeScript checks, the Vite production build, 43 unit tests and 40 Playwright tests.
+- Inspected three WebGL scenes at 390 × 844, 768 × 1024 and 1440 × 900, plus 69 fallback layouts across 23 widths. Tested both entry routes, keyboard, touch emulation, reduced motion, reverse animation, the gallery and the coin close-up.
+- [Implementation notes](redesign.md) list the changes, measurements, remaining hardware checks and proposed commit. [Artwork notes](assets.md) explain provenance.
+- Earlier daily reports below describe their own builds.
+
 # The ZONE Window · Phase 2
 
 Days 3–6 were completed locally in sequence on the Day 2 tree. GitHub and Railway remain unchanged. The five recordings are now available and were reviewed. See the [Phase 2 report](phase-2.md) for implementation details and the [asset notes](assets.md) for provenance.
