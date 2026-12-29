@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 3, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/umara/Downloads/ZONE-Marketplace-Sections-1-2-Scroll-Fix/zone-marketplace/src/pages/_app.tsx"],"sourcesContent":["import type { AppProps } from \"next/app\";\nimport \"../styles/design.css\";\nimport \"../styles/sections.css\";\nimport \"../styles/marketplace.css\";\nimport \"../styles/opening.css\";\nimport \"../styles/window.css\";\nimport \"../styles/market.css\";\nimport \"../styles/motion.css\";\nimport \"../styles/listings.css\";\n\nexport default function MarketplaceApp({ Component, pageProps }: AppProps) {\n  return <Component {...pageProps} />;\n}\n"],"names":["MarketplaceApp","Component","pageProps"],"mappings":";;;;;;;;;;;;;;AAUe,SAASA,eAAe,EAAEC,SAAS,EAAEC,SAAS,EAAY;IACvE,qBAAO,qKAACD;QAAW,GAAGC,SAAS;;;;;;AACjC"}}]
-}
