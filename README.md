@@ -1,6 +1,6 @@
 # ZONE Marketplace — React + TypeScript + Vite
 
-A local-business marketplace prototype with fictional listings. Search by city and keyword or explore the interactive Canvas globe. The directory follows the demo notice, with Three.js informational sections and a ZONE Coins preview below it. Both `/` and `/zonemarketplace/` are supported.
+A local-business marketplace prototype with fictional listings. Search by city and keyword, preview a sector in the ZONE Window or explore the globe. The directory follows the demo notice, with Three.js informational sections and a ZONE Coins preview below it. Both `/` and `/zonemarketplace/` are supported.
 
 ## Local development
 
@@ -35,6 +35,12 @@ npm run check        # Run both checks; fail if either reports an issue
 
 For example, an unused variable or a variable declared with `let` that is never reassigned can trigger a lint error; assigning a string to a variable typed as a number triggers a type error. Fix the diagnostic and rerun `npm run check` before pushing changes. These checks supplement runtime testing; they do not guarantee that the UI or business logic works correctly.
 
+## The ZONE Window
+
+Use Previous and Next or swipe horizontally to preview textiles, restaurants and electronics. The Explore action applies the category for the current city. Previewing leaves the search and directory alone. Select Explore globe to switch views.
+
+Drag the silver ring or focus it and press the arrow keys. Home or Reset returns to the initial view. Static artwork supports browsing without WebGL. Reduced motion skips the changeover. See [Phase 2 checks](docs/phase-2.md) and [artwork credits](docs/assets.md).
+
 ## Features
 
 - 14 categories and 168 explicitly fictional businesses, spanning Coimbatore, Chennai, Bengaluru, Hyderabad, Mumbai and Delhi.
@@ -50,7 +56,9 @@ For example, an unused variable or a variable declared with `let` that is never 
 
 - `src/App.tsx`: shared query/filter/listing/saved state.
 - `src/data/marketplace.ts`: category definitions, sample city/locality data, seed records, typed filters and pure filter/sort function.
-- `src/components/Hero.tsx`: main keyword/city search and globe.
+- `src/components/Hero.tsx` holds the search form and switches between the globe and showcase.
+- `src/data/sectors.ts` connects the three scenes directly to directory categories.
+- `src/components/SectorStage.tsx` supplies the poster and controls. The adjacent `createWindow.ts`, `useWindowStudio.ts` and `useWindowMotion.ts` handle WebGL, lifecycle and timing.
 - `src/components/Directory.tsx`: category grid, filters, listings, details and enquiry.
 - `src/components/RequirementFinder.tsx`: requirement matching and direct enquiry handoff.
 - `src/components/CompareDialog.tsx`: responsive, accessible comparison table.

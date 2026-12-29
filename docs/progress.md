@@ -1,3 +1,14 @@
+# The ZONE Window · Phase 2
+
+Days 3–6 were completed locally in sequence on the Day 2 tree. GitHub and Railway remain unchanged. The five recordings are now available and were reviewed. See the [Phase 2 report](phase-2.md) for implementation details and the [asset notes](assets.md) for provenance.
+
+- Day 3 added original LOOM, TABLE and SOUND stills, responsive WebP exports and typed directory actions.
+- Day 4 integrated the gallery with search, popular shortcuts, category browsing, requirements and the optional globe.
+- Day 5 added on-demand Three.js rendering, drag and keyboard controls and the static fallback.
+- Day 6 added reversible 900 ms changes, a single scene and action swap, horizontal touch input and reduced motion.
+- Final npm test passed lint, strict TypeScript, production build, 43 unit tests and 38 Chromium tests. Both entry routes passed. Reviewed all three requested viewports and 19 WebGL-disabled widths. Physical devices and other browser engines remain untested.
+- The lazy Three.js chunk still triggers the Vite size advisory. The next planned work is Phase 3, Day 7. No release was requested.
+
 # The ZONE Window · Phase 1
 
 ## Day 2 · Art direction and responsive layout

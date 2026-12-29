@@ -5,6 +5,8 @@ import {
   ChevronDown,
   Clock,
   Grid2X2,
+  Globe2,
+  GalleryHorizontalEnd,
   Info,
   MapPin,
   Search,
@@ -13,6 +15,9 @@ import {
   X,
 } from "lucide-react";
 import Globe from "./Globe";
+import SectorStage from "./SectorStage";
+import { sectors } from "../data/sectors";
+import type { CSSProperties } from "react";
 import { popularCategories } from "../data/categories";
 import {
   cities,
@@ -51,6 +56,9 @@ export default function Hero({
   onCategory,
   onBrowseCategories,
 }: Props) {
+  const [globe, setGlobe] = useState(false);
+  const [scene, setScene] = useState(0);
+  const palette = sectors[globe ? 0 : scene];
   const [panelOpen, setPanelOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -126,9 +134,16 @@ export default function Hero({
 
   return (
     <>
-      <section className="hero" id="market">
+      <section className="hero" id="market" data-scene={palette.word}
+        style={{ "--evergreen": palette.colour, "--key": palette.light } as CSSProperties}>
         <div className="copy">
-          <small className="hero-disclosure">Demo · Fictional listings</small>
+          <div className="hero-topline">
+            <small className="hero-disclosure">Demo · Fictional listings</small>
+            <button type="button" className="globe-toggle" onClick={() => setGlobe(!globe)}>
+              {globe ? <GalleryHorizontalEnd size={16} aria-hidden="true" /> : <Globe2 size={16} aria-hidden="true" />}
+              {globe ? "Back to showcase" : "Explore globe"}
+            </button>
+          </div>
           <h1>
             ZONE<span>Marketplace</span>
           </h1>
@@ -314,7 +329,11 @@ export default function Hero({
             ))}
           </div>
         </div>
-        <Globe onSearch={onCategory} />
+        {globe ? (
+          <Globe onSearch={onCategory} />
+        ) : (
+          <SectorStage scene={scene} onScene={setScene} onCategory={onCategory} />
+        )}
         <div className="hero-actions">
           <button type="button" className="browse-categories-btn" onClick={onBrowseCategories}>
             <Grid2X2 size={17} aria-hidden="true" />

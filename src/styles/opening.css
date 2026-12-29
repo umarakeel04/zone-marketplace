@@ -35,7 +35,7 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--site-header-heigh
   top: 0;
   z-index: 100;
   height: var(--site-header-height);
-  background: var(--deep);
+  background: var(--window-header, var(--deep));
   border-bottom: 1px solid #fff6dc30;
   font-size: var(--label);
   white-space: nowrap;
@@ -100,6 +100,7 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--site-header-heigh
 
 /* One 12-column spread. Artwork spans the text and action rows. */
 .hero {
+  --deep: color-mix(in srgb, var(--blend-base, var(--evergreen)) 69%, #000);
   --display: clamp(4.5rem, 9.3vw, 10.5rem);
   --stage-inset: clamp(16px, 2vw, 32px);
   --space: clamp(20px, 2.1vw, 36px);
@@ -110,7 +111,7 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--site-header-heigh
   gap: 0 clamp(12px, 1.4vw, 26px);
   align-content: center;
   padding-block: var(--stage-inset);
-  background: radial-gradient(ellipse 50% 82% at 75% 40%, #246958, var(--evergreen) 61%, var(--deep));
+  background: radial-gradient(ellipse 52% 78% at 71% 46%, var(--blend-key, var(--key)), var(--blend-base, var(--evergreen)) 70%, var(--deep));
 }
 .hero .copy, .hero-actions { grid-column: 1 / span 5 }
 .hero .copy { align-self: end; padding-top: 18px; min-width: 0 }
@@ -262,7 +263,7 @@ html { scroll-behavior: smooth; scroll-padding-top: calc(var(--site-header-heigh
     --space: 18px;
     grid-template-columns: minmax(0,1fr);
     padding-block: 32px 18px;
-    background: radial-gradient(ellipse 88% 51% at 50% 66%, #246958, var(--evergreen) 61%, var(--deep));
+    background: radial-gradient(ellipse 88% 51% at 50% 66%, var(--blend-key, var(--key)), var(--blend-base, var(--evergreen)) 70%, var(--deep));
   }
   .hero .copy, .hero-actions, .hero .art { grid-area: auto; justify-self: center }
   .hero .copy { width: min(100%, 570px); padding-top: 0 }

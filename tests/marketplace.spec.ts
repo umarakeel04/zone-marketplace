@@ -5,6 +5,7 @@ test("UI-01: category and keyword search with city, locality and business type",
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "ZONE Marketplace", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Explore globe", exact: true }).click();
   await expect(page.getByLabel("Marketplace globe. Drag or use the left and right arrows to rotate.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "About Market Place" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "About Vendors" })).toBeVisible();
@@ -441,6 +442,7 @@ test("UI-26: demo disclosure, Coimbatore cotton search and clearing both filters
   await expect(page.getByText("Demo · Fictional listings", { exact: true })).toBeInViewport();
   await expect(page.getByText("Find local shops, suppliers and services across India.", { exact: true })).toBeVisible();
   await expect(page.getByRole("note")).toContainText("Enquiries stay on this device.");
+  await page.getByRole("button", { name: "Explore globe", exact: true }).click();
   await expect(page.getByRole("button", { name: "Play globe" })).toBeVisible();
 
   const city = page.getByLabel("Search city");
@@ -508,6 +510,7 @@ test("UI-28: search fits a short phone and globe shortcuts still work at reduced
   await expect(query).toBeFocused();
   await query.press("Escape");
   const globe = page.locator("#market canvas");
+  await page.getByRole("button", { name: "Explore globe", exact: true }).click();
   await expect(page.getByRole("button", { name: "Play globe" })).toBeVisible();
   const browse = page.getByRole("button", { name: "Browse Categories" });
   expect((await browse.boundingBox())!.y).toBeGreaterThan((await globe.boundingBox())!.y);

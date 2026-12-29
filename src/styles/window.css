@@ -1,0 +1,116 @@
+@font-face {
+  font-family: Anton;
+  src: url("../assets/anton.woff2") format("woff2");
+  font-display: swap;
+}
+#root:has(.hero[data-scene="TABLE"]) .site-header { --deep: #44151d }
+#root:has(.hero[data-scene="SOUND"]) .site-header { --deep: #0c1931 }
+.hero-topline, .globe-toggle, .window-controls, .window-caption, .window-arrows, .window-action {
+  display: flex;
+  align-items: center;
+}
+.hero-topline { flex-wrap: wrap; justify-content: space-between; gap: 0 8px }
+.globe-toggle { min-height: 44px; font-size: var(--label); gap: 7px }
+.globe-toggle:hover, .window-action:hover { color: var(--brass) }
+.hero .copy { padding-top: 0 }
+.hero h1 { margin-top: calc(var(--space) * .65) }
+.sector {
+  grid-area: 1 / 6 / 3 / -1;
+  place-self: center;
+  width: min(100%, max(570px, (100svh - var(--site-header-height) - 2 * var(--stage-inset) - 105px) * 1.19));
+  min-width: 0;
+}
+.window-art {
+  position: relative;
+  aspect-ratio: 1 / .86;
+  isolation: isolate;
+}
+.window-word {
+  position: absolute;
+  top: 4%;
+  left: 0;
+  width: 100%;
+  font: 222px Anton, Impact, sans-serif;
+  fill: var(--ivory);
+  opacity: .52;
+}
+.window-product {
+  display: block;
+  position: absolute;
+  left: 4%;
+  bottom: -4%;
+  width: 92%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.window-product img { display: block; height: 100%; width: 100%; object-fit: contain }
+.window-controls { gap: 20px; padding: 0 3%; position: relative }
+.window-caption { flex: 1; justify-content: space-between; gap: 12px }
+.window-caption::before { content: ""; flex: 1; order: 1; height: 1px; background-color: #faf6ed54 }
+.window-index {
+  font-variant-numeric: tabular-nums;
+  font-size: .85rem;
+  letter-spacing: .06em;
+  color: #faf6edc9;
+  white-space: nowrap;
+}
+.window-index strong { color: var(--ivory); font-size: 1.125rem }
+.window-action { order: 2; min-height: 44px; gap: 8px; font-weight: 700 }
+.window-action svg { color: var(--brass) }
+.window-arrows { gap: 8px }
+.window-arrows button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #faf6ed8c;
+  display: grid;
+  place-items: center;
+}
+.window-arrows button:is(:hover,:focus-visible) { background-color: var(--ivory); color: var(--deep) }
+@media (max-width: 900px) {
+  .sector { grid-area: auto; width: min(100%, 490px); margin: 12px 0 }
+  .hero .copy { width: min(100%, 510px) }
+}
+@media (max-width: 520px) {
+  .hero-topline .hero-disclosure { font-size: .61rem; letter-spacing: .09em }
+  .hero-topline .hero-disclosure::before { display: none }
+  .hero-topline { margin-top: -10px }
+  .globe-toggle { font-size: .75rem; gap: 5px }
+  .window-controls { gap: 10px; padding: 0 }
+  .window-caption { gap: 7px }
+  .window-index { font-size: .72rem; letter-spacing: 0 }
+  .window-index strong { font-size: .9rem }
+  .window-action { gap: 4px; font-size: .83rem }
+  .window-arrows { gap: 5px }
+  .hero-actions { margin-top: 6px }
+}
+@media (max-width: 370px) {
+  .window-caption::before, .window-action svg { display: none }
+  .window-action { font-size: .76rem }
+  .hero-topline .hero-disclosure { font-size: .56rem }
+  .globe-toggle { font-size: .71rem }
+}
+
+.window-art canvas { opacity: 0; touch-action: pan-y pinch-zoom }
+.window-art canvas[data-ready="true"] { opacity: 1; cursor: grab; pointer-events: auto }
+.window-art canvas[data-ready="true"]:active { cursor: grabbing }
+.window-hint {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .76rem;
+  font-weight: 600;
+  bottom: 3%;
+  right: 3%;
+  min-height: 44px;
+  color: var(--ivory);
+}
+span.window-hint { pointer-events: none }
+@media (max-width: 560px) {
+  .window-hint { right: 0; bottom: 0; font-size: .68rem; gap: 4px }
+}
+.window-art { touch-action: pan-y pinch-zoom }
+.sector { position: relative }
+.window-error { position: absolute; right: 3%; bottom: 58px; padding: 6px 10px; font-size: .8rem; color: var(--ivory); background: var(--deep) }
+.window-description { position: absolute; inset: 58% 0 auto; text-align: center; font-size: 1.25rem }
