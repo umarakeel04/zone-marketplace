@@ -3,7 +3,7 @@
 .market { --night: #0d0d13; --fresh: #65ffbe; --type: #161520; --dock-space: 96px; }
 .market .site-header {
   display: flex; gap: 14px; padding-inline: 4%; border: 0;
-  background: #faf9f5f5; color: var(--type);
+  background: var(--day); color: var(--type);
 }
 .market .site-header[data-hero=true] { background: transparent; color: white; }
 .market .site-header.is-scrolled[data-hero=true] { background: var(--night); }
@@ -167,11 +167,11 @@ html { scroll-padding-bottom: 100px; }
 
 /* Local listings */
 #local-picks {
-  position: relative; color: var(--type); background: #faf9f5; --stroke: #8154fa;
+  position: relative; color: var(--type); background: var(--day); --stroke: #8154fa;
   padding: max(55px,9svh) var(--pad) max(125px,14svh); min-height: 93svh;
   display: flex; flex-direction: column; justify-content: center;
 }
-.picks-title, .pick-name, .picks-title button, .pick-actions { display: flex; gap: 12px; align-items: center; }
+.picks-title, .pick-name, .picks-title button { display: flex; gap: 12px; align-items: center; }
 .picks-title { margin: 2.5svh 0 6svh; flex-wrap: wrap; }
 #local-picks h2 { margin: 0 auto 0 0; font-size: clamp(36px,5.5vw,91px); }
 .picks-title button { min-height: 46px; border: 1px solid #d6d4d8; border-radius: 60px; padding: .8em 1.35em; font-size: clamp(15px,1.3vw,21px); }
@@ -181,19 +181,9 @@ html { scroll-padding-bottom: 100px; }
 .picks-grid article { transition: transform .36s; }
 .pick-photo { position: relative; aspect-ratio: 1.6; border-radius: clamp(17px,2vw,34px); overflow: hidden; }
 .pick-open, .pick-open img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .45s; }
-.pick-open span,.pick-bookmark { position: absolute; top: 6%; background: white; border-radius: 50px; display: grid; place-items: center; }
-.pick-open span { left: 4%; padding: .65em 1em; font-size: clamp(13px,1.1vw,18px); }
+.pick-bookmark { position: absolute; top: 6%; background: white; border-radius: 50px; display: grid; place-items: center; }
 .pick-bookmark { right: 4%; width: 44px; height: 44px; }
-.pick-bookmark[aria-pressed=true],.pick-actions button:last-child,.save-notice:not(:empty) { background: var(--fresh); color: var(--type); }
-.pick-actions { background: #15151df5; color: white; position: absolute; bottom: 4%; left: 3%; right: 3%; padding: 6px 6px 6px 14px; border-radius: 18px; justify-content: space-between; font-size: clamp(13px,1.15vw,19px); transition: translate .32s, opacity .32s; gap: 4px; }
-.pick-actions button { min-height: 38px; }
-.pick-actions button:last-child { padding: 0 .95em; border-radius: 24px; }
-.pick-actions span::before { content: "• "; color: var(--fresh); }
-@media (hover:hover) {
-  .pick-photo:not(:hover,:focus-within) .pick-actions { opacity: 0; translate: 0 100%; pointer-events: none; }
-  .picks-grid article:hover img { scale: 1.075; }
-  .picks-grid article:hover { transform: translateY(-10px); }
-}
+.pick-bookmark[aria-pressed=true],.save-notice:not(:empty) { background: var(--fresh); color: var(--type); }
 .pick-name { justify-content: space-between; margin-top: 1em; }
 .pick-name button { font-size: clamp(18px,2vw,35px); letter-spacing: -.05em; text-align: left; }
 .pick-name span { white-space: nowrap; font-weight: 650; }
@@ -244,7 +234,7 @@ html { scroll-padding-bottom: 100px; }
   #categories .category-tile { font-size: 16px; padding: .72em; gap: 5px; }
   #categories .category-grid { gap: 13px 7px; }
   .market #categories { padding-inline: 3%; gap: 34px; }
-  .picks-grid { grid-template-columns: 1fr; gap: 35px; max-width: 540px; }
+  .picks-grid { width: 100%; grid-template-columns: 1fr; gap: 35px; max-width: 540px; }
   #local-picks { align-items: center; }
   #local-picks h2 { width: 100%; text-align: center; margin-bottom: 16px; }
   .picks-title { justify-content: center; margin-bottom: 32px; }
@@ -277,14 +267,12 @@ html { scroll-padding-bottom: 100px; }
   #categories .category-tile { font-size: clamp(13px,3.45vw,17px); white-space: normal; line-height: 1.1; padding: .55em; }
   #categories .category-tile svg { display: none; }
   .pick-photo { aspect-ratio: 1.35; }
-  .pick-actions { font-size: 12px; }
-  .pick-actions button:last-child { padding: 0 9px; }
   #window .window-arrows > div { display: none; }
   .market .rewards .coin { width: min(76vw,44svh); }
   .market .selection-tray { width: 94vw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .market :is(.picker button, .category-tile, .picks-grid article, .pick-open img, .pick-actions) { transition: none; }
+  .market :is(.picker button, .category-tile, .picks-grid article, .pick-open img) { transition: none; }
 }
 
 /* Leave room for both fixed navigation surfaces at section anchors. */

@@ -12,15 +12,15 @@ export const stories: StoryData[] = [
   {
     index: 0,
     tag: "01   /   Marketplace",
-    title: "About Market Place",
+    title: "About Marketplace",
     description:
-      "Explore a directory of fictional businesses across India. Try searching for cotton fabric in Coimbatore, then check the supplier’s price per metre and minimum order.",
+      "Explore shops and suppliers across India. Try searching for cotton fabric in Coimbatore, then check the supplier’s price per metre and minimum order.",
     features: [
       {
         icon: "badge-check",
         title: "Vendor checks (planned)",
         description:
-          "A future version could check business documents before publishing a listing. This demo does not verify vendors.",
+          "Vendors are not yet verified. Document checks are planned before listings go live.",
       },
       {
         icon: "search",
@@ -32,7 +32,7 @@ export const stories: StoryData[] = [
         icon: "phone",
         title: "Direct contact (planned)",
         description:
-          "Future listings could let buyers contact vendors. Demo enquiries stay on this device.",
+          "Buyers could send questions directly to a supplier about prices, stock or delivery.",
       },
       {
         icon: "chart-no-axes-combined",
@@ -53,7 +53,7 @@ export const stories: StoryData[] = [
         icon: "shield-check",
         title: "Business identity",
         description:
-          "Each demo profile shows a fictional name, business type and location. Identity checks are a proposed feature.",
+          "Each profile shows the business name, type and location. Identity checks are planned.",
       },
       {
         icon: "users",
@@ -78,7 +78,7 @@ export const stories: StoryData[] = [
   {
     index: 2,
     tag: "03   /   Customers",
-    title: "About Customer",
+    title: "About Customers",
     description:
       "Save businesses to a shortlist and compare up to three at a time. Use the sample prices, order sizes and opening hours to see which offer fits your needs.",
     features: [
@@ -86,11 +86,11 @@ export const stories: StoryData[] = [
         icon: "store",
         title: "Business profiles",
         description:
-          "Explore sample products, services and opening hours for each fictional business.",
+          "See what each business offers and when it opens.",
       },
       {
         icon: "messages-square",
-        title: "Demo enquiries",
+        title: "Enquiry drafts",
         description:
           "Practise writing a request without contacting a supplier. Leave out personal details.",
       },

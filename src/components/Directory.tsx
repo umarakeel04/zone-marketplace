@@ -408,19 +408,15 @@ export function Directory({
             />
             Saved businesses only
           </label>
-
-          <div className="filter-demo">
-            <span className="demo-dot" /> Demo data only. Prices, MOQ, stock, delivery &amp; distances are illustrative.
-          </div>
         </aside>
 
         <div className="results-main">
           <div className="results-toolbar">
-            <div className="branch-count"><span role="status" className="result-count">
-              <strong>{results.length}</strong> {results.length === 1 ? "result" : "results"}
-              {filters.query && <> for “{filters.query}”</>}
-            </span>
-            {groups.length < results.length && <span> · {groups.length} {groups.length === 1 ? "business" : "businesses"}</span>}
+            <div className="branch-count">
+              <span role="status" className="result-count">
+                <strong>{groups.length}</strong> {groups.length === 1 ? "business" : "businesses"}
+                {filters.query && <> for “{filters.query}”</>}
+              </span>
             </div>
             <label className="sort-field">
               <span>Sort by</span>

@@ -1,4 +1,5 @@
-import { useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { resetCard, tiltCard } from "./cardMotion";
+import { useId, useRef, useState, type CSSProperties } from "react";
 import { Bookmark, ChevronDown, MapPin, Star } from "lucide-react";
 import {
   availabilityLabels,
@@ -62,17 +63,6 @@ export default function ListingCard({
   const { value, unit } = parsePriceParts(listing.price);
   const open = expanded || peek;
 
-  function tilt(event: PointerEvent<HTMLElement>) {
-    if (event.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    const card = event.currentTarget;
-    const rect = card.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    card.style.setProperty("--turn-x", -y * 9 + "deg");
-    card.style.setProperty("--turn-y", x * 10 + "deg");
-  }
-
   function toggleDetails() {
     if (expanded) return dismiss();
     setExpanded(true);
@@ -101,11 +91,10 @@ export default function ListingCard({
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setPeek(true);
       }}
-      onPointerMove={tilt}
+      onPointerMove={tiltCard}
       onPointerLeave={(event) => {
         setPeek(false);
-        event.currentTarget.style.removeProperty("--turn-x");
-        event.currentTarget.style.removeProperty("--turn-y");
+        resetCard(event);
       }}
       onKeyDown={(event) => {
         if (open && event.key === "Escape") {
@@ -124,6 +113,7 @@ export default function ListingCard({
           aria-label={`Open details for ${listing.name}`}
         >
           <ListingThumbnail listing={listing} />
+          <span className="category-tag">{listing.category} · {listing.city}</span>
         </button>
         <button
           type="button"
@@ -200,6 +190,7 @@ export default function ListingCard({
           id={panelId}
           inert={!open}
           data-open={open}
+          data-preview={peek && !expanded}
           onFocus={() => setExpanded(true)}
         >
           <div className="branch-kind">

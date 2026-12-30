@@ -1,7 +1,7 @@
 /* The filters expand above the results, keeping three full-width photos in each row. */
 #listings {
-  --paper: #f4f4f1;
-  --tone: #5b4ff0;
+  --paper: var(--day);
+  --tone: var(--violet);
   --ink: #14161c;
   --muted: #4a4e59;
   --line: #dcded9;
@@ -37,13 +37,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--ink);
+  background: var(--tone);
   color: white;
   border: 0;
   padding: 0 20px;
 }
-#listings .mobile-filter-toggle[aria-expanded="true"] {
-  background: var(--tone);
+#listings .mobile-filter-toggle:is(:hover,[aria-expanded="true"]) {
+  background: #4538ce;
 }
 #listings .filter-count {
   background: white;
@@ -67,8 +67,7 @@
   background: #fff;
   padding: 22px;
 }
-#listings .filter-top,
-#listings .filter-demo {
+#listings .filter-top {
   grid-column: 1/-1;
 }
 #listings .filter-panel :is(.inline-search, select, input[type="number"]) {
@@ -180,14 +179,6 @@
     box-shadow 0.3s,
     transform 0.18s ease-out;
   scroll-margin-bottom: 144px;
-}
-#listings .listing-card:hover {
-  box-shadow: 0 30px 50px -24px #14161c50;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #listings .listing-card:hover {
-    transform: perspective(1300px) rotateX(var(--turn-x, 0deg)) rotateY(var(--turn-y, 0deg));
-  }
 }
 .branch-shot,
 .branch-overlay {
@@ -504,7 +495,7 @@
   max-width: 100%;
   margin: 16px auto 0;
   color: white;
-  background: #14161c;
+  background: var(--night);
   padding: 14px 18px;
   box-shadow: 0 14px 42px #14161c45;
   border-radius: 22px;
@@ -552,7 +543,8 @@
   font-size: 15px;
   min-height: 46px;
   border-radius: 30px;
-  background: var(--tone);
+  background: var(--fresh);
+  color: var(--night);
 }
 #listings .selection-tray :focus-visible {
   outline-color: white;

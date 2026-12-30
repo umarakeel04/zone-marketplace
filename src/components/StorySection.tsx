@@ -93,21 +93,28 @@ export default function StorySection({ story, palette }: { story: StoryData; pal
     const el = section.current;
     if (!el) return;
     const obs = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
+      for (const [order, { target, isIntersecting }] of entries.entries()) {
         if (!isIntersecting) continue;
+        const card = target.classList.contains("feature");
+        const angle = index === 1 ? -28 : 28;
         target.animate(
-          [
+          card ? [
+            { opacity: 0, transform: `perspective(850px) translateY(26px) rotateY(${angle}deg)` },
+            { opacity: 1, transform: `perspective(850px) rotateY(${-angle / 9}deg)`, offset: 0.72 },
+            { opacity: 1, transform: "none" },
+          ] : [
             { opacity: 0, transform: "translateY(22px)" },
             { opacity: 1, transform: "none" },
           ],
-          { duration: 580, easing: "ease-out" },
+          { duration: 640, easing: "ease-out", fill: "backwards",
+            delay: card ? order * 75 : 0 },
         );
         obs.unobserve(target);
       }
     });
-    el.querySelectorAll(".intro,.features").forEach((item) => obs.observe(item));
+    el.querySelectorAll(".intro,.feature").forEach((item) => obs.observe(item));
     return () => obs.disconnect();
-  }, []);
+  }, [index]);
   function select(i: number) {
     const next = selected === i ? -1 : i;
     setSelected(next);
@@ -137,6 +144,12 @@ export default function StorySection({ story, palette }: { story: StoryData; pal
                   <path className="signal" pathLength={100} d={d} />
                 </g>
               ))}
+            </svg>
+            <svg className="orbits" viewBox="0 0 500 300" aria-hidden="true">
+              <ellipse cx="250" cy="222" rx="142" ry="39" />
+              <ellipse cx="250" cy="216" rx="114" ry="30" />
+              <ellipse className="orbit-tracer" pathLength="100" cx="250" cy="222" rx="142" ry="39" />
+              <ellipse className="orbit-tracer" pathLength="100" cx="250" cy="216" rx="114" ry="30" />
             </svg>
             <Scene3D
               paused={paused}

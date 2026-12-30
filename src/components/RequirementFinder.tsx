@@ -65,7 +65,7 @@ export default function RequirementFinder({ state, setState, onEnquire, onOpenBu
           <p>
             Source supplies or find a local service. Enter what you need, check MOQ compatibility, and open a business page or prepare an enquiry directly.
           </p>
-          <p className="requirement-demo">Demo matching only. No requirement is broadcast to vendors.</p>
+          <p className="requirement-demo">Searching won’t contact vendors.</p>
         </div>
 
         <div className="requirement-workspace">
@@ -85,6 +85,8 @@ export default function RequirementFinder({ state, setState, onEnquire, onOpenBu
                 onChange={(e) => update({ product: e.target.value })}
                 maxLength={MAX_QUERY_LENGTH}
                 required
+                pattern={String.raw`.*\S.*`}
+                title="Enter a product or service"
                 placeholder="e.g. laptops, cotton fabric, plumbing"
               />
             </label>
@@ -128,7 +130,7 @@ export default function RequirementFinder({ state, setState, onEnquire, onOpenBu
               </label>
             )}
             <div className="requirement-actions">
-              <button className="primary-button" type="submit" disabled={!draft.product.trim()}>
+              <button className="primary-button" type="submit">
                 <Search size={17} /> Find matching businesses <ArrowRight size={17} />
               </button>
               {(draft.product || draft.city || draft.category || draft.quantity) && (

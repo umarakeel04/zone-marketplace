@@ -10,9 +10,9 @@ test("UI-01: category and keyword search with city, locality and business type",
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "ZONE Marketplace", exact: true })).toBeVisible();
   await expect(page.getByRole("group", { name: "Preview a category" }).getByRole("button")).toHaveCount(5);
-  await expect(page.getByRole("heading", { name: "About Market Place" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "About Marketplace" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "About Vendors" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "About Customer" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "About Customers" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "ZONE Coins", exact: true })).toBeVisible();
   await expect(page.locator(".jump")).toHaveCount(0);
   const menu = page.getByRole("button", { name: "Toggle menu" });
@@ -24,7 +24,7 @@ test("UI-01: category and keyword search with city, locality and business type",
   await page.getByLabel("Search city").selectOption("Coimbatore");
   await page.getByRole("searchbox", { name: "Search marketplace" }).fill("laptops");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("1 result");
+  await expect(page.getByRole("status")).toContainText("1 business");
   await expect(page.locator(".listing-card[data-city='Coimbatore']")).toHaveCount(1);
   await openFilters(page);
   await page.getByLabel("Business type").selectOption("Retailer");
@@ -33,7 +33,7 @@ test("UI-01: category and keyword search with city, locality and business type",
   await expect(page.locator(".listing-card")).toHaveCount(1);
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await page.locator(".category-tile").filter({ hasText: "Industrial Supplies" }).click();
-  await expect(page.getByRole("status")).toContainText("12 results");
+  await expect(page.getByRole("status")).toContainText("2 businesses");
   expect(errors).toEqual([]);
 });
 
@@ -72,7 +72,7 @@ test("UI-03: empty results, sorting, load more", async ({ page }) => {
   await page.getByRole("button", { name: "Apply keyword filter" }).click();
   await expect(page.getByRole("heading", { name: "No matching listings" })).toBeVisible();
   await page.getByRole("button", { name: "Browse all businesses" }).click();
-  await expect(page.getByRole("status")).toContainText("168 results");
+  await expect(page.getByRole("status")).toContainText("28 businesses");
 });
 
 test("UI-04: sticky header and anchored results", async ({ page }) => {
@@ -90,6 +90,9 @@ test("UI-04: sticky header and anchored results", async ({ page }) => {
   expect((await header.boundingBox())!.y).toBeCloseTo(0, 0);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(progress).toHaveAttribute("aria-valuenow", "100");
+  await expect(page.locator(".dock")).not.toBeInViewport();
+  await page.getByRole("button", { name: "Toggle menu" }).click();
+  await expect(page.locator(".dock")).toBeInViewport();
   await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Categories" }).click();
   expect((await page.locator("#categories").boundingBox())!.y).toBeGreaterThanOrEqual((await header.boundingBox())!.height);
 });
@@ -103,7 +106,7 @@ test("UI-05: mobile search and expandable filters without overflow", async ({ pa
   await expect(page.getByRole("button", { name: "Toggle menu" })).toHaveAttribute("aria-expanded", "false");
   await page.getByRole("button", { name: "Filters", exact: true }).click();
   await page.getByLabel("City", { exact: true }).selectOption("Chennai");
-  await expect(page.getByRole("status")).toContainText("28 results");
+  await expect(page.getByRole("status")).toContainText("28 businesses");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
@@ -114,18 +117,18 @@ test("UI-06: whitespace, punctuation, mixed case and meaningful partial search",
   await page.getByLabel("Search city").selectOption("Coimbatore");
   await query.fill("   ");
   await button.click();
-  await expect(page.getByRole("status")).toHaveText("28 results");
+  await expect(page.getByRole("status")).toHaveText("28 businesses");
   await query.fill("!!!");
   await button.click();
-  await expect(page.getByRole("status")).toContainText("0 results");
+  await expect(page.getByRole("status")).toContainText("0 businesses");
   await expect(page.getByRole("heading", { name: "No matching listings" })).toBeVisible();
   await query.fill(" LAPTOPS and Accessories!  ");
   await button.click();
-  await expect(page.getByRole("status")).toContainText("1 result");
+  await expect(page.getByRole("status")).toContainText("1 business");
   await expect(page.locator(".listing-name")).toHaveText("Pixelnest Electronics");
   await query.fill("lap");
   await button.click();
-  await expect(page.getByRole("status")).toContainText("1 result");
+  await expect(page.getByRole("status")).toContainText("1 business");
 });
 
 test("UI-07: live filters sync, invalid locality cleared when city changes", async ({ page }) => {
@@ -139,10 +142,10 @@ test("UI-07: live filters sync, invalid locality cleared when city changes", asy
   await expect(page.getByLabel("Locality", { exact: true })).toHaveValue("");
   await expect(page.getByLabel("Locality").locator('option[value="Peelamedu"]')).toHaveCount(0);
   await expect(page.getByLabel("Search city")).toHaveValue("Chennai");
-  await expect(page.getByRole("status")).toHaveText("28 results");
+  await expect(page.getByRole("status")).toHaveText("28 businesses");
   await page.getByRole("button", { name: "Remove city filter" }).click();
   await expect(page.getByLabel("Locality", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("status")).toHaveText("168 results");
+  await expect(page.getByRole("status")).toHaveText("28 businesses");
 });
 
 test("UI-08: reset clears unsubmitted keyword; removing sort resets recommended order", async ({ page }) => {
@@ -161,9 +164,9 @@ test("UI-08: reset clears unsubmitted keyword; removing sort resets recommended 
   await expect(input).toHaveValue("gift");
   await page.getByRole("button", { name: "Clear keyword filter" }).click();
   await expect(input).toHaveValue("");
-  await expect(page.getByRole("status")).toHaveText("28 results");
+  await expect(page.getByRole("status")).toHaveText("28 businesses");
   await page.getByRole("button", { name: "Clear all", exact: true }).click();
-  await expect(page.getByRole("status")).toHaveText("168 results");
+  await expect(page.getByRole("status")).toHaveText("28 businesses");
 });
 
 test("UI-09: load more ends at exact count and resets when filters change", async ({ page }) => {
@@ -328,7 +331,9 @@ test("UI-18: find matching businesses and prefill a direct demo enquiry on detai
   await page.getByRole("link", { name: /Have a specific requirement/ }).click();
   const panel = page.locator("#requirements");
   const find = panel.getByRole("button", { name: "Find matching businesses" });
-  await expect(find).toBeDisabled();
+  await expect(find).toBeEnabled();
+  await find.click();
+  await expect(panel.getByLabel("Product or service")).toBeFocused();
   await panel.getByLabel("Product or service").fill("laptops");
   await panel.getByLabel("Preferred city").selectOption("Coimbatore");
   await panel.getByLabel("Preferred category").selectOption("Electronics");
@@ -350,7 +355,9 @@ test("UI-19: requirement empty state, MOQ fit badge, edit invalidates old result
   const panel = page.locator("#requirements");
   const field = panel.getByLabel("Product or service");
   await field.fill("   ");
-  await expect(panel.getByRole("button", { name: "Find matching businesses" })).toBeDisabled();
+  await panel.getByRole("button", { name: "Find matching businesses" }).click();
+  await expect(field).toBeFocused();
+  await expect(panel.locator(".requirement-results")).toHaveCount(0);
   await field.fill("!!!");
   await panel.getByRole("button", { name: "Find matching businesses" }).click();
   await expect(panel.getByRole("heading", { name: "No matching businesses" })).toBeVisible();
@@ -362,7 +369,7 @@ test("UI-19: requirement empty state, MOQ fit badge, edit invalidates old result
   await panel.getByRole("checkbox", { name: /MOQ fits my quantity/ }).check();
   await expect(panel.getByRole("heading", { name: "6 matching businesses" })).toBeVisible();
   await panel.getByRole("button", { name: "View all matches" }).click();
-  await expect(page.locator("#listings .result-count")).toHaveText("12 results for “rice”");
+  await expect(page.locator("#listings .result-count")).toHaveText("2 businesses for “rice”");
   await page.locator(".listing-card").first().getByRole("button", { name: "Enquire", exact: true }).click();
   await expect(page.getByRole("region", { name: "Demo enquiry" }).getByLabel("Requirement")).toHaveValue("rice");
   await expect(page.getByRole("region", { name: "Demo enquiry" }).getByLabel(/Order quantity/)).toHaveValue("5 kg");
@@ -385,7 +392,7 @@ test("UI-20: sample open-now quick filter and sidebar stay synced and combine wi
   await expect(page.getByText("24 hours · daily")).toBeVisible();
   await page.getByRole("button", { name: "Back to marketplace" }).click();
   await page.getByRole("button", { name: "Remove open now filter" }).click();
-  await expect(page.locator("#listings .result-count")).toHaveText("28 results");
+  await expect(page.locator("#listings .result-count")).toHaveText("28 businesses");
   await expect(page.getByRole("button", { name: "Filters", exact: true })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("checkbox", { name: "Open now (sample hours)" })).not.toBeChecked();
 });
@@ -437,7 +444,7 @@ test("UI-23: hero autocomplete suggestions, recent searches and Browse Categorie
   await expect(listbox.getByRole("option", { name: /Laptops/ }).first()).toBeVisible();
   await expect(listbox.getByRole("option", { name: /Electronics wholesalers/ })).toBeVisible();
   await listbox.getByRole("option", { name: /^Laptops\b/ }).click();
-  await expect(page.locator("#listings .result-count")).toContainText("6 results");
+  await expect(page.locator("#listings .result-count")).toContainText("1 business");
   await page.reload();
   await page.getByRole("searchbox", { name: "Search marketplace" }).focus();
   await expect(page.getByText("Recent searches")).toBeVisible();
@@ -499,11 +506,11 @@ test("UI-26: demo disclosure, Coimbatore cotton search and clearing both filters
   await query.press("Enter");
 
   const count = page.getByRole("status");
-  await expect(count).toHaveText("1 result for “cotton fabric”");
+  await expect(count).toHaveText("1 business for “cotton fabric”");
   await expect(page.locator(".listing-card")).toHaveAttribute("data-city", "Coimbatore");
   await expect(page.locator(".listing-name")).toHaveText("Loomcrest Textiles");
   await page.getByRole("button", { name: "Clear all", exact: true }).press("Enter");
-  await expect(count).toHaveText("168 results");
+  await expect(count).toHaveText("28 businesses");
   await expect(city).toHaveValue("");
   await expect(query).toHaveValue("");
   await openFilters(page);
@@ -558,7 +565,7 @@ test("UI-28: search fits a short phone and category shortcuts still work at redu
   expect((await browse.boundingBox())!.y).toBeGreaterThan((await picker.boundingBox())!.y);
   await picker.getByRole("button", { name: /Electronics/ }).press("Enter");
   await page.getByRole("button", { name: "Explore electronics" }).press("Enter");
-  await expect(page.getByRole("status")).toHaveText("2 results");
+  await expect(page.getByRole("status")).toHaveText("2 businesses");
   await expect(page.locator('.listing-card[data-city="Coimbatore"][data-category="Electronics"]')).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

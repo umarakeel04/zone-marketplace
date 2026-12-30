@@ -1,7 +1,8 @@
+import { resetCard, tiltCard } from "./cardMotion";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Bookmark, Check, MapPin, SlidersHorizontal, Star } from "lucide-react";
 import { listingPhoto } from "../data/artwork";
-import { availabilityLabels, getBusinessDisplayName, listings, MAX_COMPARE, type Listing } from "../data/marketplace";
+import { availabilityLabels, getBusinessDisplayName, listings, parsePriceParts, MAX_COMPARE, type Listing } from "../data/marketplace";
 
 type Props = {
   city: string;
@@ -26,7 +27,7 @@ export default function LocalPicks({ city, saved, compared, onSave, onCompare, o
 
   return (
     <section id="local-picks">
-      <small>Demo listings</small>
+      <small>Local picks</small>
       <div className="picks-title">
         <h2>Around <span className="swash">{location}</span></h2>
         <button type="button" aria-label="Filters for local listings" onClick={() => onBrowse(location, true)}>
@@ -38,14 +39,15 @@ export default function LocalPicks({ city, saved, compared, onSave, onCompare, o
         {names.map(name => {
           const item = listings.find(l => l.city === location && getBusinessDisplayName(l) === name);
           if (!item) return null;
+          const { value, unit } = parsePriceParts(item.price);
           const booked = saved.includes(item.id);
           const selected = compared.includes(item.id);
           return (
-            <article key={item.id}>
+            <article key={item.id} onPointerMove={tiltCard} onPointerLeave={resetCard}>
               <div className="pick-photo">
                 <button className="pick-open" onClick={() => onOpen(item)} aria-label={"Open " + name}>
                   <img src={listingPhoto(item)} loading="lazy" alt="" />
-                  <span>{item.category}</span>
+                  <span className="category-tag">{item.category} · {item.city}</span>
                 </button>
                 <button className="pick-bookmark" aria-label={"Bookmark " + name} aria-pressed={booked}
                   onClick={() => {
@@ -54,12 +56,6 @@ export default function LocalPicks({ city, saved, compared, onSave, onCompare, o
                   }}>
                   {booked ? <Check size={19} /> : <Bookmark size={19} />}
                 </button>
-                <div className="pick-actions">
-                  <span>{availabilityLabels[item.availability]}</span>
-                  <button aria-pressed={selected} disabled={!selected && compared.length >= MAX_COMPARE}
-                    onClick={() => onCompare(item.id)}>{selected ? "Remove" : "Compare +"}</button>
-                  <button onClick={() => onOpen(item, true)}>Enquire</button>
-                </div>
               </div>
               <div className="pick-name">
                 <button onClick={() => onOpen(item)}>{name}</button>
@@ -67,6 +63,15 @@ export default function LocalPicks({ city, saved, compared, onSave, onCompare, o
               </div>
               <p>{item.offer}</p>
               <span><MapPin size={15} /> {item.locality}</span>
+              <div className="branch-price">
+                <span>{unit && "From "}<strong>{value}</strong>{unit && ` / ${unit}`}</span>
+                <span>{availabilityLabels[item.availability]}</span>
+              </div>
+              <div className="branch-actions">
+                <button onClick={() => onOpen(item, true)}>Enquire</button>
+                <button aria-pressed={selected} disabled={!selected && compared.length >= MAX_COMPARE}
+                  onClick={() => onCompare(item.id)}>{selected ? "Remove" : "Compare +"}</button>
+              </div>
             </article>
           );
         })}

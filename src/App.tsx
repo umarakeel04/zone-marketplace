@@ -376,10 +376,6 @@ export default function App() {
               />
             </div>
             <div id="about-marketplace" className="marketplace-vision">
-              <div className="vision-note">
-                Vendor verification, messaging, analytics and rewards are proposed features. This demo
-                uses fictional listings.
-              </div>
               {stories.map((story) => (
                 <StorySection key={story.index} story={story} palette={palette} />
               ))}
