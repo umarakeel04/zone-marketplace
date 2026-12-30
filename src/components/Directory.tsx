@@ -1,5 +1,5 @@
 import { depthRef } from "./pageMotion";
-import { MapPin, ChevronDown, Clock, Filter, Search, SlidersHorizontal, Star, Truck, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Clock, Filter, Search, SlidersHorizontal, Star, Truck, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   availabilityLabels,
@@ -24,16 +24,45 @@ import ListingCard from "./ListingCard";
 import ComparisonTray, { type Flight } from "./ComparisonTray";
 
 export function CategoryGrid({ category, city, onCategory }: { category: string; city: string; onCategory: (name: DirectoryCategory) => void }) {
+  const shelf = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const section = shelf.current!;
+    const grid = section.querySelector<HTMLElement>(".category-grid")!;
+    // Watch the stationary grid, not the moving buttons. Separate entry and
+    // exit thresholds prevent tiny reversals from restarting a drop.
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const fraction = entry.intersectionRatio;
+        if (fraction <= 0.01) {
+          section.classList.remove("arrived", "settled");
+        }
+        if (section.classList.contains("arrived")) continue;
+        section.classList.toggle("waiting", fraction < 0.12);
+        if (fraction >= 0.12) {
+          const tiles = grid.querySelectorAll<HTMLElement>(".category-tile");
+          const distances = Array.from(tiles, tile => tile.offsetTop + tile.offsetHeight);
+          const bottom = Math.max(...distances);
+          // Land the lowest row first, even when mobile wrapping changes the rows.
+          tiles.forEach((tile, i) => {
+            const distance = distances[i];
+            tile.style.setProperty("--fall", -distance + "px");
+            tile.style.setProperty("--delay", ((1 - distance / bottom) * 970 + i % 5 * 38) + "ms");
+          });
+          section.classList.toggle("settled", !!grid.querySelector(":focus-visible"));
+          section.classList.add("arrived");
+        }
+      }
+    }, { threshold: [0.01, 0.12] });
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <section className="directory-section" id="categories">
-      <div className="section-heading">
-        <div>
-          <h2>Browse by category</h2>
-          <p>Explore everyday services and business supplies.</p>
-        </div>
-        <span className="muted category-location"><MapPin size={16} aria-hidden="true" /> {city || "All India"}</span>
+    <section ref={shelf} className="directory-section" id="categories">
+      <div className="category-heading">
+        <small>{directoryCategories.length} categories{city && " · " + city}</small>
+        <h2>What are you <span className="swash">looking for?</span></h2>
       </div>
-      <div className="category-grid">
+      <div className="category-grid" onFocus={() => shelf.current?.classList.add("settled")}>
         {directoryCategories.map((cat) => (
           <button
             ref={depthRef} className={`category-tile ${category === cat.name ? "active" : ""}`}
@@ -42,7 +71,7 @@ export function CategoryGrid({ category, city, onCategory }: { category: string;
             aria-pressed={category === cat.name}
           >
             <img className="category-object" src={objectImage(cat.icon)} alt="" width="114" height="100" loading="lazy" />
-            <strong>{cat.name}</strong>
+            <strong>{cat.name}</strong><ArrowUpRight size={19} />
             <span>{listings.filter((l) => l.category === cat.name && (!city || city === l.city)).length} listings</span>
           </button>
         ))}
@@ -101,6 +130,7 @@ const distanceOptions = [
 ] as const;
 
 export function Directory({
+  filtersOpen, setFiltersOpen,
   filters,
   setFilters,
   savedIds,
@@ -113,6 +143,8 @@ export function Directory({
   compareIds,
   setCompareIds,
 }: {
+  filtersOpen: boolean;
+  setFiltersOpen: (open: boolean) => void;
   filters: Filters;
   setFilters: (f: Filters) => void;
   savedIds: string[];
@@ -131,7 +163,7 @@ export function Directory({
     const interval = window.setInterval(() => setNow(new Date()), 15000);
     return () => window.clearInterval(interval);
   }, []);
-  const [filtersOpen, setFiltersOpen] = useState(false);
+
   const [localQuery, setLocalQuery] = useState(filters.query);
   const flight = useRef<Flight | null>(null);
   const toggle = (id: string, photo?: HTMLImageElement | null) => {

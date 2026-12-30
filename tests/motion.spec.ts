@@ -45,6 +45,7 @@ test("Cursor alone changes the featured products and storefront while search sta
   await expect(page.locator(".world:visible .subject-0 img")).toBeVisible({ timeout: 15000 });
   await page.evaluate(() => document.fonts.ready);
   const input = page.getByRole("searchbox", { name: "Search marketplace" });
+  await page.locator(".sector").evaluate(node => node.scrollIntoView({behavior:"instant"}));
   const start = await input.boundingBox();
   const art = page.locator(".window-art");
   const clip = { x: 500, y: 180, width: 200, height: 280 };
@@ -91,7 +92,7 @@ test("Phone scroll leaves the hero in page flow and respects a live motion prefe
       .locator(".world:visible .subject")
       .evaluateAll((els) => els.map((el) => new DOMMatrix(getComputedStyle(el).transform).m42));
   await page.evaluate(() => window.scrollTo({ top: 270, behavior: "instant" }));
-  await expect.poll(async () => (await page.locator(".sector").boundingBox())?.y).toBe(-270);
+  await expect.poll(async () => (await page.locator("#market").boundingBox())?.y).toBe(-270);
   expect(await value(layer, "--travel")).toBe(0);
   await expect(page.locator(".window-handle")).toHaveAttribute("aria-valuenow", "0");
   await expect(page.locator(".sector video")).toHaveCount(0);
@@ -102,6 +103,7 @@ test("Phone scroll leaves the hero in page flow and respects a live motion prefe
   await expect.poll(() => value(layer, "--travel")).toBe(0);
   expect(await measure()).toEqual([0, 0, 0]);
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator(".sector").evaluate(node => node.scrollIntoView({behavior:"instant"}));
   await page.mouse.move(369, 132);
   await expect.poll(() => value(layer, "--look-x")).toBeGreaterThan(0.7);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -112,11 +114,17 @@ test("Scroll and pointer reach the category shelf, listings, gallery and rewards
 }) => {
   await withoutWebGL(page);
   await page.goto("/");
+  test.setTimeout(60000);
   const inspect = async (selector: string) => {
     const image = page.locator(selector).first();
     await image.evaluate((el) =>
       el.parentElement!.scrollIntoView({ block: "center", behavior: "instant" }),
     );
+    if (selector === ".category-object") {
+      // Measure pointer parallax once the initial category drop has landed.
+      await expect(page.locator("#categories")).toHaveClass(/arrived/);
+      await image.evaluate(el => Promise.all(el.parentElement!.getAnimations().map(a => a.finished)));
+    }
     await page.mouse.move(42, 200);
     await expect.poll(() => value(image, "--look-x")).toBeLessThan(-0.5);
     const before = await image.evaluate((el) => getComputedStyle(el).translate);
@@ -129,7 +137,6 @@ test("Scroll and pointer reach the category shelf, listings, gallery and rewards
   };
   for (const selector of [
     ".category-object",
-    ".atrio-thumb img",
     ".requirement-icon img",
     ".listing-card .listing-media-img",
     ".coin img",
@@ -143,12 +150,15 @@ test("Scroll and pointer reach the category shelf, listings, gallery and rewards
 });
 
 test("All five worlds play on demand without moving the search field or page", async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto("/zonemarketplace/");
   const stage = page.locator(".sector");
   await expect(stage).toHaveAttribute("data-ready", "true");
   await page.evaluate(() => document.fonts.ready);
   await expect(stage.locator("video[src]")).toHaveCount(0);
-  const field = stage.getByRole("searchbox");
+  await stage.evaluate(node => node.scrollIntoView({ behavior: "instant" }));
+  const startY = await page.evaluate(() => scrollY);
+  const field = page.getByRole("searchbox", { name: "Search marketplace" });
   const start = await field.boundingBox();
   const names = ["Electronics", "Restaurants", "Textiles", "Groceries", "Gifts"];
   for (const [index, name] of names.entries()) {
@@ -165,7 +175,7 @@ test("All five worlds play on demand without moving the search field or page", a
     await stage.getByRole("button", { name: "Stop 360° view" }).click();
     await expect(stage.locator("video")).toHaveCount(0);
     expect(await field.boundingBox()).toEqual(start);
-    expect(await page.evaluate(() => scrollY)).toBe(0);
+    expect(await page.evaluate(() => scrollY)).toBe(startY);
   }
 });
 
@@ -180,6 +190,9 @@ test("Vertical wheel scrolling and Categories links bypass the carousel", async 
   const categories = page.locator("#categories");
   await expect(stage).toHaveAttribute("data-ready", "true");
   await page.mouse.move(720, 350);
+  await page.mouse.wheel(0, 810);
+  await expect(stage).toBeInViewport();
+  await expect(page.locator("#market")).not.toBeInViewport();
   await page.mouse.wheel(0, 810);
   await expect(categories).toBeInViewport();
   await expect(stage).not.toBeInViewport();

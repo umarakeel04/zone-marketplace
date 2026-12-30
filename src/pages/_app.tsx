@@ -7,6 +7,7 @@ import "../styles/window.css";
 import "../styles/market.css";
 import "../styles/motion.css";
 import "../styles/listings.css";
+import "../styles/combined.css";
 
 export default function MarketplaceApp({ Component, pageProps }: AppProps) {
   return <Component {...pageProps} />;

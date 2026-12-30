@@ -5,11 +5,13 @@ const navLinks = [
   ["Discover", "#market"],
   ["Categories", "#categories"],
   ["Listings", "#listings"],
-  ["Featured", "#featured"],
+  ["Coins", "#3"],
+  ["ZONE Window", "#window"],
+  ["Local picks", "#local-picks"],
+  ["Find a supplier", "#requirements"],
   ["About Marketplace", "#0"],
   ["Vendors", "#1"],
   ["Customers", "#2"],
-  ["ZONE Coins", "#3"],
 ] as const;
 
 export default function Navbar({
@@ -59,7 +61,10 @@ export default function Navbar({
         maxScroll > 0 ? Math.min(1, Math.max(0, page.scrollTop / maxScroll)) : 0;
 
       setScrolled(page.scrollTop > 8);
-      setOverHero((document.getElementById("market")?.getBoundingClientRect().bottom ?? 0) >= 105);
+      setOverHero(["market", "categories", "3"].some(id => {
+        const rect = document.getElementById(id)?.getBoundingClientRect();
+        return rect && rect.top <= 48 && rect.bottom >= 68;
+      }));
       // Use document order, independent of the order of the navigation links.
       const line = Math.min(innerHeight * 0.35, 200);
       let closest = -Infinity;
@@ -109,7 +114,9 @@ export default function Navbar({
 
   function link([label, href]: typeof navLinks[number]) {
     return (
-      <a key={href} href={href} aria-current={current === href ? "location" : undefined}
+      <a key={href} href={href} aria-current={(current === href ||
+        (current === "#window" && href === "#market") ||
+        (current === "#local-picks" && href === "#listings")) ? "location" : undefined}
         onClick={(event) => handleNavClick(event, href)}>
         {label}
       </a>
@@ -142,12 +149,12 @@ export default function Navbar({
         />
       </div>
       <a href="#market" aria-label="ZONE Marketplace home" onClick={(e) => handleNavClick(e, "#market")}>
-        <strong className="word">IDZONE</strong>
+        <strong className="word">IDZONE</strong><span className="brand-label">Marketplace</span>
       </a>
       <nav id="main-navigation" aria-label="Main navigation">
-        {navLinks.slice(0, 3).map(link)}
+        <div className="dock">{navLinks.slice(0, 4).map(link)}</div>
         <div id="secondary-links" ref={extraLinks} className={open ? "expanded" : ""}>
-          {navLinks.slice(3).map(link)}
+          {navLinks.slice(4).map(link)}
         </div>
       </nav>
       <button

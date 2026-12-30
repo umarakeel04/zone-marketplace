@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, type CSSProperties } from "react";
 import { ArrowLeft } from "lucide-react";
 import { sectors } from "./data/sectors";
 import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
+import LocalPicks from "./components/LocalPicks";
+import Hero, { Shortcuts, type SearchProps } from "./components/Hero";
 import Footer from "./components/Footer";
 import StorySection from "./components/StorySection";
 import ZoneCoins from "./components/ZoneCoins";
@@ -10,7 +11,6 @@ import RequirementFinder, {
   initialRequirementState,
   type RequirementFinderState,
 } from "./components/RequirementFinder";
-import FeaturedBusinesses from "./components/FeaturedBusinesses";
 import BusinessDetailPage from "./components/BusinessDetailPage";
 import { stories } from "./data/stories";
 import { CategoryGrid, Directory } from "./components/Directory";
@@ -19,9 +19,9 @@ import {
   initialFilters,
   listings,
   tidyQuery,
+  toggleComparison,
   type BusinessType,
   type DirectoryCategory,
-  type FeaturedTabId,
   type Filters,
   type Listing,
   type Requirement,
@@ -84,6 +84,7 @@ export default function App() {
   const palette = sectors[scene];
   const [branchIds, setBranchIds] = useState<Record<string, string>>({});
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("");
@@ -167,7 +168,7 @@ export default function App() {
     window.requestAnimationFrame(() => {
       document.getElementById(id)?.scrollIntoView({
         block: "start",
-        behavior: "auto",
+        behavior: "instant",
       });
     });
   }
@@ -267,15 +268,18 @@ export default function App() {
     window.setTimeout(() => scrollToElement("listings"), 40);
   }
 
-  function handleSeeAllFeatured(tab: FeaturedTabId) {
-    if (tab === "top_rated") changeFilters({ ...initialFilters, city, sort: "rating" });
-    else if (tab === "suppliers")
-      changeFilters({ ...initialFilters, city, type: "Wholesaler", sort: "reviews" });
-    else if (tab === "nearby")
-      changeFilters({ ...initialFilters, city, maxDistance: "10", sort: "recommended" });
-    else changeFilters({ ...initialFilters, city, sort: "recommended" });
-    scrollResults();
-  }
+  const searchProps: SearchProps = {
+    query, setQuery, city, recentSearches,
+    setCity(next) {
+      setCity(next);
+      setFilters({ ...filters, city: next, locality: "" });
+      setActiveRequirement(null);
+    },
+    onClearRecent: clearRecents,
+    onSearch: search,
+    onApplySuggestion: applySuggestion,
+    onOpenBusiness: (id) => openBusiness(id),
+  };
 
   const showingDetail = Boolean(activeBusinessId);
 
@@ -318,25 +322,7 @@ export default function App() {
           )
         ) : (
           <>
-            <Hero
-              scene={scene}
-              onScene={setScene}
-              query={query}
-              setQuery={setQuery}
-              city={city}
-              setCity={(next) => {
-                setCity(next);
-                setFilters({ ...filters, city: next, locality: "" });
-                setActiveRequirement(null);
-              }}
-              recentSearches={recentSearches}
-              onClearRecent={clearRecents}
-              onSearch={search}
-              onApplySuggestion={applySuggestion}
-              onOpenBusiness={(listingId) => openBusiness(listingId, false)}
-              onCategory={chooseCategory}
-              onBrowseCategories={() => scrollToElement("categories")}
-            />
+            <Hero {...searchProps} scene={scene} onScene={setScene} onCategory={chooseCategory} />
             <div className="marketplace-directory">
               {!saved.available && (
                 <p className="storage-notice" role="alert">
@@ -345,13 +331,17 @@ export default function App() {
                 </p>
               )}
               <CategoryGrid city={city} category={filters.category} onCategory={chooseCategory} />
-              <FeaturedBusinesses
-                city={city}
-                savedIds={savedIds}
-                onSave={toggleSaved}
-                onOpenBusiness={(listing) => openBusiness(listing, false)}
-                onSeeAll={handleSeeAllFeatured}
+              <LocalPicks city={city} saved={savedIds} compared={compareIds}
+                onOpen={openBusiness} onSave={toggleSaved}
+                onCompare={id => setCompareIds(ids => toggleComparison(ids, id))}
+                onBrowse={(location, expand) => {
+                  setFiltersOpen(expand);
+                  changeFilters({ ...initialFilters, city: location });
+                  scrollResults();
+                }}
               />
+              <ZoneCoins />
+              <Shortcuts onCategory={chooseCategory} onBrowseCategories={() => scrollToElement("categories")} />
               <RequirementFinder
                 state={requirementState}
                 setState={setRequirementState}
@@ -370,6 +360,8 @@ export default function App() {
                 }}
               />
               <Directory
+                filtersOpen={filtersOpen}
+                setFiltersOpen={setFiltersOpen}
                 branchIds={branchIds}
                 onBranch={(name, id) => setBranchIds(current => ({ ...current, [name]: id }))}
                 compareIds={compareIds}
@@ -391,7 +383,7 @@ export default function App() {
               {stories.map((story) => (
                 <StorySection key={story.index} story={story} palette={palette} />
               ))}
-              <ZoneCoins />
+
             </div>
           </>
         )}

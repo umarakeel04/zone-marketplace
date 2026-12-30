@@ -1644,291 +1644,6 @@ button:disabled {
 }
 
 /* ============================================================
-   2. Featured Businesses Discovery (Atrio-inspired)
-   ============================================================ */
-.featured-section {
-  padding-top: 30px;
-  padding-bottom: 34px;
-  background: #fff;
-  border-top: 1px solid var(--line);
-}
-.featured-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-.featured-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--glaze);
-  color: var(--tone);
-  font-size: 11.5px;
-  font-weight: 750;
-  margin-bottom: 10px;
-}
-.featured-header h2 {
-  font-size: clamp(24px, 2.5vw, 34px);
-  margin: 0;
-  letter-spacing: -0.04em;
-  color: var(--ink);
-}
-.featured-header p {
-  margin: 6px 0 0;
-  font-size: 14.5px;
-  color: var(--muted);
-}
-.featured-controls {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.featured-see-all {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 14px;
-  font-weight: 750;
-  color: var(--tone);
-  padding: 6px 10px;
-  border-radius: 8px;
-}
-.featured-see-all:hover {
-  background: var(--surface);
-}
-.carousel-nav {
-  display: inline-flex;
-  gap: 6px;
-}
-.carousel-nav button {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: inline-grid;
-  place-items: center;
-  background: #fff;
-  border: 1px solid var(--line);
-  color: var(--ink);
-}
-.carousel-nav button:hover {
-  border-color: var(--tone);
-  color: var(--tone);
-  background: var(--surface);
-}
-
-.featured-tabs {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--line);
-  scrollbar-width: thin;
-}
-.featured-tab {
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--muted);
-  white-space: nowrap;
-  border: 1px solid transparent;
-  background: transparent;
-}
-.featured-tab:hover {
-  color: var(--ink);
-  background: var(--surface);
-}
-.featured-tab.is-active {
-  color: var(--ink);
-  background: var(--surface);
-  border-color: var(--line);
-  box-shadow: 0 2px 8px rgba(15, 30, 28, 0.08);
-}
-
-.featured-track {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(272px, calc((100% - 48px) / 4));
-  gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 2px 2px 10px;
-  scrollbar-width: thin;
-}
-.atrio-card {
-  scroll-snap-align: start;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 14px;
-  box-shadow: 0 3px 12px rgba(15, 30, 28, 0.06);
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s,
-    transform 0.2s;
-}
-.atrio-card:hover {
-  border-color: var(--tone);
-  box-shadow: 0 12px 26px rgba(15, 30, 28, 0.12);
-  transform: translateY(-2px);
-}
-.atrio-card-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-.atrio-card-identity {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.atrio-name {
-  text-align: left;
-  font-size: 15.5px;
-  font-weight: 850;
-  color: var(--ink);
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.atrio-name:hover {
-  color: var(--tone);
-}
-.atrio-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  align-items: center;
-}
-.atrio-type-pill,
-.atrio-rating-pill,
-.atrio-context-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 7px;
-  border-radius: 5px;
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  line-height: 1.4;
-}
-.atrio-type-pill {
-  background: var(--surface);
-  color: var(--tone);
-  text-transform: uppercase;
-}
-.atrio-rating-pill {
-  background: #fff6dc;
-  color: #8a5b08;
-}
-.atrio-context-pill {
-  background: var(--surface);
-  color: var(--muted);
-}
-.atrio-save {
-  min-width: 32px;
-  min-height: 32px;
-  border-radius: 9px;
-  flex: none;
-}
-.atrio-meta-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12.5px;
-  color: var(--muted);
-}
-.atrio-meta-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  line-height: 1.35;
-}
-.atrio-meta-list svg {
-  flex: none;
-  color: var(--muted);
-  margin-top: 2px;
-}
-.atrio-meta-list span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-}
-.atrio-media-link {
-  display: block;
-  width: 100%;
-  border-radius: 12px;
-  overflow: hidden;
-  text-align: left;
-}
-.atrio-thumb {
-  aspect-ratio: 16/9;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-}
-.atrio-thumb-cat {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 2;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--ink);
-  font-size: 10.5px;
-  font-weight: 750;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
-}
-.atrio-thumb.has-fallback .atrio-thumb-cat {
-  display: none;
-}
-.atrio-cta {
-  margin-top: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 800;
-}
-.atrio-cta:hover {
-  background: var(--surface);
-  border-color: var(--tone);
-  color: var(--tone);
-}
-.atrio-cta-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--tone);
-}
-
-/* ============================================================
    3. Be.Intrade-inspired Business Listing Cards
    ============================================================ */
 .listing-grid {
@@ -1984,7 +1699,6 @@ button:disabled {
   transition: transform 0.38s ease;
 }
 .beintrade-card:hover .listing-media-img,
-.atrio-card:hover .listing-media-img,
 .related-card:hover .listing-media-img {
   transform: scale(1.045);
 }
@@ -3406,9 +3120,6 @@ button:disabled {
 
 /* Responsive adjustments */
 @media (max-width: 1180px) {
-  .featured-track {
-    grid-auto-columns: minmax(265px, calc((100% - 32px) / 3));
-  }
   .related-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3438,9 +3149,6 @@ button:disabled {
   .marketplace-directory .beintrade-card {
     padding: 0;
   }
-  .featured-track {
-    grid-auto-columns: minmax(260px, calc((100% - 16px) / 2));
-  }
   .detail-products-grid,
   .detail-pricing-grid,
   .detail-loc-grid,
@@ -3449,9 +3157,6 @@ button:disabled {
   }
 }
 @media (max-width: 640px) {
-  .featured-track {
-    grid-auto-columns: 84%;
-  }
   .related-grid {
     grid-template-columns: 1fr;
   }

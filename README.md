@@ -1,6 +1,33 @@
-# ZONE Marketplace — Next.js, React and TypeScript
+# ZONE Marketplace V3.2
 
-A local-business marketplace prototype with fictional listings. Search by city and keyword or preview a category in the ZONE Window. The directory follows the demo notice, with Three.js informational sections and a ZONE Coins preview below it. Both `/` and `/zonemarketplace/` are supported.
+This package contains the Next.js source, local artwork, tests and a static build in `out/`. The marketplace uses fictional businesses. Both `/` and `/zonemarketplace/` are supported.
+
+## Preview the packaged build
+
+Extract the ZIP first. From the folder containing `package.json`, run the following commands with Node.js 22.13+ or 24 LTS.
+
+```sh
+npm ci
+npm run preview
+```
+
+Visit http://127.0.0.1:4173/ in a browser. The preview server serves `out/` over HTTP. Run `npm run build` after editing the source to update that directory.
+
+## What changed in V3.2
+
+- All 14 category buttons fall into place again when the grid leaves the screen and returns from either direction. Keyboard focus settles the buttons immediately.
+- ZONE Window pairs each product with related artwork. Electronics has sound waves and earbuds, Restaurants has steam and curry leaves, Textiles has a spool and gold thread, Groceries has leaves and droplets, and Gifts has ribbons and confetti.
+- ZONE Coins keeps a single silver coin with moving teal and violet light trails. Select the coin or **View the coin** to open the full-screen view. Drag horizontally, or focus the coin and press the arrow keys to rotate. Home resets it. Close with Escape or the close button.
+- Reduced motion keeps the new backgrounds still and disables automatic drops. The About sections are unchanged.
+
+## Retained from V3.1
+
+- The opening search uses a six-second 3D background loop from the V3 demo. The video contains only artwork. The heading, city selector, suggestions, search button and floating links are HTML controls.
+- The ZONE Window is now a separate section with five product previews.
+- Local picks show three demo businesses for the selected city. With All India selected, the preview highlights Coimbatore. Searches still cover all six cities until a location is chosen. View all and Filters open the full directory for the highlighted city.
+- ZONE Coins shows one silver coin. Select the coin or View the coin to open the close-up.
+- The opening hero is the only main search section. After ZONE Coins, the category shortcuts lead into the requirement matcher and full directory. The Go local and Discover featured businesses sections have been removed.
+- `public/v3/` holds the rendered motion files and compact WebP artwork. No rendering tools or external media services are required to run the site. The page pauses playback outside the viewport and respects the browser's reduced-motion preference. The opening controls also include a pause button.
 
 ## Local development
 
@@ -37,11 +64,11 @@ For example, an unused variable or a variable declared with `let` that is never 
 
 ## The ZONE Window
 
-The hero is one screen tall. Scroll down to browse categories, or use the Categories link. Use the picker, arrow buttons or a horizontal swipe to preview Electronics, Restaurants, Textiles, Groceries and Gifts. The Explore button applies the current category and city to the directory. Previewing alone leaves the directory filters unchanged.
+Scroll past the hero to use the ZONE Window, or choose Categories to skip the product preview. Use the picker, arrow buttons or a horizontal swipe to preview Electronics, Restaurants, Textiles, Groceries and Gifts. The Explore button applies the current category and city to the directory. Previewing alone leaves the directory filters unchanged.
 
 Move the cursor to tilt the product or drag it to adjust the viewing angle. With the product focused, the arrow keys adjust the angle and Home resets it. Use the 360° button to play a two-second turntable video on demand. Vertical scrolling never seeks a video or selects a new product.
 
-GSAP animates deliberate slide changes. Reduced motion switches scenes immediately, and ScrollTrigger stops playback when the hero leaves the viewport. Serve the export at the domain root with byte-range support, including the `/zonemarketplace/` route. The local preview server supports these requests.
+GSAP animates deliberate slide changes. Reduced motion switches scenes immediately, and ScrollTrigger stops playback when the ZONE Window leaves the viewport. Serve the export at the domain root with byte-range support, including the `/zonemarketplace/` route. The local preview server supports these requests.
 
 ## Features
 
@@ -60,7 +87,10 @@ GSAP animates deliberate slide changes. Reduced motion switches scenes immediate
 
 - `src/App.tsx`: shared query/filter/listing/saved state.
 - `src/data/marketplace.ts`: category definitions, sample city/locality data, seed records, typed filters and pure filter/sort function.
-- `src/components/Hero.tsx` holds the city picker, search form and category action.
+- `src/components/Hero.tsx` holds the hero search form and the ZONE Window copy.
+- `src/components/HeroMotion.tsx` manages opening video playback.
+- `src/components/LocalPicks.tsx` connects local highlights to the directory.
+- `src/styles/combined.css` contains the V3 layout, palette and motion rules.
 - `src/data/sectors.ts` connects the five scenes directly to directory categories.
 - `src/components/SectorStage.tsx` handles the product picker, poster loading and turntable playback.
 - `src/components/pageMotion.ts` tracks the pointer and scroll position for visible artwork. `src/styles/motion.css` applies those values to the image layers.
@@ -75,7 +105,7 @@ GSAP animates deliberate slide changes. Reduced motion switches scenes immediate
 - `src/styles/marketplace.css`: directory-specific visual styling and responsive layouts.
 - `src/styles/window.css` defines the colour system and responsive product layouts. `src/styles/market.css` carries those colours through the directory and business pages.
 - `src/data/artwork.ts` maps products and businesses to local images.
-- StorySection, the three informational models and ZONE Coins appear below the directory.
+- ZONE Coins follows Local picks. The three informational models appear below the directory.
 
 ## Test
 

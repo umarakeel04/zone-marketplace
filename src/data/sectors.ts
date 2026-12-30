@@ -4,17 +4,14 @@ import headphones from "../assets/window/sound-1280.webp";
 import soundSmall from "../assets/window/sound-640.webp";
 import soundThumb from "../assets/window/sound-1280-thumb.webp";
 import earbud from "../assets/window/earbud.webp";
-import speaker from "../assets/window/speaker.webp";
 import dosa from "../assets/window/table-1280.webp";
 import tableSmall from "../assets/window/table-640.webp";
 import tableThumb from "../assets/window/table-1280-thumb.webp";
-import bowl from "../assets/window/chutney.webp";
 import leafLeft from "../assets/window/leaf-left.webp";
 import leafRight from "../assets/window/leaf-right.webp";
 import cloth from "../assets/window/loom.webp";
 import loomThumb from "../assets/window/loom-thumb.webp";
 import spool from "../assets/window/spool.webp";
-import bag from "../assets/window/bag.webp";
 import apple from "../assets/window/apple.webp";
 import appleThumb from "../assets/window/apple-thumb.webp";
 import leaf from "../assets/window/apple-leaf.webp";
@@ -50,16 +47,16 @@ export const sectors: Sector[] = [
     name: "Electronics",
     category: "Electronics",
     description:
-      "Graphite headphones with brushed aluminium hinges, a woven speaker and an earbud.",
+      "Graphite headphones framed by earbuds and a sound wave.",
     colour: "#293c8e",
     light: "#c0cffa",
     gradient: ["#3d5ee0", "#0e1854"],
     thumb: soundThumb,
     small: soundSmall,
     layers: [
-      [headphones, 57, 52, 74, 1],
-      [earbud, 41, 25, 19, 2.1],
-      [speaker, 72, 77, 25, 1.6],
+      [headphones, 50, 50, 100, 1],
+      [earbud, 0, 70, 20, 1.6, 0, -26],
+      [earbud, 96, 23, 16, 1.9, 0, 32],
     ],
   },
   {
@@ -73,25 +70,24 @@ export const sectors: Sector[] = [
     thumb: tableThumb,
     small: tableSmall,
     layers: [
-      [dosa, 59, 56, 74, 1],
-      [bowl, 70, 24, 23, 1.8],
-      [leafLeft, 40, 27, 11, 2.4],
-      [leafRight, 43, 82, 12, 1.7, 2],
+      [dosa, 50, 50, 100, 1],
+      [leafLeft, 5, 22, 20, 1.7, 0, -12],
+      [leafRight, 99, 41, 18, 2.1, 0, 42],
+      [leafRight, 7, 78, 18, 1.5, 0, -75],
     ],
   },
   {
     word: "LOOM",
     name: "Textiles",
     category: "Textiles & Apparel",
-    description: "Emerald Coimbatore cotton, gold selvedge and a woven handbag with a silk scarf.",
+    description: "Emerald Coimbatore cotton with a gold selvedge and a spool of thread.",
     colour: "#075641",
     light: "#b4e4ce",
     gradient: ["#14806a", "#032019"],
     thumb: loomThumb,
     layers: [
-      [cloth, 59, 52, 74, 1],
-      [spool, 71, 76, 28, 1.8],
-      [bag, 71, 23, 21, 0.6, 3],
+      [cloth, 50, 50, 100, 1],
+      [spool, 1, 76, 27, 1.7, 0, -14],
     ],
   },
   {
@@ -104,9 +100,10 @@ export const sectors: Sector[] = [
     gradient: ["#87942b", "#202b04"],
     thumb: appleThumb,
     layers: [
-      [apple, 57, 52, 69, 1],
-      [leaf, 41, 30, 18, 1.8, 1, -24],
-      [leaf, 72, 73, 25, 2.1, 0, 135],
+      [apple, 50, 50, 100, 1],
+      [leaf, 5, 21, 24, 2, 0, -15],
+      [leaf, 96, 69, 30, 1.8, 0, 160],
+      [leaf, 7, 82, 16, 1.6, 0, 25],
     ],
   },
   {
@@ -119,9 +116,9 @@ export const sectors: Sector[] = [
     gradient: ["#bf3865", "#420727"],
     thumb: giftThumb,
     layers: [
-      [gift, 57, 52, 65, 1],
-      [ribbon, 41, 26, 21, 0.7, 2, -39],
-      [ribbon, 71, 77, 30, 1.9, 0, -28],
+      [gift, 50, 50, 100, 1],
+      [ribbon, 4, 29, 36, 1.8, 0, 43],
+      [ribbon, 97, 72, 35, 1.5, 0, -49],
     ],
   },
 ];

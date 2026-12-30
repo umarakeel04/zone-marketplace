@@ -10,6 +10,7 @@ import {
 import { ArrowDown, ArrowLeft, ArrowRight, MoveHorizontal, RotateCcw } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { WindowBackdrop } from "./WindowBackdrop";
 import { sectors } from "../data/sectors";
 import { listings } from "../data/marketplace";
 import { paintDepth, watchMotion } from "./pageMotion";
@@ -158,6 +159,7 @@ export default function SectorStage({ scene, onScene, children, city }: Props) {
 
   return (
     <section
+      id="window"
       className="sector"
       aria-label="Featured categories"
       aria-roledescription="carousel"
@@ -211,55 +213,57 @@ export default function SectorStage({ scene, onScene, children, city }: Props) {
               {world.name}
             </div>
             <div className="world-space">
-              <div className="world-shadow" />
-              {world.layers.map(([src, x, y, size, depth, blur = 0, rotation = 0], k) => (
-                <div
-                  key={k}
-                  className={`subject subject-${k}`}
-                  style={
-                    {
-                      "--x": x,
-                      "--y": y,
-                      "--size": size,
-                      "--depth": depth,
-                      "--blur": blur + "px",
-                      "--rotation": rotation + "deg",
-                    } as CSSProperties
-                  }
-                >
-                  {k === 0 && i === scene && spin !== "idle" && (
-                    <video
-                      muted
-                      playsInline
-                      src={`/turns/${world.word.toLowerCase()}.webm`}
-                      hidden={spin !== "playing"}
-                      ref={playTurn}
-                      onPlaying={() => setSpin("playing")}
-                      onEnded={() => setSpin("idle")}
-                      onError={() => {
-                        setSpin("idle");
-                        setFailed(true);
-                      }}
-                    />
-                  )}
-                  {loaded.has(i) && (
-                    <picture>
-                      {!k && world.small && (
-                        <source media="(max-width: 600px)" srcSet={world.small.src} />
-                      )}
-                      <img
-                        src={src.src}
-                        alt={k ? "" : world.description}
-                        fetchPriority={k ? "auto" : "high"}
-                        draggable="false"
+              <div className="art-frame">
+                {(i === scene || i === previous) && <WindowBackdrop theme={world.word} />}
+                {world.layers.map(([src, x, y, size, depth, blur = 0, rotation = 0], k) => (
+                  <div
+                    key={k}
+                    className={`subject subject-${k}`}
+                    style={
+                      {
+                        "--x": x,
+                        "--y": y,
+                        "--size": size,
+                        "--depth": depth,
+                        "--blur": blur + "px",
+                        "--rotation": rotation + "deg",
+                      } as CSSProperties
+                    }
+                  >
+                    {k === 0 && i === scene && spin !== "idle" && (
+                      <video
+                        muted
+                        playsInline
+                        src={`/turns/${world.word.toLowerCase()}.webm`}
+                        hidden={spin !== "playing"}
+                        ref={playTurn}
+                        onPlaying={() => setSpin("playing")}
+                        onEnded={() => setSpin("idle")}
                         onError={() => {
-                          if (!k && i === scene) setFailed(true);
+                          setSpin("idle");
+                          setFailed(true);
                         }}
                       />
-                    </picture>
-                  )}
-                </div>
-              ))}
+                    )}
+                    {loaded.has(i) && (
+                      <picture>
+                        {!k && world.small && (
+                          <source media="(max-width: 600px)" srcSet={world.small.src} />
+                        )}
+                        <img
+                          src={src.src}
+                          alt={k ? "" : world.description}
+                          fetchPriority={k ? "auto" : "high"}
+                          draggable="false"
+                          onError={() => {
+                            if (!k && i === scene) setFailed(true);
+                          }}
+                        />
+                      </picture>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         ))}

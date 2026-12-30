@@ -27,14 +27,14 @@
 .section-heading {
   margin-bottom: clamp(22px, 2.6vw, 42px);
 }
-.market :is(.section-heading, .featured-header, .requirement-intro) h2 {
+.market :is(.section-heading, .requirement-intro) h2 {
   line-height: 1.07;
   font-size: var(--display);
   font-weight: 540;
   letter-spacing: -0.061em;
   text-wrap: balance;
 }
-.market :is(.section-heading, .featured-header) p {
+.market .section-heading p {
   font-size: clamp(15px, 1.15vw, 19px);
   margin-top: 10px;
 }
@@ -140,101 +140,6 @@
   }
 }
 
-/* Featured collection. Photos lead the horizontal rail. */
-.featured-section {
-  background: var(--ink);
-  color: var(--paper);
-  border: none;
-}
-.featured-header {
-  margin-bottom: 25px;
-}
-.featured-eyebrow {
-  background: none;
-  border: 0;
-  padding: 0;
-  font-size: 13px;
-  font-weight: 550;
-  color: var(--tint);
-  margin-bottom: 15px;
-}
-.featured-header h2 {
-  color: var(--paper);
-}
-.featured-header p,
-.featured-see-all {
-  color: var(--tint);
-}
-.featured-see-all:hover {
-  background: none;
-  color: white;
-  text-decoration: underline;
-}
-.featured-section :is(.featured-tab, .featured-controls button):focus-visible {
-  outline-color: var(--tint);
-}
-.carousel-nav button {
-  background: none;
-  border-color: #ffffff61;
-  color: white;
-  width: 45px;
-  height: 45px;
-}
-.carousel-nav button:hover {
-  background: var(--paper);
-  color: var(--ink);
-  border-color: transparent;
-}
-.featured-tabs {
-  gap: 22px;
-  border-bottom: 1px solid #ffffff3d;
-  padding-bottom: 0;
-  margin-bottom: 28px;
-}
-.featured-tab {
-  font-size: 14px;
-  padding: 12px 1px 16px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  color: #ffffffb3;
-  font-weight: 550;
-}
-.featured-tab:hover,
-.featured-tab.is-active {
-  background: none;
-  color: #fff;
-  border-bottom-color: var(--tint);
-  box-shadow: none;
-}
-.featured-tab:focus-visible {
-  outline-offset: -3px;
-}
-.featured-track {
-  padding: 4px 0 18px;
-  scrollbar-color: var(--tint) #ffffff1a;
-}
-.market .atrio-card {
-  background: var(--paper);
-  gap: 14px;
-  padding: 0 18px 6px;
-  border: none;
-  border-radius: 19px;
-  transform: none;
-  box-shadow: none;
-  overflow: hidden;
-}
-.atrio-media-link {
-  margin-inline: -18px;
-  width: calc(100% + 36px);
-  border-radius: 0;
-}
-.atrio-thumb {
-  border: 0;
-  border-radius: 0;
-  aspect-ratio: 1.58;
-}
-.atrio-thumb-cat,
 .listing-type-badge {
   left: 14px;
   top: 14px;
@@ -245,63 +150,20 @@
   background: var(--paper);
   box-shadow: none;
 }
-.atrio-card :focus-visible,
 .marketplace-directory .card-media-link:focus-visible {
   outline-offset: -4px;
 }
-.atrio-card-top {
-  gap: 9px;
-  align-items: center;
-}
-.atrio-card .vendor-logo:not(:has(img)) {
-  display: none;
-}
-.atrio-name,
 .marketplace-directory .listing-name {
   font-size: clamp(18px, 1.34vw, 22px);
   letter-spacing: -0.04em;
   font-weight: 660;
 }
-.atrio-type-pill,
-.atrio-context-pill {
-  background: none;
-  color: var(--muted);
-  padding-inline: 0;
-  font-weight: 590;
-  letter-spacing: 0.035em;
-}
-.atrio-meta-list {
-  font-size: 13.5px;
-  gap: 8px;
-}
-.atrio-meta-list svg {
-  color: var(--tone);
-}
-.atrio-save,
 .marketplace-directory .media-save-button {
   border-radius: 50%;
   min-height: 38px;
   min-width: 38px;
   box-shadow: none;
 }
-.market .atrio-cta {
-  background: none;
-  border: 0;
-  border-top: 1px solid var(--line);
-  padding: 15px 0;
-  border-radius: 0;
-  font-size: 14px;
-  font-weight: 640;
-  gap: 4px;
-}
-.atrio-cta-action {
-  font-size: 13px;
-  font-weight: 640;
-}
-.atrio-cta:hover .atrio-cta-action {
-  text-decoration: underline;
-}
-
 /* Sourcing form. */
 .requirement-section {
   background: var(--glaze);
@@ -538,8 +400,7 @@
   font-size: 13px;
   font-weight: 580;
 }
-.market .listing-name:hover,
-.market .atrio-name:hover {
+.market .listing-name:hover {
   color: var(--tone);
 }
 .market .load-more {
@@ -731,19 +592,6 @@
     font-size: 13px;
     margin-top: 8px;
   }
-  .featured-tabs {
-    gap: 18px;
-  }
-  .featured-controls {
-    justify-content: space-between;
-    width: 100%;
-  }
-  .featured-see-all {
-    padding-inline: 0;
-  }
-  .featured-tab {
-    padding: 9px 0 12px;
-  }
   .detail-vendor-header {
     display: block;
     padding-top: 20px;
@@ -793,12 +641,6 @@
   }
   .category-location {
     margin-top: 0;
-  }
-  .featured-eyebrow {
-    font-size: 12px;
-  }
-  .featured-eyebrow svg {
-    flex: none;
   }
   .requirement-icon img {
     width: 74px;
