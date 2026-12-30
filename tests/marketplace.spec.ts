@@ -15,7 +15,10 @@ test("UI-01: category and keyword search with city, locality and business type",
   await expect(page.getByRole("heading", { name: "About Customer" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "ZONE Coins", exact: true })).toBeVisible();
   await expect(page.locator(".jump")).toHaveCount(0);
+  const menu = page.getByRole("button", { name: "Toggle menu" });
+  await menu.click();
   await expect(page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Customers", exact: true })).toHaveAttribute("href", "#2");
+  await page.keyboard.press("Escape");
   await expect(page.locator(".category-tile")).toHaveCount(14);
   await expect(page.getByRole("navigation", { name: "Main navigation" }).locator('a[href^="https:"]')).toHaveCount(0);
   await page.getByLabel("Search city").selectOption("Coimbatore");
@@ -383,7 +386,7 @@ test("UI-20: sample open-now quick filter and sidebar stay synced and combine wi
   await page.getByRole("button", { name: "Back to marketplace" }).click();
   await page.getByRole("button", { name: "Remove open now filter" }).click();
   await expect(page.locator("#listings .result-count")).toHaveText("28 results");
-  await openFilters(page);
+  await expect(page.getByRole("button", { name: "Filters", exact: true })).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("checkbox", { name: "Open now (sample hours)" })).not.toBeChecked();
 });
 
@@ -442,17 +445,23 @@ test("UI-23: hero autocomplete suggestions, recent searches and Browse Categorie
   await expect(page.getByRole("button", { name: "Browse Categories" })).toBeVisible();
 });
 
-test("UI-24: featured businesses tabs switch collections and carry demo recommendation label", async ({ page }) => {
+test("UI-24: ZONE Coins shows one coin and links to a working close-up", async ({ page }) => {
   await page.goto("/");
-  const featured = page.locator("#featured");
-  await expect(featured.getByText("Demo recommendations")).toBeVisible();
-  await expect(featured.locator(".atrio-card")).toHaveCount(8);
-  await featured.getByRole("tab", { name: "Popular suppliers" }).click();
-  await expect(featured.locator(".atrio-type-pill").first()).toHaveText(/Wholesaler|Manufacturer/i);
-  await featured.getByRole("tab", { name: "Recently added" }).click();
-  await expect(featured.locator(".atrio-context-pill").first()).toContainText("ago");
-  await featured.locator(".atrio-card").first().getByRole("button", { name: /View details/ }).click();
-  await expect(page).toHaveURL(/\?business=/);
+  await page.getByRole("link", { name: "Coins", exact: true }).click();
+  const rewards = page.locator(".rewards");
+  await expect(rewards).toBeInViewport();
+  await expect(rewards.locator(".coin img")).toHaveCount(1);
+  await expect(rewards.locator(".coin img")).toBeVisible();
+  await expect(rewards.locator("video")).toHaveCount(0);
+  await expect(page.locator("#go-local, #featured, .featured-section, .go-local")).toHaveCount(0);
+  await expect(page.locator('a[href="#go-local"], a[href="#featured"]')).toHaveCount(0);
+  await expect(page.locator("#local-picks .picks-grid article")).toHaveCount(3);
+  await expect(page.locator("#listings .listing-card")).toHaveCount(9);
+  await rewards.getByRole("button", { name: "Enlarge ZONE Coin" }).click();
+  const dialog = page.getByRole("dialog", { name: "ZONE Coin close-up" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close preview" }).click();
+  await expect(dialog).toBeHidden();
 });
 
 test("UI-25: structured filters, price sort and unknown business URL fallback", async ({ page }) => {
@@ -513,20 +522,20 @@ test("UI-27: secondary navigation returns focus on Escape and closes after follo
   }
   await expect(page.locator(".saved-nav")).toBeInViewport();
   await toggle.press("Enter");
-  const featured = nav.getByRole("link", { name: "Featured" });
-  await expect(featured).toBeFocused();
+  const windowLink = nav.getByRole("link", { name: "ZONE Window" });
+  await expect(windowLink).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(featured).toBeHidden();
+  await expect(windowLink).toBeHidden();
   await toggle.press("Space");
-  await featured.press("Enter");
+  await windowLink.press("Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await expect(page).toHaveURL(/\/zonemarketplace\/#featured$/);
-  await expect(featured).toBeHidden();
-  await expect(page.locator("#featured")).toBeInViewport();
+  await expect(page).toHaveURL(/\/zonemarketplace\/#window$/);
+  await expect(windowLink).toBeHidden();
+  await expect(page.locator("#window")).toBeInViewport();
   const header = await page.locator(".site-header").boundingBox();
-  expect((await page.locator("#featured").boundingBox())!.y).toBeGreaterThanOrEqual(header!.height);
+  expect((await page.locator("#window").boundingBox())!.y).toBeGreaterThanOrEqual(header!.height);
 });
 
 test("UI-28: search fits a short phone and category shortcuts still work at reduced motion", async ({ page }) => {

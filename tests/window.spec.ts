@@ -48,6 +48,7 @@ test("Window • bounded pointer and keyboard rotation with reset", async ({ pag
   await page.goto("/");
   const slider = page.getByRole("slider", { name: "Turn featured products" });
   await expect(slider).toBeVisible({ timeout: 15000 });
+  await page.locator(".sector").evaluate(node => node.scrollIntoView({behavior:"instant"}));
   const box = (await slider.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -206,6 +207,8 @@ test("Window • horizontal touch switches scenes and vertical touch scrolls", a
     await page.goto("/");
     const stage = page.locator(".sector");
     await expect(stage.getByRole("slider")).toBeVisible({ timeout: 15000 });
+    await stage.evaluate(node => node.scrollIntoView({ behavior: "instant" }));
+    const startY = await page.evaluate(() => scrollY);
     const session = await page.context().newCDPSession(page);
     async function swipe(dx: number, dy: number) {
       await session.send("Input.dispatchTouchEvent", {
@@ -223,11 +226,11 @@ test("Window • horizontal touch switches scenes and vertical touch scrolls", a
     await swipe(-130, 3);
     await expect(stage.locator(".window-word")).toHaveText("TABLE");
     await expect(stage).toHaveAttribute("data-moving", "false");
-    expect(await page.evaluate(() => scrollY)).toBe(0);
+    expect(await page.evaluate(() => scrollY)).toBe(startY);
     await swipe(120, 4);
     await expect(stage.locator(".window-word")).toHaveText("SOUND");
     await swipe(4, -165);
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(25);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(startY + 25);
     await expect(stage.locator(".window-word")).toHaveText("SOUND");
   } finally {
     await page.close();
@@ -240,17 +243,17 @@ test("Scene colours follow visitors into business details and back", async ({ pa
   const shell = page.locator(".market");
   const surfaces = () =>
     page
-      .locator(".featured-section, .requirement-section, .results-section, footer")
+      .locator(".requirement-section, .results-section, footer")
       .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor));
   const first = await surfaces();
-  expect(first).toHaveLength(4);
+  expect(first).toHaveLength(3);
   await expect(page.locator(".site-header")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await page.locator(".window-arrows button").last().click();
   await expect(shell).toHaveAttribute("data-palette", "TABLE");
   const second = await surfaces();
-  for (const i of [0, 1, 3]) expect(second[i]).not.toEqual(first[i]);
-  expect(first[2]).toEqual("rgb(244, 244, 241)");
-  expect(second[2]).toEqual(first[2]);
+  for (const i of [0, 2]) expect(second[i]).not.toEqual(first[i]);
+  expect(first[1]).toEqual("rgb(244, 244, 241)");
+  expect(second[1]).toEqual(first[1]);
   await page.locator(".listing-card .listing-name").first().click();
   await expect(page.locator(".detail-page")).toBeVisible();
   await expect(shell).toHaveAttribute("data-palette", "TABLE");
@@ -280,7 +283,7 @@ test("Narrow phone keeps controls apart and the business gallery stable", async 
   await expect(page.locator(".window-word")).toHaveText("TABLE");
   const action = (await page.locator(".window-action").boundingBox())!;
   const arrows = (await page.locator(".window-arrows").boundingBox())!;
-  expect(action.x + action.width).toBeLessThan(arrows.x);
+  expect(arrows.y + arrows.height).toBeLessThan(action.y);
   await page.locator(".window-action").click();
   await page.locator(".listing-card .listing-name").first().click();
   const stage = page.locator(".detail-stage");
