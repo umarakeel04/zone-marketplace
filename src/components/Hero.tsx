@@ -376,10 +376,10 @@ export function Shortcuts({ onCategory, onBrowseCategories }: Pick<WindowProps, 
       </div>
       <div className="demo-notice" role="note">
         <strong>
-          <Info size={20} aria-hidden="true" /> Marketplace demo
+          <Info size={20} aria-hidden="true" /> How it works
         </strong>
         <span>Find local shops, suppliers and services across India.</span>
-        <span>Businesses, ratings and prices are fictional. Enquiries stay on this device.</span>
+        <span>Enquiries stay on this device.</span>
       </div>
     </>
   );

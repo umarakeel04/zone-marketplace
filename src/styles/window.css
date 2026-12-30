@@ -5,20 +5,26 @@
   font-display: swap;
 }
 .market {
-  --tone: var(--scene-base, var(--base));
-  --tint: var(--scene-light, var(--light));
-  --ink: color-mix(in srgb, var(--tone) 25%, #0c1010);
-  --muted: color-mix(in srgb, var(--ink) 70%, #fff);
-  --paper: color-mix(in srgb, var(--tint) 11%, #fffefb);
-  --sky: color-mix(in srgb, var(--tint) 30%, #fffff9);
-  --surface: color-mix(in srgb, var(--tint) 19%, white);
-  --glaze: color-mix(in srgb, var(--tint) 52%, white);
-  --line: color-mix(in srgb, var(--tone) 17%, transparent);
+  --day: #f7f6fb;
+  --violet: #5b4ff0;
+  --paper: var(--day);
+  --sky: var(--day);
+  --ink: var(--type);
+  --muted: #565463;
+  --tone: var(--violet);
+  --glaze: #eeecff;
+  --line: #dcdae8;
+  --surface: var(--day);
+  --tint: #e5e2ff;
   --pad: max(5%, (100% - 1470px)/2);
   color: var(--ink);
   font-family: "DM Sans", Arial, sans-serif;
   background: var(--paper);
   font-optical-sizing: auto;
+}
+#window {
+  --tone: var(--scene-base, var(--base));
+  --tint: var(--scene-light, var(--light));
 }
 .market :focus-visible {
   outline: 3px solid var(--tone);
@@ -468,7 +474,7 @@
   flex-wrap: wrap;
 }
 .hero-shortcuts {
-  background: #f4f4f1;
+  background: var(--day);
   padding: 14px 4vw;
   font-size: 14px;
   --control: 44px;

@@ -18,7 +18,7 @@ for (const [index, [word, action, category]] of scenes.entries()) {
     await city.selectOption("Coimbatore");
     await query.fill("cotton fabric");
     await query.press("Escape");
-    await expect(page.getByRole("status")).toContainText("28 results");
+    await expect(page.getByRole("status")).toContainText("28 businesses");
     const cards = page.locator(".listing-card");
     const original = await cards.allTextContents();
     await stage.getByRole("button", { name: "Next", exact: true }).press("Enter");
@@ -237,7 +237,7 @@ test("Window • horizontal touch switches scenes and vertical touch scrolls", a
   }
 });
 
-test("Scene colours follow visitors into business details and back", async ({ page }) => {
+test("Window selection persists while page colours stay consistent", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const shell = page.locator(".market");
@@ -251,9 +251,8 @@ test("Scene colours follow visitors into business details and back", async ({ pa
   await page.locator(".window-arrows button").last().click();
   await expect(shell).toHaveAttribute("data-palette", "TABLE");
   const second = await surfaces();
-  for (const i of [0, 2]) expect(second[i]).not.toEqual(first[i]);
-  expect(first[1]).toEqual("rgb(244, 244, 241)");
-  expect(second[1]).toEqual(first[1]);
+  expect(first).toEqual(["rgb(247, 246, 251)", "rgb(247, 246, 251)", "rgb(13, 13, 19)"]);
+  expect(second).toEqual(first);
   await page.locator(".listing-card .listing-name").first().click();
   await expect(page.locator(".detail-page")).toBeVisible();
   await expect(shell).toHaveAttribute("data-palette", "TABLE");

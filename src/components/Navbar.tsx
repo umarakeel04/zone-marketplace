@@ -28,6 +28,7 @@ export default function Navbar({
   const extraLinks = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState("#market");
   const progressBar = useRef<HTMLDivElement>(null);
+  const [dockHidden, setDockHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [overHero, setOverHero] = useState(!onNavigateHome);
 
@@ -36,7 +37,7 @@ export default function Navbar({
     extraLinks.current?.querySelector("a")?.focus({ preventScroll: true });
     function closeOutside(event: Event) {
       const target = event.target as Node;
-      if (!extraLinks.current?.contains(target) && !toggle.current?.contains(target)) setOpen(false);
+      if (!extraLinks.current?.closest("nav")?.contains(target) && !toggle.current?.contains(target)) setOpen(false);
     }
     const wide = matchMedia("(min-width: 1200px)");
     const close = () => setOpen(false);
@@ -52,6 +53,7 @@ export default function Navbar({
 
   useEffect(() => {
     let frame: number | null = null;
+    let anchor = 0;
 
     function updateScroll() {
       frame = null;
@@ -60,7 +62,13 @@ export default function Navbar({
       const progress =
         maxScroll > 0 ? Math.min(1, Math.max(0, page.scrollTop / maxScroll)) : 0;
 
-      setScrolled(page.scrollTop > 8);
+      // Ignore small trackpad movements and overscroll at either end.
+      const top = Math.max(0, Math.min(page.scrollTop, maxScroll));
+      if (top <= 16 || Math.abs(top - anchor) >= 12) {
+        setDockHidden(top > 16 && top > anchor);
+        anchor = top;
+      }
+      setScrolled(top > 8);
       setOverHero(["market", "categories", "3"].some(id => {
         const rect = document.getElementById(id)?.getBoundingClientRect();
         return rect && rect.top <= 48 && rect.bottom >= 68;
@@ -152,7 +160,7 @@ export default function Navbar({
         <strong className="word">IDZONE</strong><span className="brand-label">Marketplace</span>
       </a>
       <nav id="main-navigation" aria-label="Main navigation">
-        <div className="dock">{navLinks.slice(0, 4).map(link)}</div>
+        <div className="dock" data-hidden={dockHidden && !open}>{navLinks.slice(0, 4).map(link)}</div>
         <div id="secondary-links" ref={extraLinks} className={open ? "expanded" : ""}>
           {navLinks.slice(4).map(link)}
         </div>

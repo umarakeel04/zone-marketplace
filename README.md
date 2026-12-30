@@ -1,4 +1,4 @@
-# ZONE Marketplace V3.2
+# ZONE Marketplace V3.3
 
 This package contains the Next.js source, local artwork, tests and a static build in `out/`. The marketplace uses fictional businesses. Both `/` and `/zonemarketplace/` are supported.
 
@@ -13,12 +13,20 @@ npm run preview
 
 Visit http://127.0.0.1:4173/ in a browser. The preview server serves `out/` over HTTP. Run `npm run build` after editing the source to update that directory.
 
+## What changed in V3.3
+
+- Marketplace, Vendors and Customers use dark backgrounds, interactive 3D models with glowing orbits, and feature cards that swing into place. The pause button stops the orbit animation.
+- Local picks and directory listings show category and city labels, prices and enquiry actions. Hover with a mouse for tilt, zoom and a light sweep. Reduced motion disables these effects.
+- Scroll down to hide the floating menu. Scroll up, open the header menu or use the keyboard to bring it back.
+- Search totals count businesses once across cities. Select a city on a listing to change the branch. The matching form checks for a product or service when submitted.
+- The light sections use off-white with violet actions. Dark sections use near-black with mint accents. The product backgrounds and category colours remain distinct.
+
 ## What changed in V3.2
 
 - All 14 category buttons fall into place again when the grid leaves the screen and returns from either direction. Keyboard focus settles the buttons immediately.
 - ZONE Window pairs each product with related artwork. Electronics has sound waves and earbuds, Restaurants has steam and curry leaves, Textiles has a spool and gold thread, Groceries has leaves and droplets, and Gifts has ribbons and confetti.
 - ZONE Coins keeps a single silver coin with moving teal and violet light trails. Select the coin or **View the coin** to open the full-screen view. Drag horizontally, or focus the coin and press the arrow keys to rotate. Home resets it. Close with Escape or the close button.
-- Reduced motion keeps the new backgrounds still and disables automatic drops. The About sections are unchanged.
+- Reduced motion keeps the new backgrounds still and disables automatic drops.
 
 ## Retained from V3.1
 
@@ -90,7 +98,7 @@ GSAP animates deliberate slide changes. Reduced motion switches scenes immediate
 - `src/components/Hero.tsx` holds the hero search form and the ZONE Window copy.
 - `src/components/HeroMotion.tsx` manages opening video playback.
 - `src/components/LocalPicks.tsx` connects local highlights to the directory.
-- `src/styles/combined.css` contains the V3 layout, palette and motion rules.
+- `src/styles/combined.css` contains the V3 opening layout. Shared colours are in `src/styles/window.css`, and `src/styles/refresh.css` covers the updated cards, navigation and About sections.
 - `src/data/sectors.ts` connects the five scenes directly to directory categories.
 - `src/components/SectorStage.tsx` handles the product picker, poster loading and turntable playback.
 - `src/components/pageMotion.ts` tracks the pointer and scroll position for visible artwork. `src/styles/motion.css` applies those values to the image layers.

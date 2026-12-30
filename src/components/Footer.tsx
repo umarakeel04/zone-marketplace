@@ -161,7 +161,6 @@ export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => 
       </div>
       <div className="legal">
         <b>© 2026 IDZONE — All Rights Reserved.</b>
-        <span>All directory listings are fictional demo data.</span>
         <a href="https://idzone.in/termsofservice" title="Terms of Service">
           Terms of Service
         </a>{" "}

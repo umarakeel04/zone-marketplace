@@ -40,3 +40,42 @@ test("The coin viewer supports a full turn, keyboard reset and Escape", async ({
   await expect(page.locator("#coinView")).toBeHidden();
   await expect(page.locator(".view-coin")).toBeFocused();
 });
+
+test("About cards, orbits and the dock respond to scrolling and pause", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  const stories = page.locator(".marketplace-vision .story");
+  await expect(stories).toHaveCount(3);
+  const first = stories.first();
+  await first.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator(".dock")).not.toBeInViewport();
+  await expect(first).toHaveCSS("background-color", "rgb(13, 13, 19)");
+  await expect(first.locator(".feature")).toHaveCount(4);
+  await expect(first.locator(".feature").last()).toBeInViewport({ ratio: 0.99 });
+  const orbit = first.locator(".orbit-tracer").first();
+  await expect(orbit).toHaveCSS("animation-play-state", "running");
+  await first.locator(".freeze").click();
+  await expect(orbit).toHaveCSS("animation-play-state", "paused");
+  await first.getByRole("button", { name: "Local search" }).click();
+  await expect(first.locator(".feature.lit h3")).toHaveText("Local search");
+  await page.evaluate(() => window.scrollBy({ top: -120, behavior: "instant" }));
+  await expect(page.locator(".dock")).toBeInViewport();
+});
+
+test("Local picks and directory cards show the current city with reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const first = page.locator(".picks-grid article").first();
+  await expect.poll(() => first.evaluate(el => el.clientWidth)).toBeGreaterThan(325);
+  await expect(first.locator(".category-tag")).toHaveText("Restaurants · Coimbatore");
+  await first.hover();
+  await expect(first).toHaveCSS("transform", "none");
+  await expect(first.getByRole("button", { name: "Enquire" })).toBeVisible();
+  await expect(page.locator(".orbit-tracer").first()).toHaveCSS("animation-name", "none");
+  const card = page.locator(".listing-card").first();
+  await card.getByRole("combobox").selectOption({ index: 1 });
+  await expect(card.locator(".category-tag")).toHaveText(
+    (await card.getAttribute("data-category")) + " · " + (await card.getAttribute("data-city")),
+  );
+});
