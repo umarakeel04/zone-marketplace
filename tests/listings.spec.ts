@@ -38,7 +38,7 @@ test("A city change keeps saving, comparison and the enquiry tied to the right b
   await expect(city).toHaveCount(0);
 });
 
-test("Hover tilts the card and comparison sends a copy of its photo into the tray", async ({
+test("Hover keeps the photo visible and comparison sends a copy of its photo into the tray", async ({
   page,
 }) => {
   await page.goto("/");
@@ -47,7 +47,7 @@ test("Hover tilts the card and comparison sends a copy of its photo into the tra
   const photo = card.locator("img");
   await photo.evaluate((el: HTMLImageElement) => el.decode());
   await card.hover({ position: { x: 80, y: 80 } });
-  await expect(card.locator(".branch-panel")).toBeVisible();
+  await expect(card.locator(".branch-panel")).toBeHidden();
   await expect(card).not.toHaveCSS("transform", "none");
   await page.mouse.move(0, 0);
   await expect(card.locator(".branch-panel")).toBeHidden();
@@ -85,7 +85,7 @@ test("Phone panel stays within the photo and supports touch, keyboard and reduce
   const compare = card.getByRole("checkbox");
   const readLayout = () =>
     card.locator(".branch-body").evaluate((el: HTMLElement) => [el.offsetTop, el.offsetHeight]);
-  await expect(compare).toHaveCount(0);
+  await expect(compare).toBeEnabled();
   await more.scrollIntoViewIfNeeded();
   const layout = await readLayout();
   await more.tap();
@@ -95,6 +95,10 @@ test("Phone panel stays within the photo and supports touch, keyboard and reduce
   await expect(card).toHaveCSS("transform", "none");
   await card.getByText("Less", { exact: true }).tap();
   await more.press("Enter");
+  await expect(panel).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(panel).toBeFocused();
+  await card.getByRole("button", { name: "Enquire" }).focus();
   await page.keyboard.press("Tab");
   await expect(compare).toBeFocused();
   await page.keyboard.press("Space");

@@ -1,4 +1,4 @@
-# ZONE Marketplace V3.3
+# ZONE Marketplace
 
 This package contains the Next.js source, local artwork, tests and a static build in `out/`. The marketplace uses fictional businesses. Both `/` and `/zonemarketplace/` are supported.
 
@@ -13,10 +13,16 @@ npm run preview
 
 Visit http://127.0.0.1:4173/ in a browser. The preview server serves `out/` over HTTP. Run `npm run build` after editing the source to update that directory.
 
+## Local picks and listing cards
+
+The ZONE Window leads into a rounded Local picks section. Its three cards rise into place once. On phones they stack vertically with a shorter entrance. View all and Filters open the directory for the displayed city. Browsers with typed view transitions slide the directory into view. Reduced motion skips both animations.
+
+Local picks and the directory share Enquire, Compare and Save controls. The directory keeps the city switcher and the More button for branch details. Category shortcuts follow ZONE Coins and remain accessible from the menu.
+
 ## What changed in V3.3
 
 - Marketplace, Vendors and Customers use dark backgrounds, interactive 3D models with glowing orbits, and feature cards that swing into place. The pause button stops the orbit animation.
-- Local picks and directory listings show category and city labels, prices and enquiry actions. Hover with a mouse for tilt, zoom and a light sweep. Reduced motion disables these effects.
+- Local picks and directory listings show category and city labels, prices and enquiry actions.
 - Scroll down to hide the floating menu. Scroll up, open the header menu or use the keyboard to bring it back.
 - Search totals count businesses once across cities. Select a city on a listing to change the branch. The matching form checks for a product or service when submitted.
 - The light sections use off-white with violet actions. Dark sections use near-black with mint accents. The product backgrounds and category colours remain distinct.
@@ -83,7 +89,7 @@ GSAP animates deliberate slide changes. Reduced motion switches scenes immediate
 - 14 categories and 168 fictional branches of 28 businesses, spanning Coimbatore, Chennai, Bengaluru, Hyderabad, Mumbai and Delhi.
 - Category tiles, normalized keyword and city search, locality/business type/rating filters, removable filter chips, sorting, result counts and load more.
 - The directory groups matching demo branches by business name after filtering and sorting. The highest-ranked match appears first. Choose another city on the card to save, compare or enquire about that branch.
-- Hover over a card or activate More to reveal products, availability, opening status, delivery, response time and Compare over the photo. Escape closes the panel. Reduced motion disables tilt, sliding and the photo flight to the comparison tray.
+- Activate More to reveal products, order terms, opening status, delivery and response time over the photo. Escape closes the panel. Reduced motion disables hover animation, sliding and the photo flight to the comparison tray.
 - Side-by-side comparison of two or three listings, preserved across filters until cleared or the page is refreshed.
 - Guided product/service requirement matcher with preferred category/city, optional quantity, ranked matches and prefilled demo enquiry.
 - Sample business opening hours calculated in IST, open-now and rating shortcuts, and schedules in listing details/comparison.

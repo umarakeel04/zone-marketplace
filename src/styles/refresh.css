@@ -9,12 +9,12 @@
   background: white;
   box-shadow: 0 12px 44px #261e630d;
 }
-.market .primary-button, #window .window-action, .picks-title button:last-child {
+.market .primary-button {
   background: var(--violet);
   color: white;
   border-color: transparent;
 }
-.market .primary-button:hover:enabled, #window .window-action:hover, .picks-title button:last-child:hover {
+.market .primary-button:hover:enabled {
   background: #4538ce;
 }
 #requirements .primary-button {
@@ -113,69 +113,6 @@
 }
 .marketplace-vision :focus-visible { outline-color: var(--fresh); }
 
-/* Local picks keep a direct comparison action and share the directory's card finish. */
-.picks-grid article {
-  display: flex;
-  flex-direction: column;
-  container-type: inline-size;
-  background: white;
-  padding: 0 18px 18px;
-  border-radius: 20px;
-  box-shadow: 0 2px 4px #14161c08;
-  transition: transform .18s ease-out, box-shadow .3s;
-  min-width: 0;
-}
-.pick-photo {
-  margin-inline: -18px;
-  aspect-ratio: 4/3;
-  border-radius: 20px 20px 0 0;
-}
-.pick-name button { font-size: clamp(19px,1.7vw,25px); font-weight: 700; }
-.picks-grid p { font-size: 16px; margin-top: 4px; }
-.picks-grid article > span { margin-top: auto; font-size: 14px; }
-.picks-grid .branch-price { min-height: 46px; }
-.picks-grid .branch-actions button { padding-inline: 12px; }
-.picks-grid .branch-actions button[aria-pressed=true] { background: var(--ink); color: white; }
-.category-tag {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  max-width: calc(100% - 28px);
-  background: #0d0d13cc;
-  border-radius: 40px;
-  padding: 8px 13px;
-  color: white;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.25;
-  pointer-events: none;
-}
-:is(#listings .listing-card, .picks-grid article):is(:hover,:focus-within) {
-  box-shadow: 0 0 0 2px var(--violet), 0 15px 40px -9px #5b4ff055;
-}
-:is(#listings .listing-card, .picks-grid article):is(:hover,:focus-within) .category-tag {
-  background: var(--violet);
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(#listings .listing-card, .picks-grid article):hover {
-    transform: perspective(1050px) translateY(-5px) rotateX(var(--turn-x,0deg)) rotateY(var(--turn-y,0deg));
-  }
-  .branch-panel[data-preview=true] { transition-delay: .32s; }
-  .listing-card:hover .listing-media-img { transform: scale(1.09); }
-  .picks-grid article:hover img { scale: 1.1; }
-  :is(.listing-card, .picks-grid article):hover :is(.branch-shot,.pick-photo)::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg,transparent 36%,#ffffff59 50%,transparent 64%);
-    pointer-events: none;
-    animation: photo-sweep .66s ease-out both;
-  }
-}
-@keyframes photo-sweep {
-  from { transform: translateX(-75%); }
-  to { transform: translateX(75%); }
-}
 @media (prefers-reduced-motion: reduce) {
   .site-header .dock, .marketplace-vision .feature, .branch-panel { transition: none; }
   .marketplace-vision .signal { animation: none; }

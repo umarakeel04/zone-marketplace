@@ -8,12 +8,13 @@
   --surface: #fff;
   --glaze: #e9e7ff;
   --directory-action: #463acf;
-  padding-inline: max(4vw, (100% - 1200px)/2);
+  padding-top: clamp(26px, 3vw, 54px);
+  padding-inline: max(5vw, (100% - 1350px)/2);
   background: var(--paper);
   color: var(--ink);
 }
 #listings .section-heading {
-  margin-bottom: 26px;
+  margin-bottom: 20px;
   align-items: center;
 }
 #listings .section-heading h2 {
@@ -83,8 +84,8 @@
 #listings .results-main {
   display: grid;
   align-items: center;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 18px 16px;
+  grid-template-columns: minmax(115px, 1fr) auto minmax(240px, 1fr);
+  gap: 14px 16px;
 }
 #listings .results-main > * {
   grid-column: 1/-1;
@@ -94,7 +95,7 @@
   display: contents;
 }
 #listings .sort-field {
-  grid-area: 1/2;
+  grid-area: 1/-2;
   justify-self: end;
 }
 #listings .sort-field select {
@@ -116,27 +117,20 @@
   font-size: 16px;
 }
 #listings .discovery-quick-filters {
-  grid-area: 1/1/2/3;
+  grid-area: 1/2;
   justify-self: center;
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   margin: 0;
 }
-#listings .results-main:has(.active-filters) .discovery-quick-filters {
-  grid-area: 2/1/3/3;
-  justify-self: start;
-}
-#listings .results-main:has(.active-filters) {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
 #listings .discovery-quick-filters button {
   display: flex;
   align-items: center;
   gap: 6px;
   min-height: 42px;
-  border: 1px solid #d7d8d3;
-  background: transparent;
+  border: 1px solid #e2e1ed;
+  background: white;
   color: var(--ink);
   font-size: 14px;
 }
@@ -158,7 +152,7 @@
   border: none;
 }
 #listings .listing-grid {
-  gap: 28px;
+  gap: 22px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   margin-top: 6px;
@@ -171,8 +165,8 @@
   grid-template-columns: minmax(0, 1fr);
   background: white;
   color: var(--ink);
-  padding: 0;
-  border: 0;
+  padding: clamp(12px, 1vw, 16px);
+  border: 1px solid #e9e8f1;
   border-radius: 20px;
   box-shadow: 0 2px 4px #14161c08;
   transition:
@@ -185,12 +179,12 @@
   position: relative;
   grid-area: 1/1;
   overflow: hidden;
-  border-radius: 20px 20px 0 0;
+  border-radius: 12px;
 }
 .branch-shot {
   width: 100%;
-  aspect-ratio: 4/3;
-  min-height: 265px;
+  aspect-ratio: 2.08;
+  min-height: 204px;
 }
 .branch-shot .card-media-link,
 .branch-shot .listing-media {
@@ -204,33 +198,34 @@
 .branch-shot .listing-media-scrim {
   display: none;
 }
-#listings .branch-save {
-  display: grid;
-  place-items: center;
+#listings .category-tag, .branch-more {
+  color: #171622;
+  background: #fffffff2;
+  border-radius: 40px;
+  padding: 7px 12px;
+  font-size: clamp(12px, 3.7cqw, 14px);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+#listings .category-tag {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 3;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--ink);
-  background: white;
-  border: none;
-  box-shadow: 0 2px 14px #14161c18;
+  top: 10px;
+  left: 10px;
+  max-width: calc(100% - 105px);
 }
-#listings .branch-save[aria-pressed="true"] {
-  background: var(--tone);
-  color: white;
+.branch-more {
+  grid-area: 1/1;
+  place-self: start end;
+  z-index: 2;
+  margin: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
-#listings .branch-save:hover {
-  transform: scale(1.05);
-}
-#listings .branch-save:focus-visible,
-#listings .card-media-link:focus-visible {
-  outline: 3px solid white;
-  box-shadow: 0 0 0 6px #14161c;
-}
+.branch-more::before { content: ""; position: absolute; width: 54px; height: 44px; }
+.branch-more[aria-expanded=true] svg { rotate: 180deg; }
+.branch-more:hover { background: var(--fresh); }
 #listings .card-media-link:focus-visible {
   z-index: 2;
   outline-offset: -6px;
@@ -238,15 +233,15 @@
 .branch-body {
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  padding: 15px 3px 3px;
   grid-area: 2/1;
 }
 #listings .listing-name {
   text-align: left;
   font:
-    700 clamp(20px, 6.35cqw, 25px)/1.2 "DM Sans",
+    600 clamp(20px, 6.35cqw, 25px)/1.2 "DM Sans",
     sans-serif;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
   color: var(--ink);
 }
 #listings .listing-name:hover {
@@ -323,46 +318,98 @@
   font-weight: 700;
 }
 .branch-price {
-  border-top: 1px solid #e1e2dd;
-  padding-top: 13px;
-  margin-top: 8px;
-  align-items: baseline;
+  color: #595966;
+  margin-block: 8px 14px;
   column-gap: 8px;
+  letter-spacing: -.02em;
 }
 .branch-price strong {
-  font-size: clamp(21px, 6.8cqw, 27px);
-  font-weight: 730;
+  font-size: clamp(19px, 5.5cqw, 24px);
+  font-weight: 650;
   line-height: 1.2;
-  letter-spacing: -0.04em;
+  letter-spacing: -.045em;
+  color: var(--type);
 }
+.availability {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: #564f7e;
+  font-size: clamp(12px, 3.6cqw, 15px);
+  font-weight: 530;
+}
+.availability::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.availability:is([data-status=in_stock], [data-status=booking_open]) { color: #216b50; }
 .branch-actions {
   display: flex;
-  gap: 10px;
-  padding-top: 16px;
+  gap: clamp(5px, 2cqw, 10px);
+  border-top: 1px solid #e7e7ed;
+  padding-top: clamp(12px, 4cqw, 18px);
 }
-.branch-actions button {
-  display: grid;
-  place-items: center;
-  min-height: 48px;
+.branch-actions :is(button, .compare-check) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(4px, 2cqw, 10px);
+  min-height: 44px;
   border-radius: 999px;
-  border: 2px solid var(--ink);
-  padding: 0 20px;
-  font:
-    700 16px "DM Sans",
-    sans-serif;
+  border: 1px solid #dcdce2;
+  padding: 0 clamp(8px, 4cqw, 18px);
+  margin: 0;
+  color: var(--type);
+  font: 600 clamp(14px, 4.25cqw, 16px) "DM Sans", sans-serif;
+  letter-spacing: -.03em;
 }
-.branch-actions button:first-child {
-  flex: 1;
-  background: var(--tone);
+.branch-actions button:first-child { border-color: #25242b; }
+#listings .branch-actions button:first-child {
+  border-color: transparent;
+  background: #efedff;
+  color: #473bd0;
+}
+.branch-actions .compare-check { position: relative; }
+.branch-actions .compare-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: inherit;
+  opacity: 0;
+}
+.branch-actions .compare-check:has(:focus-visible) {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+.branch-actions button:last-child {
+  padding: 0;
+  width: clamp(44px, 12cqw, 50px);
+  margin-left: auto;
+  background: #f1f1f5;
+  border: none;
+}
+.branch-actions button:first-child:hover,
+#listings .branch-actions button:first-child:hover,
+.branch-actions .compare-check:hover:not(:has(:disabled)),
+.branch-actions .compare-check:has(:checked) {
+  background: var(--type);
   color: white;
-  border: 0;
 }
-.branch-actions button:first-child:hover {
-  background: #473bd2;
+.branch-actions button[aria-pressed=true] { background: var(--fresh); }
+.branch-actions button[aria-pressed=false]:hover { background: #e3dfff; }
+@container (max-width: 285px) {
+  .branch-actions :is(button, .compare-check) { padding-inline: 8px; }
 }
-.branch-actions button:last-child:is(:hover, [aria-expanded="true"]) {
-  background: var(--ink);
-  color: white;
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #listings .listing-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px #211e4612;
+  }
+  #listings .listing-card:hover .listing-media-img { transform: scale(1.035); }
 }
 
 /* Only the photo shares this layer. The title, switcher and actions never move. */
@@ -375,7 +422,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 18px 20px 6px;
+  padding: 13px 14px;
+  overflow: auto;
+  outline-offset: -4px;
   background: var(--panel);
   color: white;
   font-size: clamp(13px, 3.9cqw, 15px);
@@ -392,7 +441,7 @@
 .branch-kind {
   display: grid;
   gap: 2px;
-  padding-right: 46px;
+  padding-right: 80px;
 }
 .branch-kind strong {
   font-size: 18px;
@@ -406,82 +455,32 @@
   list-style: none;
   padding: 0;
   margin: 0;
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  font-size: clamp(13px, 3.8cqw, 15px);
+  line-height: 1.32;
+  font-weight: 600;
 }
-.branch-panel li {
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid #ffffff66;
-  font-size: clamp(12px, 3.6cqw, 14px);
-  line-height: 1.2;
-}
+.branch-panel li { display: inline; }
+.branch-panel li + li::before { content: " · "; color: #ffffffa8; }
 .branch-facts {
   display: grid;
-  gap: 2px;
-  font-size: clamp(13px, 3.8cqw, 15px);
+  gap: 3px;
+  font-size: clamp(13px, 3.6cqw, 14px);
   line-height: 1.25;
-}
-#listings .branch-panel .compare-check {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: auto 0 0;
-  padding: 0;
-  min-height: 40px;
-  width: fit-content;
-  border: 0;
-  font-size: 16px;
-  color: white;
-  pointer-events: auto;
-}
-#listings .branch-panel .compare-check input {
-  width: 20px;
-  height: 20px;
-  accent-color: #5b4ff0;
-}
-#listings .branch-panel .compare-check input:focus-visible {
-  outline-color: #fff;
 }
 #listings .branch-overlay:has(.branch-panel[data-open="true"]) {
   z-index: 1;
+  pointer-events: auto;
 }
-@container (max-width:345px) {
-  .branch-panel {
-    padding: 14px 14px 7px;
-    gap: 7px;
-  }
-  .branch-body {
-    padding: 16px;
-  }
-  .branch-panel li {
-    padding: 4px 8px;
-  }
-  .branch-panel ul {
-    gap: 5px;
-  }
-  .branch-price {
-    font-size: 13px;
-  }
-  .branch-kind strong {
-    font-size: 17px;
-  }
-  .branch-kind > span {
-    font-size: 11.5px;
-  }
-  .branch-actions button {
-    font-size: 15px;
-    padding-inline: 16px;
-  }
+#listings .branch-panel:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+@container (max-width: 345px) {
+  .branch-shot { min-height: 222px; }
+  .branch-price { font-size: 13px; }
+  .branch-kind strong { font-size: 17px; }
+  .branch-kind > span { font-size: 11.5px; }
 }
-@container (max-width:309px) {
-  .branch-shot {
-    min-height: 284px;
-  }
-  .branch-place > svg {
-    display: none;
-  }
+@container (max-width: 309px) {
+  .branch-shot { min-height: 245px; }
+  .branch-meta .branch-place > svg { display: none; }
 }
 .selection-tray {
   position: sticky;

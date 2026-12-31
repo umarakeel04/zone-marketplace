@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { useState, useEffect, useCallback, type CSSProperties } from "react";
 import { ArrowLeft } from "lucide-react";
 import { sectors } from "./data/sectors";
@@ -177,6 +178,24 @@ export default function App() {
     scrollToElement("listings");
   }
 
+  function browseLocal(location: string, expand: boolean) {
+    const showDirectory = () => {
+      flushSync(() => {
+        setFiltersOpen(expand);
+        changeFilters({ ...initialFilters, city: location });
+      });
+      const directory = document.getElementById("listings");
+      directory?.scrollIntoView({ block: "start", behavior: "instant" });
+      directory?.querySelector<HTMLElement>(expand ? ".mobile-filter-toggle" : "h2")?.focus({ preventScroll: true });
+    };
+    if (document.startViewTransition && CSS.supports("selector(:active-view-transition-type(browse))") &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition({ types: ["browse"], update: showDirectory });
+    } else {
+      showDirectory();
+    }
+  }
+
   function changeFilters(next: Filters) {
     const clean = { ...next, query: tidyQuery(next.query), locality: next.city ? next.locality : "" };
     if (clean.sort !== filters.sort) setBranchIds({});
@@ -330,17 +349,13 @@ export default function App() {
                   after refresh.
                 </p>
               )}
-              <CategoryGrid city={city} category={filters.category} onCategory={chooseCategory} />
               <LocalPicks city={city} saved={savedIds} compared={compareIds}
                 onOpen={openBusiness} onSave={toggleSaved}
                 onCompare={id => setCompareIds(ids => toggleComparison(ids, id))}
-                onBrowse={(location, expand) => {
-                  setFiltersOpen(expand);
-                  changeFilters({ ...initialFilters, city: location });
-                  scrollResults();
-                }}
+                onBrowse={browseLocal}
               />
               <ZoneCoins />
+              <CategoryGrid city={city} category={filters.category} onCategory={chooseCategory} />
               <Shortcuts onCategory={chooseCategory} onBrowseCategories={() => scrollToElement("categories")} />
               <RequirementFinder
                 state={requirementState}

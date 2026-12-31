@@ -1,11 +1,9 @@
-import { resetCard, tiltCard } from "./cardMotion";
+import ListingActions from "./ListingActions";
 import { useId, useRef, useState, type CSSProperties } from "react";
-import { Bookmark, ChevronDown, MapPin, Star } from "lucide-react";
+import { ChevronDown, MapPin, Star } from "lucide-react";
 import {
-  availabilityLabels,
   getBusinessDisplayName,
   isOpenNow,
-  parsePriceParts,
   type DirectoryCategory,
   type Listing,
 } from "../data/marketplace";
@@ -53,33 +51,11 @@ export default function ListingCard({
   compareFull,
   onCompare,
 }: Props) {
-  const [peek, setPeek] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const media = useRef<HTMLButtonElement>(null);
   const more = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const displayName = getBusinessDisplayName(listing);
-  const { value, unit } = parsePriceParts(listing.price);
-  const open = expanded || peek;
-
-  function toggleDetails() {
-    if (expanded) return dismiss();
-    setExpanded(true);
-    // Reveal the panel even when the photo has scrolled behind the sticky header.
-    media.current?.scrollIntoView({
-      block: "nearest",
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-    });
-  }
-
-  function dismiss() {
-    setPeek(false);
-    setExpanded(false);
-    if (panel.current?.contains(document.activeElement))
-      more.current?.focus();
-  }
-
   return (
     <article
       className="listing-card"
@@ -88,18 +64,11 @@ export default function ListingCard({
       data-category={listing.category}
       data-city={listing.city}
       style={{ "--panel": panelColors[listing.category] } as CSSProperties}
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") setPeek(true);
-      }}
-      onPointerMove={tiltCard}
-      onPointerLeave={(event) => {
-        setPeek(false);
-        resetCard(event);
-      }}
       onKeyDown={(event) => {
-        if (open && event.key === "Escape") {
+        if (expanded && event.key === "Escape") {
           event.preventDefault();
-          dismiss();
+          setExpanded(false);
+          more.current?.focus();
         }
       }}
     >
@@ -113,17 +82,41 @@ export default function ListingCard({
           aria-label={`Open details for ${listing.name}`}
         >
           <ListingThumbnail listing={listing} />
-          <span className="category-tag">{listing.category} · {listing.city}</span>
+          <span className="category-tag">{listing.category}</span>
         </button>
-        <button
-          type="button"
-          className="save-button branch-save"
-          onClick={onSave}
-          aria-label={`${saved ? "Remove saved" : "Save"} ${listing.name}`}
-          aria-pressed={saved}
-        >
-          <Bookmark size={20} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
-        </button>
+      </div>
+      <button
+        type="button"
+        className="branch-more"
+        ref={more}
+        aria-controls={panelId}
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+      >
+        {expanded ? "Less" : "More"} <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      <div className="branch-overlay">
+        <div className="branch-panel" tabIndex={0} id={panelId} inert={!expanded} data-open={expanded}>
+          <div className="branch-kind">
+            <strong>{listing.type}</strong>
+            <span>
+              {listing.category} · ~{listing.distanceKm} km (sample)
+            </span>
+          </div>
+          <ul>
+            {listing.products.map((product) => (
+              <li key={product}>{product}</li>
+            ))}
+          </ul>
+          <div className="branch-facts">
+            <span>
+              {listing.deliveryAvailable ? "Delivery available" : "Delivery unavailable"} ·{" "}
+              {listing.moq ? `MOQ ${listing.moq}` : "Flexible qty"}
+            </span>
+            <span>Replies: {listing.response.toLowerCase()}</span>
+            <span>{isOpenNow(listing, now) ? "Open now" : "Closed now"} (sample hours)</span>
+          </div>
+        </div>
       </div>
       <div className="branch-body">
         <ListingHeading listing={listing} onClick={() => onOpen(false)} />
@@ -160,69 +153,15 @@ export default function ListingCard({
             <span>({listing.reviews})</span>
           </div>
         </div>
-        <div className="branch-price">
-          <span>
-            {unit && "From "}
-            <strong>{value}</strong>
-            {unit && ` / ${unit}`}
-          </span>
-          <span>{listing.moq ? `MOQ ${listing.moq}` : "Flexible qty"}</span>
-        </div>
-        <div className="branch-actions">
-          <button type="button" onClick={() => onOpen(true)}>
-            Enquire
-          </button>
-          <button
-            type="button"
-            ref={more}
-            aria-controls={panelId}
-            aria-expanded={open}
-            onClick={toggleDetails}
-          >
-            {expanded ? "Less" : "More"}
-          </button>
-        </div>
-      </div>
-      <div className="branch-overlay">
-        <div
-          ref={panel}
-          className="branch-panel"
-          id={panelId}
-          inert={!open}
-          data-open={open}
-          data-preview={peek && !expanded}
-          onFocus={() => setExpanded(true)}
-        >
-          <div className="branch-kind">
-            <strong>{listing.type}</strong>
-            <span>
-              {listing.category} · ~{listing.distanceKm} km (sample)
-            </span>
-          </div>
-          <ul>
-            {listing.products.map((product) => (
-              <li key={product}>{product}</li>
-            ))}
-          </ul>
-          <div className="branch-facts">
-            <span>
-              {listing.deliveryAvailable ? "Delivery available" : "Delivery unavailable"} ·{" "}
-              {availabilityLabels[listing.availability]}
-            </span>
-            <span>Replies: {listing.response.toLowerCase()}</span>
-            <span>{isOpenNow(listing, now) ? "Open now" : "Closed now"} (sample hours)</span>
-          </div>
-          <label className="compare-check">
-            <input
-              type="checkbox"
-              checked={compared}
-              disabled={compareFull && !compared}
-              onChange={() => onCompare(media.current?.querySelector("img") ?? null)}
-              aria-label={`Compare ${listing.name}`}
-            />
-            Compare
-          </label>
-        </div>
+        <ListingActions
+          listing={listing}
+          saved={saved}
+          compared={compared}
+          compareFull={compareFull}
+          onSave={onSave}
+          onCompare={() => onCompare(media.current?.querySelector("img") ?? null)}
+          onEnquire={() => onOpen(true)}
+        />
       </div>
     </article>
   );

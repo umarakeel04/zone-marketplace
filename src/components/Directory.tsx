@@ -224,7 +224,7 @@ export function Directory({
     <section className="directory-section results-section" id="listings">
       <div className="section-heading">
         <div>
-          <h2>{filters.savedOnly ? "Saved businesses" : filters.category || "Explore businesses"}</h2>
+          <h2 tabIndex={-1}>{filters.savedOnly ? "Saved businesses" : filters.category || "Explore businesses"}</h2>
           <p>
             {filters.savedOnly
               ? "Your shortlist is stored on this device."

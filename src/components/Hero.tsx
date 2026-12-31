@@ -341,7 +341,7 @@ export default function Hero({ scene, onScene, onCategory, ...props }: SearchPro
       <SectorStage scene={scene} onScene={onScene} city={props.city}>
         <div className="copy">
           <small>The ZONE Window</small>
-          <h2><span className="swash">{palette.name}</span></h2>
+          <h2>{palette.name}</h2>
           <p>{descriptions[scene]} {props.city ? "in " + props.city : "near you"}.</p>
           <button className="window-action" type="button" onClick={() => onCategory(palette.category)}>
             Explore {palette.name.toLowerCase()} <ArrowUpRight aria-hidden="true" />
