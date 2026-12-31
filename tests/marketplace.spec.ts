@@ -254,7 +254,10 @@ test("UI-13: unavailable storage shows session-only bookmark warning", async ({ 
     });
   });
   await page.goto("/");
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Browser storage is unavailable");
+  const warning = page.getByRole("main").getByRole("alert");
+  await expect(warning).toContainText("Browser storage is unavailable");
+  const warningBox = (await warning.boundingBox())!;
+  expect((await page.locator("#local-picks").boundingBox())!.y).toBeGreaterThanOrEqual(warningBox.y + warningBox.height);
   await page.locator(".listing-card").first().locator(".save-button").click();
   await expect(page.locator(".saved-nav b")).toHaveText("1");
 });

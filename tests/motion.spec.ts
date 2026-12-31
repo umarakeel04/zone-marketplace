@@ -194,8 +194,10 @@ test("Vertical wheel scrolling and Categories links bypass the carousel", async 
   await expect(stage).toBeInViewport();
   await expect(page.locator("#market")).not.toBeInViewport();
   await page.mouse.wheel(0, 810);
-  await expect(categories).toBeInViewport();
+  await expect(page.locator("#local-picks")).toBeInViewport();
   await expect(stage).not.toBeInViewport();
+  await page.mouse.wheel(0, await categories.evaluate(el => el.getBoundingClientRect().top));
+  await expect(categories).toBeInViewport();
   await expect(stage.locator(".picker [aria-current=true]")).toContainText("Electronics");
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page

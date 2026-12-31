@@ -11,6 +11,7 @@
   color: white;
   padding: clamp(42px, 6svh, 80px) max(6.2%, (100% - 1440px)/2) clamp(70px, 10svh, 120px);
 }
+.storage-notice + #local-picks { margin-top: 0; }
 .picks-title {
   display: grid;
   grid-template-columns: auto 1fr auto;

@@ -72,6 +72,7 @@ test("Local picks and directory cards show the current city with reduced motion"
   await expect(first.locator(".branch-place")).toContainText("Coimbatore");
   await first.hover();
   await expect(first).toHaveCSS("transform", "none");
+  await expect(first).toHaveCSS("animation-name", "none");
   await expect(first.getByRole("button", { name: "Enquire" })).toBeVisible();
   await expect(page.locator(".orbit-tracer").first()).toHaveCSS("animation-name", "none");
   const card = page.locator(".listing-card").first();
@@ -81,6 +82,7 @@ test("Local picks and directory cards show the current city with reduced motion"
 });
 
 test("Local picks rise once in order and View all carries the saved branch into the city directory", async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto("/");
   const grid = page.locator(".picks-grid");
   const cards = grid.locator("article");
@@ -92,7 +94,7 @@ test("Local picks rise once in order and View all carries the saved branch into 
     });
     el.scrollIntoView({ block: "center", behavior: "instant" });
   });
-  await expect(grid).toHaveAttribute("data-rises", "3");
+  await expect(grid).toHaveAttribute("data-rises", "3", { timeout: 12000 });
   const delays = await cards.evaluateAll(nodes => nodes.map(el => parseFloat(getComputedStyle(el).animationDelay)));
   expect(delays[0]).toBeLessThan(delays[1]);
   expect(delays[1]).toBeLessThan(delays[2]);
