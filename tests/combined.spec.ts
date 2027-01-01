@@ -46,3 +46,47 @@ test("Hero search submits a city and keyword from a short phone", async ({ page 
   await expect(page.locator(".listing-card")).toHaveAttribute("data-city","Coimbatore");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test("The discovery dock follows rounded sections and the sketches replay on return", async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 960 });
+  await page.goto("/");
+  const word = page.locator(".sketch-looking");
+  const path = word.locator("path").first();
+  await expect(word).toHaveAttribute("data-ink", "ready");
+  for (const [selector, link] of [
+    ["#window", "Discover"], ["#categories", "Categories"], ["#local-picks", "Listings"],
+    [".rewards", "Coins"], ["#categories", "Categories"],
+  ]) {
+    const section = page.locator(selector);
+    await section.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
+    await expect(page.locator(".dock [aria-current]")).toHaveText(link);
+    await expect(page.locator(".dock")).toBeInViewport();
+    if (selector === "#categories") {
+      await expect(section).not.toHaveCSS("border-top-left-radius", "0px");
+      await expect(word).toHaveAttribute("data-ink", "draw");
+      await expect(path).toHaveCSS("animation-name", "draw-ink");
+    }
+    if (selector === ".rewards") await expect(word).toHaveAttribute("data-ink", "ready");
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(path).toHaveCSS("animation-name", "none");
+  await expect(path).toHaveCSS("stroke-dasharray", "none");
+});
+
+test("Phone sketches clear wrapped text and the dock yields to local actions", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/zonemarketplace/#categories");
+  const line = page.locator(".sketch-what .pen-line");
+  await expect(line).toBeInViewport();
+  const rect = (await line.boundingBox())!;
+  expect(rect.y + rect.height).toBeLessThan((await page.locator(".sketch-looking").boundingBox())!.y);
+  const button = page.locator(".picks-grid .branch-actions button").first();
+  await button.evaluate(el => {
+    const dock = document.querySelector(".dock")!.getBoundingClientRect();
+    window.scrollBy({ top: el.getBoundingClientRect().top - dock.top, behavior: "instant" });
+  });
+  await expect(page.locator(".dock")).not.toBeInViewport();
+  await button.click({ trial: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});

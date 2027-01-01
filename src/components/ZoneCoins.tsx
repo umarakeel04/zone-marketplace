@@ -1,3 +1,4 @@
+import SketchWord from "./SketchWord";
 import { useEffect, useRef, useState } from "react";
 import { MoveHorizontal, X } from "lucide-react";
 import CoinLights from "./CoinLights";
@@ -85,7 +86,7 @@ export default function ZoneCoins() {
         <div className="intro">
           <div>
             <small>Coming Soon</small>
-            <h2>ZONE <span className="swash">Coins</span></h2>
+            <h2><SketchWord mark="zone">ZONE</SketchWord> <SketchWord mark="coins">Coins</SketchWord></h2>
             <p>Earn and redeem rewards across ZONE.</p>
             <button type="button" className="view-coin" aria-haspopup="dialog" onClick={show}>
               View the coin ↗
