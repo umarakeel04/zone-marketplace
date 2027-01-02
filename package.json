@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
-    "build": "npm run check && next build",
+    "build": "npm run check && next build && node scripts/discovery.mjs",
     "preview": "node scripts/preview.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.tools.json",
     "test": "npm run build && npm run test:unit && npm run test:e2e",
@@ -20,8 +20,7 @@
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "three": "^0.180.0"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -29,7 +28,6 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "@types/three": "^0.180.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^16.5.0",

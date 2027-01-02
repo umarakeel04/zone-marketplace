@@ -20,17 +20,14 @@ test("V3 keeps the fast moving artwork in the hero and stops it offscreen", asyn
   await expect(film).toHaveJSProperty("paused", true);
 });
 
-test("Local picks share bookmarks and filters with the directory", async ({ page }) => {
+test("Directory bookmarks retain the selected city", async ({ page }) => {
   await page.emulateMedia({reducedMotion: "reduce"});
   await page.goto("/zonemarketplace/");
   await page.getByLabel("Search city").selectOption("Chennai");
-  const area = page.locator("#local-picks");
-  await expect(area.locator("h2")).toHaveText("Around Chennai");
-  await area.getByRole("button", {name:"Bookmark Petal & Parcel"}).click();
+  await page.getByLabel("Search marketplace").fill("flowers");
+  await page.getByLabel("Search marketplace").press("Enter");
+  await page.locator(".listing-card").filter({ hasText: "Petal & Parcel" }).locator(".branch-save").click();
   await expect(page.locator(".saved-nav b")).toHaveText("1");
-  await area.getByRole("button", {name:"Filters for local listings"}).click();
-  await expect(page.locator("#directory-filters")).toBeVisible();
-  await expect(page.getByLabel("City", {exact:true})).toHaveValue("Chennai");
   await page.locator(".saved-nav").click();
   await expect(page.locator(".listing-card")).toHaveCount(1);
   await expect(page.locator(".listing-name")).toHaveText("Petal & Parcel");
@@ -49,48 +46,36 @@ test("Hero search submits a city and keyword from a short phone", async ({ page 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test("The discovery dock follows rounded sections and the sketches replay on return", async ({ page }) => {
+test("The discovery dock follows sections with a single static underline in the hero", async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 960 });
   await page.goto("/");
-  const word = page.locator(".sketch-looking");
-  const path = word.locator("path").first();
-  await expect(word).toHaveAttribute("data-ink", "ready");
+  await expect(page.locator(".pen-line")).toHaveCount(1);
+  await expect(page.locator("h1 .pen-line path")).toHaveCSS("animation-name", "none");
   for (const [selector, link] of [
-    ["#window", "Discover"], ["#categories", "Categories"], ["#local-picks", "Listings"],
-    ["#listings", "Listings"], ["#categories", "Categories"],
+    ["#window", "Discover"], ["#categories", "Categories"], ["#listings", "Listings"], ["#categories", "Categories"],
   ]) {
     const section = page.locator(selector);
     await section.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
     await expect(page.locator(".dock [aria-current]")).toHaveText(link);
     if (selector !== "#listings") await expect(page.locator(".dock")).toBeInViewport();
-    if (selector === "#categories") {
-      await expect(section).not.toHaveCSS("border-top-left-radius", "0px");
-      await expect(word).toHaveAttribute("data-ink", "draw");
-      await expect(path).toHaveCSS("animation-name", "draw-ink");
-    }
-    if (selector === "#listings") await expect(word).toHaveAttribute("data-ink", "ready");
+    if (selector === "#categories") await expect(section).not.toHaveCSS("border-top-left-radius", "0px");
   }
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(path).toHaveCSS("animation-name", "none");
-  await expect(path).toHaveCSS("stroke-dasharray", "none");
 });
 
-test("Phone sketches clear wrapped text and the dock yields to local actions", async ({ page }) => {
+test("Phones use the portrait artwork without downloading a desktop still or video", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/zonemarketplace/#categories");
-  const line = page.locator(".sketch-what .pen-line");
-  await expect(line).toBeInViewport();
-  const rect = (await line.boundingBox())!;
-  expect(rect.y + rect.height).toBeLessThan((await page.locator(".sketch-looking").boundingBox())!.y);
-  const button = page.locator(".picks-grid .branch-actions button").first();
-  await button.evaluate(el => {
-    const dock = document.querySelector(".dock")!.getBoundingClientRect();
-    window.scrollBy({ top: el.getBoundingClientRect().top - dock.top, behavior: "instant" });
-  });
-  await expect(page.locator(".dock")).not.toBeInViewport();
-  await button.click({ trial: true });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const assets: string[] = [];
+  page.on("request", req => assets.push(new URL(req.url()).pathname));
+  await page.goto("/zonemarketplace/");
+  const poster = page.locator(".hero-poster img");
+  await expect(poster).toHaveCSS("object-fit", "contain");
+  expect(await poster.evaluate((img: HTMLImageElement) => img.naturalHeight > img.naturalWidth)).toBe(true);
+  expect(assets).toContain("/v3/hero-phone.webp");
+  expect(assets).not.toContain("/v3/hero.webp");
+  expect(assets).not.toContain("/v3/hero.mp4");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.locator(".category-tile").evaluateAll(tiles => tiles.every(t => t.scrollWidth <= t.clientWidth))).toBe(true);
 });
 
 for (const [width, height, radius] of [[1500, 960, 30], [390, 844, 14]]) {

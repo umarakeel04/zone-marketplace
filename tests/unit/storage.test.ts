@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SAVED_KEY, ENQUIRIES_KEY, RECENT_SEARCHES_KEY, MAX_RECENT_SEARCHES, readSavedIds, writeSavedIds, readRecentSearches, recordRecentSearch, clearRecentSearches, validateEnquiry, saveDemoEnquiry, MAX_REQUIREMENT_LENGTH, MAX_QUANTITY_LENGTH } from "../../src/utils/storage.ts";
+import { SAVED_KEY, ENQUIRIES_KEY, RECENT_SEARCHES_KEY, MAX_RECENT_SEARCHES, readSavedIds, writeSavedIds, readRecentSearches, recordRecentSearch, clearRecentSearches, validateEnquiry, saveDemoEnquiry, deleteDemoEnquiry, readDemoEnquiries, MAX_REQUIREMENT_LENGTH, MAX_QUANTITY_LENGTH } from "../../src/utils/storage.ts";
 
 function memory(initial: Record<string,string> = {}) {
   const data=new Map(Object.entries(initial));
@@ -96,4 +96,24 @@ test("ENQ-07: expected dates use the Indian calendar day and must be valid", () 
   }
   assert.equal(store.getItem(ENQUIRIES_KEY), null);
   assert.equal(request("2026-12-20").ok, true);
+});
+
+test("Deleting a reference preserves newer enquiries and their display order", () => {
+  const store = memory();
+  for (const id of ["first", "second", "third"]) save(store, id, "", id);
+  const remaining = deleteDemoEnquiry(store, "second");
+  assert.deepEqual(remaining?.map(row => row.id), ["third", "first"]);
+  assert.deepEqual(readDemoEnquiries(store), remaining);
+  assert.deepEqual(deleteDemoEnquiry(store, "second"), remaining);
+});
+
+test("Deletion reports damaged or inaccessible storage without discarding history", () => {
+  const store = memory({[ENQUIRIES_KEY]:"broken"});
+  assert.equal(deleteDemoEnquiry(store, "first"), null);
+  assert.equal(store.getItem(ENQUIRIES_KEY), "broken");
+  assert.equal(deleteDemoEnquiry(unavailable, "first"), null);
+  const full = memory();
+  save(full);
+  assert.equal(deleteDemoEnquiry({...full, setItem: unavailable.setItem}, "DEMO-1"), null);
+  assert.equal(readDemoEnquiries(full)?.length, 1);
 });

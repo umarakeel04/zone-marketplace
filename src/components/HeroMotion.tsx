@@ -47,8 +47,12 @@ export default function HeroMotion() {
   }, [paused]);
   return (
     <>
+      <picture className="hero-poster" aria-hidden="true">
+        <source media="(max-width: 640px)" srcSet="/v3/hero-phone.webp" />
+        <img src="/v3/hero.webp" alt="" fetchPriority="high" />
+      </picture>
       <video className="hero-film" ref={video} aria-hidden="true" muted playsInline loop
-        poster="/v3/hero.webp" preload="none" />
+        preload="none" onPlaying={event => { event.currentTarget.dataset.playing = "true"; }} />
       <button className="motion-toggle" type="button" onClick={() => setPaused(!paused)}
         aria-label={paused ? "Play background animation" : "Pause background animation"}>
         {paused ? <Play size={18} /> : <Pause size={18} />}

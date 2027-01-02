@@ -1,7 +1,5 @@
-import SketchWord from "./SketchWord";
 import { useEffect, useRef, useState } from "react";
 import { MoveHorizontal, X } from "lucide-react";
-import CoinLights from "./CoinLights";
 import { depthRef } from "./pageMotion";
 
 // The two faces are identical. The 8 x 6 sheet covers a half-turn, edge to edge.
@@ -82,11 +80,10 @@ export default function ZoneCoins() {
   return (
     <>
       <section className="story rewards" id="3">
-        {!open && <CoinLights />}
         <div className="intro">
           <div>
             <small>Coming Soon</small>
-            <h2><SketchWord mark="zone">ZONE</SketchWord> <SketchWord mark="coins">Coins</SketchWord></h2>
+            <h2>ZONE Coins</h2>
             <p>Earn and redeem rewards across ZONE.</p>
             <button type="button" className="view-coin" aria-haspopup="dialog" onClick={show}>
               View the coin ↗
@@ -113,7 +110,7 @@ export default function ZoneCoins() {
         <button type="button" aria-label="Close preview" autoFocus onClick={() => dialog.current?.close()}>
           <X aria-hidden="true" />
         </button>
-        {open && <><CoinLights /><CoinViewer /></>}
+        {open && <CoinViewer />}
       </dialog>
     </>
   );

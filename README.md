@@ -1,4 +1,4 @@
-# ZONE Marketplace V3.5.1
+# ZONE Marketplace V3.6
 
 This package contains the Next.js source, local artwork, tests and a static build in `out/`. The marketplace uses fictional businesses. Both `/` and `/zonemarketplace/` are supported.
 
@@ -15,13 +15,27 @@ Visit http://127.0.0.1:4173/ in a browser. The preview server serves `out/` over
 
 A Git checkout excludes `out/`. Run `npm run build` before the first preview of a checkout.
 
-## What changed in V3.5.1
+## What changed in V3.6
+
+- Phones up to 640px wide use a dedicated portrait WebP. The full-screen hero keeps the balanced desktop video and a single mint underline. A subtle shade behind the heading improves contrast during playback.
+- The 14 category tiles use local photography. The directory follows the grid and the duplicate Local picks section is gone. About uses photographs, and the compact coin viewer still supports drag and keyboard controls.
+- **Explore** in ZONE Window carries the product and title into matching results using the View Transition API. The results heading receives focus. Browsers without the API and visitors who prefer reduced motion get the results immediately.
+- Under **My enquiries**, choose **Delete**, then **Delete enquiry** to remove one local record. Cancel keeps it. Removing the most recent submission also resets its confirmation on the open business page.
+- The static export includes a shared social image, per-page metadata, a sitemap and a robots file. The sitemap lists the home page, the business index and 168 branch pages. The alternate home route and filter parameters share the root canonical URL.
+
+### Production URLs
+
+The default public origin is `https://zone-marketplace-production.up.railway.app`. Set `NEXT_PUBLIC_SITE_URL` to the public origin before running `npm run build` for a different domain. Serve the complete `out/` directory from the site root. The build generates `sitemap.xml` and `robots.txt` after static export. The development server skips this step.
+
+## Earlier releases
+
+### V3.5.1
 
 The six-second hero loop now uses the balanced 1600 × 900, 30 fps MP4 (3.18 MB). The poster appears while the video loads. Phones up to 640px wide and visitors who prefer reduced motion can start playback on demand. Desktop playback pauses outside the viewport.
 
 The preview server caches the video for seven days. For static hosting, set `Cache-Control: public, max-age=604800` on `/v3/hero.mp4` and include the query string in the cache key. When replacing the video, update the hash in `HeroMotion.tsx`.
 
-## What changed in V3.5
+### V3.5
 
 - Listings follow Categories. The shorter ZONE Window keeps all five previews. Suppliers replaces Coins in the dock. A compact Coins banner and one About section with three topics follow the supplier form.
 - Applied search terms, city, category, sort and filters are shareable in the URL. Browser Back restores the selected branch, scroll position and expanded results. Bookmarks and saved enquiries remain specific to the current browser.
@@ -30,19 +44,19 @@ The preview server caches the video for seven days. For static hosting, set `Cac
 - The exported home pages and all 168 business pages contain HTML and page titles before JavaScript runs. The footer links to `/business/`, which lists every branch. Existing `?business=` links still work with JavaScript enabled. Serve nested `index.html` files at their directory paths.
 - The search combobox and social links have accessible labels and states. The footer year advances automatically.
 
-## What changed in V3.4.1
+### V3.4.1
 
 - The hero fills the visible viewport with square corners at the top of the page. Its lower corners round as you scroll and straighten when you return to the top.
 - Section corners now use 2% of the viewport width, with a minimum of 14px and a maximum of 32px.
 
-## What changed in V3.4
+### V3.4
 
 - Rounded edges connect the opening scene, ZONE Window, categories, local picks and ZONE Coins. The corners match the selected product background.
 - Hand-drawn accents trace around the headings as they enter view. Reduced motion shows the finished drawings immediately.
 - The floating menu follows these sections and moves aside if it would cover local enquiry or comparison buttons. Farther down the page, it hides on downward scroll and returns on upward scroll.
 - Listing cards retain the V3.3 design.
 
-## What changed in V3.3
+### V3.3
 
 - Marketplace, Vendors and Customers use dark backgrounds, interactive 3D models with glowing orbits, and feature cards that swing into place. The pause button stops the orbit animation.
 - Local picks and directory listings show category and city labels, prices and enquiry actions. Hover with a mouse for tilt, zoom and a light sweep. Reduced motion disables these effects.
@@ -50,14 +64,14 @@ The preview server caches the video for seven days. For static hosting, set `Cac
 - Search totals count businesses once across cities. Select a city on a listing to change the branch. The matching form checks for a product or service when submitted.
 - The light sections use off-white with violet actions. Dark sections use near-black with mint accents. The product backgrounds and category colours remain distinct.
 
-## What changed in V3.2
+### V3.2
 
 - All 14 category buttons fall into place again when the grid leaves the screen and returns from either direction. Keyboard focus settles the buttons immediately.
 - ZONE Window pairs each product with related artwork. Electronics has sound waves and earbuds, Restaurants has steam and curry leaves, Textiles has a spool and gold thread, Groceries has leaves and droplets, and Gifts has ribbons and confetti.
 - ZONE Coins keeps a single silver coin with moving teal and violet light trails. Select the coin or **View the coin** to open the full-screen view. Drag horizontally, or focus the coin and press the arrow keys to rotate. Home resets it. Close with Escape or the close button.
 - Reduced motion keeps the new backgrounds still and disables automatic drops.
 
-## Retained from V3.1
+### V3.1
 
 - The opening search uses a six-second 3D background loop from the V3 demo. The video contains only artwork. The heading, city selector, suggestions, search button and floating links are HTML controls.
 - The ZONE Window is now a separate section with five product previews.
@@ -125,9 +139,11 @@ GSAP animates deliberate slide changes. Reduced motion switches scenes immediate
 - `src/App.tsx`: shared query/filter/listing/saved state.
 - `src/data/marketplace.ts`: category definitions, sample city/locality data, seed records, typed filters and pure filter/sort function.
 - `src/components/Hero.tsx` holds the hero search form and the ZONE Window copy.
-- `src/components/SketchWord.tsx` draws the decorative heading accents.
+- `src/components/SketchWord.tsx` draws the hero underline.
 - `src/components/HeroMotion.tsx` manages opening video playback.
-- `src/components/LocalPicks.tsx` connects local highlights to the directory.
+- `src/components/exploreWindow.ts` handles the transition to filtered listings.
+- `src/components/EnquiryHistory.tsx` displays and removes browser-local demo enquiries.
+- `src/components/PageHead.tsx` supplies canonical and social metadata. `scripts/discovery.mjs` reads the exported canonical links to generate the sitemap and robots file.
 - `src/styles/combined.css` contains the V3 opening layout. Shared colours are in `src/styles/window.css`, and `src/styles/refresh.css` covers the updated cards, navigation and About sections.
 - `src/data/sectors.ts` connects the five scenes directly to directory categories.
 - `src/components/SectorStage.tsx` handles the product picker, poster loading and turntable playback.

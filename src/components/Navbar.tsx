@@ -7,7 +7,6 @@ const navLinks = [
   ["Listings", "#listings"],
   ["Suppliers", "#requirements"],
   ["ZONE Window", "#window"],
-  ["Local picks", "#local-picks"],
   ["About Marketplace", "#0"],
   ["Vendors", "#1"],
   ["Customers", "#2"],
@@ -29,7 +28,6 @@ export default function Navbar({
   const extraLinks = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState("#market");
   const progressBar = useRef<HTMLDivElement>(null);
-  const dock = useRef<HTMLDivElement>(null);
   const [dockHidden, setDockHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [overHero, setOverHero] = useState(!onNavigateHome);
@@ -89,20 +87,8 @@ export default function Navbar({
       }
       setCurrent(hash);
 
-      // Keep the dock on screen during discovery, but let customers use
-      // the card actions even when a short viewport puts them under it.
-      const inShowcase = ["#market", "#window", "#categories", "#local-picks", "#3"].includes(hash);
-      let coveringActions = false;
-      if (hash === "#local-picks" && dock.current) {
-        // Use the resting bottom offset, independent of the hide animation.
-        const bottom = innerHeight - parseFloat(getComputedStyle(dock.current).bottom);
-        const start = bottom - dock.current.offsetHeight;
-        coveringActions = Array.from(document.querySelectorAll(".picks-grid .branch-actions")).some(row => {
-          const rect = row.getBoundingClientRect();
-          return rect.top < bottom && rect.bottom > start;
-        });
-      }
-      setDockHidden(coveringActions || (!inShowcase && movingDown));
+      const inShowcase = ["#market", "#window", "#categories"].includes(hash);
+      setDockHidden(!inShowcase && movingDown);
       // Paint the continuous progress indicator without rendering the entire menu each frame.
       const bar = progressBar.current;
       if (bar) {
@@ -141,8 +127,7 @@ export default function Navbar({
   function link([label, href]: typeof navLinks[number]) {
     return (
       <a key={href} href={href} aria-current={(current === href ||
-        (current === "#window" && href === "#market") ||
-        (current === "#local-picks" && href === "#listings")) ? "location" : undefined}
+        (current === "#window" && href === "#market")) ? "location" : undefined}
         onClick={(event) => handleNavClick(event, href)}>
         {label}
       </a>
@@ -178,7 +163,7 @@ export default function Navbar({
         <strong className="word">IDZONE</strong><span className="brand-label">Marketplace</span>
       </a>
       <nav id="main-navigation" aria-label="Main navigation">
-        <div ref={dock} className="dock" data-hidden={dockHidden && !open}>{navLinks.slice(0, 4).map(link)}</div>
+        <div className="dock" data-hidden={dockHidden && !open}>{navLinks.slice(0, 4).map(link)}</div>
         <div id="secondary-links" ref={extraLinks} className={open ? "expanded" : ""}>
           {navLinks.slice(4).map(link)}
           <button className="history-link" aria-haspopup="dialog" onClick={() => {

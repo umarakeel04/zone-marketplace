@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { stories } from "../data/stories";
-import type { Sector } from "../data/sectors";
 import StorySection from "./StorySection";
 
-export default function About({ palette }: { palette: Sector }) {
+export default function About() {
   const [active, setActive] = useState(0);
   useEffect(() => {
     function followLink() {
@@ -21,7 +20,7 @@ export default function About({ palette }: { palette: Sector }) {
             onClick={() => setActive(index)}>{title.replace("About ", "")}</a>
         ))}
       </div>
-      <StorySection key={active} story={stories[active]} palette={palette} />
+      <StorySection key={active} story={stories[active]} />
     </div>
   );
 }

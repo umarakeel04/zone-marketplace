@@ -20,26 +20,10 @@ async function withoutWebGL(page: Page) {
   });
 }
 
-test("Cursor alone changes the featured products and storefront while search stays fixed", async ({
+test("Cursor alone changes the featured products while search stays fixed", async ({
   page,
 }) => {
   test.setTimeout(60000);
-  // Count submissions to each WebGL canvas. A screenshot of the transparent
-  // storefront also includes the separate feature highlights behind it.
-  await page.addInitScript(() => {
-    const gl = WebGL2RenderingContext.prototype;
-    const draw = gl.drawElements;
-    gl.drawElements = function (...args) {
-      const canvas = this.canvas;
-      if (
-        canvas instanceof HTMLCanvasElement &&
-        canvas.parentElement?.classList.contains("object")
-      ) {
-        canvas.dataset.draws = String(Number(canvas.dataset.draws ?? 0) + 1);
-      }
-      return draw.apply(this, args);
-    };
-  });
   await page.setViewportSize({ width: 1024, height: 720 });
   await page.goto("/");
   await expect(page.locator(".world:visible .subject-0 img")).toBeVisible({ timeout: 15000 });
@@ -57,26 +41,29 @@ test("Cursor alone changes the featured products and storefront while search sta
   expect(left.equals(await page.screenshot({ clip }))).toBe(false);
   expect(await input.boundingBox()).toEqual(start);
   await expect(page.locator(".window-handle")).toHaveAttribute("aria-valuenow", "0");
-  const object = page.locator(".object").first();
-  await object.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  const model = object.locator("canvas");
-  await expect(model).toBeVisible({ timeout: 15000 });
-  const submissions = async () => Number(await model.getAttribute("data-draws"));
-  const first = await submissions();
-  await page.mouse.move(25, 412);
-  await expect.poll(submissions).toBeGreaterThan(first);
-  const toggle = page.locator(".freeze").first();
-  await toggle.click();
-  await expect(toggle).toHaveAccessibleName("Play network animation");
-  const frozen = await submissions();
-  await page.mouse.move(762, 296, { steps: 5 });
-  await page.evaluate(
-    () =>
-      new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-      ),
-  );
-  expect(await submissions()).toBe(frozen);
+  await expect(page.locator(".marketplace-vision canvas")).toHaveCount(0);
+});
+
+test("Explore carries the active product and heading into the matching results", async ({ page }) => {
+  await page.goto("/#window");
+  await page.evaluate(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      const transition = start(update);
+      void transition.ready.then(() => {
+        const parts = document.getAnimations().map(animation => (animation.effect as KeyframeEffect).pseudoElement);
+        document.body.dataset.transitions = parts.join(" ");
+      });
+      return transition;
+    };
+  });
+  await page.locator(".window-action").click();
+  await expect(page.locator("#listings h2")).toBeFocused();
+  await expect(page.locator(".listing-card[data-category=Electronics]")).toHaveCount(2);
+  for (const part of ["window-title", "window-product"]) {
+    await expect(page.locator("body")).toHaveAttribute("data-transitions", new RegExp(part));
+  }
+  await expect(page.locator("html")).not.toHaveAttribute("data-explore");
 });
 
 test("Phone scroll leaves the hero in page flow and respects a live motion preference", async ({
@@ -109,7 +96,7 @@ test("Phone scroll leaves the hero in page flow and respects a live motion prefe
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
-test("Scroll and pointer reach the category shelf, listings, gallery and rewards", async ({
+test("Scroll and pointer reach the listings, gallery and rewards", async ({
   page,
 }) => {
   await withoutWebGL(page);
@@ -120,11 +107,6 @@ test("Scroll and pointer reach the category shelf, listings, gallery and rewards
     await image.evaluate((el) =>
       el.parentElement!.scrollIntoView({ block: "center", behavior: "instant" }),
     );
-    if (selector === ".category-object") {
-      // Measure pointer parallax once the initial category drop has landed.
-      await expect(page.locator("#categories")).toHaveClass(/arrived/);
-      await image.evaluate(el => Promise.all(el.parentElement!.getAnimations().map(a => a.finished)));
-    }
     await page.mouse.move(42, 200);
     await expect.poll(() => value(image, "--look-x")).toBeLessThan(-0.5);
     const before = await image.evaluate((el) => getComputedStyle(el).translate);
@@ -136,7 +118,6 @@ test("Scroll and pointer reach the category shelf, listings, gallery and rewards
     await expect.poll(() => value(image, "--travel")).toBeGreaterThan(travel + 0.08);
   };
   for (const selector of [
-    ".category-object",
     ".requirement-icon img",
     ".listing-card .listing-media-img",
     ".coin img",
