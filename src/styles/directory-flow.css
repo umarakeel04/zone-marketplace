@@ -111,7 +111,6 @@ html:has(.enquiry-history[open]) { overflow: hidden; }
 }
 .market .hero .search-copy { position: relative; z-index: 1; }
 .market .search-copy h1 { text-shadow: 0 3px 16px #07081480; }
-.market .hero .sketch-favourites .pen-line { stroke-width: 4; }
 @media (max-width: 640px) {
   .market #market { background: #080813; padding-block: 80px 98px; }
   .hero-poster img { object-fit: contain; mask-image: linear-gradient(transparent,black 6% 94%, transparent); }

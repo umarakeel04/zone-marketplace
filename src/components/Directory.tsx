@@ -1,3 +1,4 @@
+import SketchWord from "./SketchWord";
 import { ArrowUpRight, ChevronDown, Clock, Filter, Search, SlidersHorizontal, Star, Truck, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -28,7 +29,7 @@ export function CategoryGrid({ category, city, onCategory }: { category: string;
     <section className="directory-section" id="categories" aria-labelledby="categories-title">
       <div className="category-heading">
         <small>{directoryCategories.length} categories{city && " · " + city}</small>
-        <h2 id="categories-title">What are you looking for?</h2>
+        <h2 id="categories-title"><SketchWord mark="what">What</SketchWord> are you <SketchWord mark="looking">looking for?</SketchWord></h2>
       </div>
       <div className="category-grid">
         {directoryCategories.map(cat => (
@@ -185,7 +186,7 @@ export function Directory({
     <section className="directory-section results-section" id="listings">
       <div className="section-heading">
         <div>
-          <h2 tabIndex={-1}>{filters.savedOnly ? "Saved businesses" : filters.category || "Explore businesses"}</h2>
+          <h2 tabIndex={-1}>{filters.savedOnly ? "Saved businesses" : filters.category || <>Explore <SketchWord mark="explore">businesses</SketchWord></>}</h2>
           <p>
             {filters.savedOnly
               ? "Your shortlist is stored on this device."

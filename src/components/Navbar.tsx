@@ -7,6 +7,7 @@ const navLinks = [
   ["Listings", "#listings"],
   ["Suppliers", "#requirements"],
   ["ZONE Window", "#window"],
+  ["Local picks", "#local-picks"],
   ["About Marketplace", "#0"],
   ["Vendors", "#1"],
   ["Customers", "#2"],
@@ -88,13 +89,16 @@ export default function Navbar({
       }
       setCurrent(hash);
 
-      const inShowcase = ["#market", "#window", "#categories"].includes(hash);
+      const inShowcase = ["#market", "#window", "#categories", "#local-picks"].includes(hash);
       // Use the resting dock bounds even while it slides away to avoid flicker.
       let coversControls = false;
       if (innerWidth < 900 && dock.current) {
         const bottom = innerHeight - parseFloat(getComputedStyle(dock.current).bottom);
         const top = bottom - dock.current.offsetHeight;
-        const controls = document.querySelectorAll("#window .picker, #window .window-action, .requirement-actions, .requirement-match-bottom");
+        const controls = document.querySelectorAll(
+          "#window .picker, #window .window-action, .requirement-actions, .requirement-match-bottom, " +
+          ".picks-grid .pick-bookmark, .picks-grid .pick-name, .picks-grid .branch-actions"
+        );
         coversControls = Array.from(controls).some(control => {
           const rect = control.getBoundingClientRect();
           return rect.bottom > top - 6 && rect.top < bottom + 6;
@@ -139,7 +143,7 @@ export default function Navbar({
   function link([label, href]: typeof navLinks[number]) {
     return (
       <a key={href} href={href} aria-current={(current === href ||
-        (current === "#window" && href === "#market")) ? "location" : undefined}
+        (current === "#window" && href === "#market") || (current === "#local-picks" && href === "#listings")) ? "location" : undefined}
         onClick={(event) => handleNavClick(event, href)}>
         {label}
       </a>

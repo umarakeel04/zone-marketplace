@@ -46,13 +46,13 @@ test("Hero search submits a city and keyword from a short phone", async ({ page 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test("The discovery dock follows sections with a single static underline in the hero", async ({ page }) => {
+test("The discovery dock follows the local picks and animated headings", async ({ page }) => {
   await page.setViewportSize({ width: 1500, height: 960 });
   await page.goto("/");
-  await expect(page.locator(".pen-line")).toHaveCount(1);
-  await expect(page.locator("h1 .pen-line path")).toHaveCSS("animation-name", "none");
+  await expect(page.locator("h1 .pen-line")).toHaveCount(1);
+  await expect(page.locator("h1 .pen-line path")).toHaveCSS("animation-name", "draw-ink");
   for (const [selector, link] of [
-    ["#window", "Discover"], ["#categories", "Categories"], ["#listings", "Listings"], ["#categories", "Categories"],
+    ["#window", "Discover"], ["#categories", "Categories"], ["#local-picks", "Listings"], ["#listings", "Listings"], ["#categories", "Categories"],
   ]) {
     const section = page.locator(selector);
     await section.evaluate(el => el.scrollIntoView({ behavior: "instant" }));

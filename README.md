@@ -1,4 +1,4 @@
-# ZONE Marketplace V3.6.1
+# ZONE Marketplace V3.7
 
 This package contains the Next.js source, local artwork, tests and a static build in `out/`. The marketplace uses fictional businesses. Both `/` and `/zonemarketplace/` are supported.
 
@@ -14,6 +14,12 @@ npm run preview
 Visit http://127.0.0.1:4173/ in a browser. The preview server serves `out/` over HTTP. Run `npm run build` after editing the source to update that directory.
 
 A Git checkout excludes `out/`. Run `npm run build` before the first preview of a checkout.
+
+## What changed in V3.7
+
+- Around Coimbatore appears between categories and Explore businesses. Choosing a city updates the three featured branches. View all and Filters open the local directory. Search and category links still go directly to results.
+- On smaller screens the three cards share a horizontal row. Use a swipe or tab through the controls to explore them.
+- Hand-drawn headings include a heart for local picks, an arrow under businesses and a sparkle in About. The marks draw on entry and stay static when reduced motion is enabled.
 
 ## What changed in V3.6.1
 

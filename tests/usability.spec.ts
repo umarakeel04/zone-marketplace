@@ -86,7 +86,7 @@ test("Past dates are rejected and saved enquiries are readable after reopening t
   await expect(dialog).toHaveCount(0);
 });
 
-test("Phone autoplays a muted portrait loop, honours pause and reaches listings within three screens", async ({page}) => {
+test("Phone autoplays a muted portrait loop, honours pause and reaches local businesses within three screens", async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:"no-preference"});
   await page.goto("/");
@@ -96,7 +96,13 @@ test("Phone autoplays a muted portrait loop, honours pause and reaches listings 
   for (const attr of ["muted", "playsInline", "loop"]) await expect(film).toHaveJSProperty(attr, true);
   await expect(film).toHaveJSProperty("videoWidth",720);
   await expect(film).toHaveJSProperty("videoHeight",1280);
-  expect(await page.locator("#listings").evaluate(el => el.getBoundingClientRect().top / innerHeight)).toBeLessThan(3);
+  // The local row is now the first opportunity to open a business. Keep the
+  // three-screen budget for that card and limit the distance to the full directory.
+  await page.evaluate(() => document.fonts.ready);
+  const screensTo = (selector: string) => page.locator(selector).first()
+    .evaluate(el => el.getBoundingClientRect().top / innerHeight);
+  expect(await screensTo(".picks-grid article")).toBeLessThan(3);
+  expect(await screensTo("#listings")).toBeLessThan(3.5);
   expect(await page.locator("#market").evaluate(el => getComputedStyle(el, "::before").backgroundImage)).toContain("radial-gradient");
   await page.getByRole("button", {name:"Pause background animation"}).click();
   await page.setViewportSize({width:844,height:390});
