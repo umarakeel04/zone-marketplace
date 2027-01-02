@@ -1,6 +1,6 @@
 import { businessPath } from "../utils/navigation";
 import { depthRef } from "./pageMotion";
-import { BadgeCheck, MapPin, Package, Shield, Sparkles, Truck } from "lucide-react";
+import { BadgeCheck, ChevronDown, MapPin, Package, Shield, Sparkles, Truck } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import {
   availabilityLabels,
@@ -37,6 +37,27 @@ export const categoryThumbnails: Partial<Record<DirectoryCategory, string>> = {
 
 function getCategoryMeta(category: DirectoryCategory) {
   return directoryCategories.find((item) => item.name === category)!;
+}
+
+export function BranchCity({ listing, branches, onBranch }: {
+  listing: Listing;
+  branches: Listing[];
+  onBranch: (id: string) => void;
+}) {
+  if (branches.length <= 1) return <span>{listing.city}</span>;
+  return (
+    <label className="branch-picker">
+      <span aria-hidden="true">{listing.city}</span>
+      <ChevronDown size={15} aria-hidden="true" />
+      <select
+        aria-label={`Change city for ${getBusinessDisplayName(listing)}`}
+        value={listing.id}
+        onChange={(event) => onBranch(event.target.value)}
+      >
+        {branches.map(branch => <option key={branch.id} value={branch.id}>{branch.city}</option>)}
+      </select>
+    </label>
+  );
 }
 
 export function VendorLogo({

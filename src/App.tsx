@@ -382,6 +382,7 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
               />
               <Shortcuts onCategory={chooseCategory} onBrowseCategories={() => scrollToElement("categories")} />
               <RequirementFinder
+                now={now}
                 state={requirementState}
                 setState={setRequirementState}
                 onEnquire={(listing, requirement) => openBusiness(listing, true, requirement)}

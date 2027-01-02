@@ -5,7 +5,6 @@ import {
   cities,
   directoryCategories,
   evaluateQuantityFit,
-  getBusinessDisplayName,
   matchRequirement,
   MAX_QUERY_LENGTH,
   parseQuantityInput,
@@ -13,22 +12,25 @@ import {
   type Listing,
   type Requirement,
 } from "../data/marketplace";
-import { MAX_QUANTITY_LENGTH } from "../utils/storage";
-import { VendorLogo } from "./ListingMedia";
+import { indiaDate, MAX_QUANTITY_LENGTH } from "../utils/storage";
+import { BranchCity, VendorLogo } from "./ListingMedia";
 
 export type RequirementFinderState = {
   draft: Requirement;
   submitted: Requirement | null;
   filterByMoq: boolean;
+  branchIds: Record<string, string>;
 };
 
 export const initialRequirementState: RequirementFinderState = {
   draft: { product: "", city: "", category: "", quantity: "" },
   submitted: null,
   filterByMoq: false,
+  branchIds: {},
 };
 
 type Props = {
+  now: Date;
   state: RequirementFinderState;
   setState: (next: RequirementFinderState) => void;
   onEnquire: (listing: Listing, requirement: Requirement) => void;
@@ -36,17 +38,19 @@ type Props = {
   onViewAll: (requirement: Requirement) => void;
 };
 
-export default function RequirementFinder({ state, setState, onEnquire, onOpenBusiness, onViewAll }: Props) {
-  const { draft, submitted, filterByMoq } = state;
+export default function RequirementFinder({ now, state, setState, onEnquire, onOpenBusiness, onViewAll }: Props) {
+  const { draft, submitted, filterByMoq, branchIds } = state;
+  const today = indiaDate(now);
+  const pastDate = Boolean(draft.preferredDate && draft.preferredDate < today);
   const hasNumericQuantity = Boolean(parseQuantityInput(submitted?.quantity ?? draft.quantity));
   const matches = submitted ? matchRequirement(submitted, { filterByMoq }) : [];
 
   function update(patch: Partial<Requirement>) {
-    setState({ ...state, draft: { ...draft, ...patch }, submitted: null });
+    setState({ ...state, draft: { ...draft, ...patch }, submitted: null, branchIds: {} });
   }
   function search() {
     const product = tidyQuery(draft.product);
-    if (!product) return;
+    if (!product || pastDate) return;
     const clean = { ...draft, product, quantity: draft.quantity.trim() };
     setState({ ...state, draft: clean, submitted: clean });
   }
@@ -108,16 +112,28 @@ export default function RequirementFinder({ state, setState, onEnquire, onOpenBu
                 ))}
               </select>
             </label>
-            <label className="requirement-quantity">
+            <label>
               <span className="requirement-label">
-                Quantity / preferred date <span className="optional">(optional)</span>
+                Quantity <span className="optional">(optional)</span>
               </span>
               <input
                 value={draft.quantity}
                 onChange={(e) => update({ quantity: e.target.value })}
                 maxLength={MAX_QUANTITY_LENGTH}
-                placeholder="e.g. 10 units or next Monday"
+                placeholder="e.g. 50 metres"
               />
+            </label>
+            <label>
+              <span className="requirement-label">
+                Preferred date <span className="optional">(optional)</span>
+              </span>
+              <input
+                type="date"
+                min={today}
+                value={draft.preferredDate ?? ""}
+                onChange={(e) => update({ preferredDate: e.target.value })}
+              />
+              {pastDate && <span role="alert">Choose today or a future date (India time).</span>}
             </label>
             {hasNumericQuantity && (
               <label className="requirement-moq-toggle">
@@ -130,10 +146,10 @@ export default function RequirementFinder({ state, setState, onEnquire, onOpenBu
               </label>
             )}
             <div className="requirement-actions">
-              <button className="primary-button" type="submit">
+              <button className="primary-button" type="submit" disabled={pastDate}>
                 <Search size={17} /> Find matching businesses <ArrowRight size={17} />
               </button>
-              {(draft.product || draft.city || draft.category || draft.quantity) && (
+              {(draft.product || draft.city || draft.category || draft.quantity || draft.preferredDate) && (
                 <button
                   className="text-button"
                   type="button"
@@ -170,21 +186,27 @@ export default function RequirementFinder({ state, setState, onEnquire, onOpenBu
 
             {matches.length > 0 && (
               <div className="requirement-matches">
-                {matches.slice(0, 3).map((listing) => {
+                {matches.slice(0, 3).map(({ name, branches }) => {
+                  const listing = branches.find(branch => branch.id === branchIds[name]) ?? branches[0];
                   const fit = evaluateQuantityFit(listing, submitted.quantity);
                   return (
-                    <div className="requirement-match" key={listing.id}>
+                    <div className="requirement-match" key={name}>
                       <div className="requirement-match-top">
                         <VendorLogo listing={listing} size="sm" />
                         <div>
                           <h4>
                             <button type="button" className="match-title-link" onClick={() => onOpenBusiness(listing)}>
-                              {getBusinessDisplayName(listing)}
+                              {name}
                             </button>
                           </h4>
                           <p>
                             <MapPin size={13} />
-                            {listing.locality}, {listing.city}
+                            {listing.locality},
+                            <BranchCity
+                              listing={listing}
+                              branches={branches}
+                              onBranch={id => setState({ ...state, branchIds: { ...branchIds, [name]: id } })}
+                            />
                           </p>
                         </div>
                       </div>

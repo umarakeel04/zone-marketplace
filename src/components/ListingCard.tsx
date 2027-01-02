@@ -1,6 +1,6 @@
 import { resetCard, tiltCard } from "./cardMotion";
 import { useId, useRef, useState, type CSSProperties } from "react";
-import { Bookmark, ChevronDown, MapPin, Star } from "lucide-react";
+import { Bookmark, MapPin, Star } from "lucide-react";
 import {
   availabilityLabels,
   getBusinessDisplayName,
@@ -9,7 +9,7 @@ import {
   type DirectoryCategory,
   type Listing,
 } from "../data/marketplace";
-import { ListingHeading, ListingThumbnail } from "./ListingMedia";
+import { BranchCity, ListingHeading, ListingThumbnail } from "./ListingMedia";
 
 const panelColors: Record<DirectoryCategory, string> = {
   Electronics: "#0e1854",
@@ -132,25 +132,7 @@ export default function ListingCard({
           <div className="branch-place">
             <MapPin size={15} aria-hidden="true" />
             <span>{listing.locality},</span>
-            {branches.length > 1 ? (
-              <label className="branch-picker">
-                <span aria-hidden="true">{listing.city}</span>
-                <ChevronDown size={15} aria-hidden="true" />
-                <select
-                  aria-label={`Change city for ${displayName}`}
-                  value={listing.id}
-                  onChange={(event) => onBranch(event.target.value)}
-                >
-                  {branches.map((branch) => (
-                    <option key={branch.id} value={branch.id}>
-                      {branch.city}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <span>{listing.city}</span>
-            )}
+            <BranchCity listing={listing} branches={branches} onBranch={onBranch} />
           </div>
           <div className="listing-rating">
             <span>

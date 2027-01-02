@@ -1,4 +1,4 @@
-# ZONE Marketplace V3.6
+# ZONE Marketplace V3.6.1
 
 This package contains the Next.js source, local artwork, tests and a static build in `out/`. The marketplace uses fictional businesses. Both `/` and `/zonemarketplace/` are supported.
 
@@ -14,6 +14,14 @@ npm run preview
 Visit http://127.0.0.1:4173/ in a browser. The preview server serves `out/` over HTTP. Run `npm run build` after editing the source to update that directory.
 
 A Git checkout excludes `out/`. Run `npm run build` before the first preview of a checkout.
+
+## What changed in V3.6.1
+
+- On portrait screens up to 640px wide, the hero plays a six-second 720 × 1280 loop (2.47 MB) muted and inline. Other screens keep the balanced 1600 × 900 video. The poster remains visible until playback starts. The video pauses when the hero leaves the viewport or the tab is hidden.
+- Reduced motion and browsers reporting Data Saver wait for explicit playback. Tap Play if the browser blocks autoplay. The preview server caches both videos for seven days. When replacing either file, update its version in `src/components/HeroMotion.tsx`.
+- Similar businesses excludes every branch of the current business. It recommends four distinct businesses, prioritising the same city, then category and rating.
+- Find the right business filters branches by the supplied criteria before grouping them. Each result lets you select a matching city. The enquiry form receives that branch, quantity and preferred date. The earliest allowed date is today in India.
+- Short phone screens use a more compact ZONE Window. The floating menu moves aside when it would cover product thumbnails or form actions.
 
 ## What changed in V3.6
 
@@ -33,7 +41,7 @@ The default public origin is `https://zone-marketplace-production.up.railway.app
 
 The six-second hero loop now uses the balanced 1600 × 900, 30 fps MP4 (3.18 MB). The poster appears while the video loads. Phones up to 640px wide and visitors who prefer reduced motion can start playback on demand. Desktop playback pauses outside the viewport.
 
-The preview server caches the video for seven days. For static hosting, set `Cache-Control: public, max-age=604800` on `/v3/hero.mp4` and include the query string in the cache key. When replacing the video, update the hash in `HeroMotion.tsx`.
+For static hosting, set `Cache-Control: public, max-age=604800` on `/v3/hero.mp4` and `/v3/hero-phone.mp4` and include the query string in the cache key.
 
 ### V3.5
 

@@ -344,7 +344,12 @@ test("UI-18: find matching businesses and prefill a direct demo enquiry on detai
   await panel.getByLabel("Product or service").fill("laptops");
   await panel.getByLabel("Preferred city").selectOption("Coimbatore");
   await panel.getByLabel("Preferred category").selectOption("Electronics");
-  await panel.getByLabel(/Quantity \/ preferred date/).fill("10 units");
+  await panel.getByLabel(/Quantity/).fill("10 units");
+  const date = panel.getByLabel(/Preferred date/);
+  await date.fill("2020-01-01");
+  await expect(find).toBeDisabled();
+  await expect(panel.getByRole("alert")).toContainText("future date");
+  await date.fill("2099-06-12");
   await find.click();
   await expect(panel.getByRole("heading", { name: "1 matching business" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Pixelnest Electronics" })).toBeVisible();
@@ -353,6 +358,7 @@ test("UI-18: find matching businesses and prefill a direct demo enquiry on detai
   const enquiry = page.getByRole("region", { name: "Demo enquiry" });
   await expect(enquiry.getByLabel("Requirement")).toHaveValue("laptops");
   await expect(enquiry.getByLabel(/Order quantity/)).toHaveValue("10 units");
+  await expect(enquiry.getByLabel(/Expected date/)).toHaveValue("2099-06-12");
   await enquiry.getByRole("button", { name: "Save demo enquiry" }).click();
   await expect(enquiry.getByRole("status")).toContainText("no message has been sent");
 });
@@ -369,16 +375,21 @@ test("UI-19: requirement empty state, MOQ fit badge, edit invalidates old result
   await panel.getByRole("button", { name: "Find matching businesses" }).click();
   await expect(panel.getByRole("heading", { name: "No matching businesses" })).toBeVisible();
   await field.fill("rice");
-  await panel.getByLabel(/Quantity \/ preferred date/).fill("5 kg");
+  await panel.getByLabel(/Quantity/).fill("5 kg");
   await expect(panel.getByRole("heading", { name: "No matching businesses" })).toHaveCount(0);
   await panel.getByRole("button", { name: "Find matching businesses" }).click();
-  await expect(panel.locator(".requirement-match")).toHaveCount(3);
+  await expect(panel.locator(".requirement-match")).toHaveCount(2);
   await panel.getByRole("checkbox", { name: /MOQ fits my quantity/ }).check();
-  await expect(panel.getByRole("heading", { name: "6 matching businesses" })).toBeVisible();
+  await expect(panel.getByRole("heading", { name: "1 matching business" })).toBeVisible();
+  await expect(panel.locator(".requirement-match")).toHaveCount(1);
+  await expect(panel.locator(".match-title-link")).toHaveText("Greenbasket Market");
+  await panel.getByRole("checkbox", { name: /MOQ fits my quantity/ }).uncheck();
+  await field.fill("services");
+  await panel.getByRole("button", { name: "Find matching businesses" }).click();
   await panel.getByRole("button", { name: "View all matches" }).click();
-  await expect(page.locator("#listings .result-count")).toHaveText("2 businesses for “rice”");
+  await expect(page.locator("#listings .result-count")).toContainText("businesses for “services”");
   await page.locator(".listing-card").first().getByRole("button", { name: "Enquire", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Demo enquiry" }).getByLabel("Requirement")).toHaveValue("rice");
+  await expect(page.getByRole("region", { name: "Demo enquiry" }).getByLabel("Requirement")).toHaveValue("services");
   await expect(page.getByRole("region", { name: "Demo enquiry" }).getByLabel(/Order quantity/)).toHaveValue("5 kg");
   await page.getByRole("button", { name: "Back to marketplace" }).click();
   await panel.getByRole("button", { name: "Clear requirement" }).click();
@@ -410,7 +421,7 @@ test("UI-21: requirement finder mobile layout, inputs and matches fit viewport",
   const panel = page.locator("#requirements");
   await panel.getByLabel("Product or service").fill("rice");
   await panel.getByRole("button", { name: "Find matching businesses" }).click();
-  await expect(panel.locator(".requirement-match")).toHaveCount(3);
+  await expect(panel.locator(".requirement-match")).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 

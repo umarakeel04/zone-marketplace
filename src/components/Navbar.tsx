@@ -28,6 +28,7 @@ export default function Navbar({
   const extraLinks = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState("#market");
   const progressBar = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
   const [dockHidden, setDockHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [overHero, setOverHero] = useState(!onNavigateHome);
@@ -88,7 +89,18 @@ export default function Navbar({
       setCurrent(hash);
 
       const inShowcase = ["#market", "#window", "#categories"].includes(hash);
-      setDockHidden(!inShowcase && movingDown);
+      // Use the resting dock bounds even while it slides away to avoid flicker.
+      let coversControls = false;
+      if (innerWidth < 900 && dock.current) {
+        const bottom = innerHeight - parseFloat(getComputedStyle(dock.current).bottom);
+        const top = bottom - dock.current.offsetHeight;
+        const controls = document.querySelectorAll("#window .picker, #window .window-action, .requirement-actions, .requirement-match-bottom");
+        coversControls = Array.from(controls).some(control => {
+          const rect = control.getBoundingClientRect();
+          return rect.bottom > top - 6 && rect.top < bottom + 6;
+        });
+      }
+      setDockHidden(coversControls || (!inShowcase && movingDown));
       // Paint the continuous progress indicator without rendering the entire menu each frame.
       const bar = progressBar.current;
       if (bar) {
@@ -163,7 +175,7 @@ export default function Navbar({
         <strong className="word">IDZONE</strong><span className="brand-label">Marketplace</span>
       </a>
       <nav id="main-navigation" aria-label="Main navigation">
-        <div className="dock" data-hidden={dockHidden && !open}>{navLinks.slice(0, 4).map(link)}</div>
+        <div ref={dock} className="dock" data-hidden={dockHidden && !open}>{navLinks.slice(0, 4).map(link)}</div>
         <div id="secondary-links" ref={extraLinks} className={open ? "expanded" : ""}>
           {navLinks.slice(4).map(link)}
           <button className="history-link" aria-haspopup="dialog" onClick={() => {

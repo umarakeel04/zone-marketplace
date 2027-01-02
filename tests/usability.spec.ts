@@ -86,21 +86,84 @@ test("Past dates are rejected and saved enquiries are readable after reopening t
   await expect(dialog).toHaveCount(0);
 });
 
-test("Phone starts on a still image and reaches the directory within three screens", async ({page}) => {
+test("Phone autoplays a muted portrait loop, honours pause and reaches listings within three screens", async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:"no-preference"});
-  const films: string[] = [];
-  page.on("request", req => { if (new URL(req.url()).pathname === "/v3/hero.mp4") films.push(req.url()); });
   await page.goto("/");
-  await page.evaluate(() => document.fonts.ready);
-  const play = page.getByRole("button", {name:"Play background animation"});
-  await expect(play).toBeVisible();
+  const film = page.locator(".hero-film");
+  await expect(film).toHaveAttribute("src", /^\/v3\/hero-phone\.mp4/);
+  await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.2);
+  for (const attr of ["muted", "playsInline", "loop"]) await expect(film).toHaveJSProperty(attr, true);
+  await expect(film).toHaveJSProperty("videoWidth",720);
+  await expect(film).toHaveJSProperty("videoHeight",1280);
   expect(await page.locator("#listings").evaluate(el => el.getBoundingClientRect().top / innerHeight)).toBeLessThan(3);
-  expect(films).toHaveLength(0);
-  await play.click();
-  await expect.poll(() => films.length).toBeGreaterThan(0);
-  await expect(page.locator(".hero-film")).toHaveAttribute("data-playing", "true");
   expect(await page.locator("#market").evaluate(el => getComputedStyle(el, "::before").backgroundImage)).toContain("radial-gradient");
+  await page.getByRole("button", {name:"Pause background animation"}).click();
+  await page.setViewportSize({width:844,height:390});
+  await expect(film).toHaveJSProperty("paused",true);
+  await page.getByRole("button", {name:"Play background animation"}).click();
+  await expect(film).toHaveAttribute("src", /^\/v3\/hero\.mp4/);
+  await expect(film).toHaveJSProperty("paused",false);
+});
+
+test("Reduced motion and Data Saver wait for a tap before loading a phone film", async ({page}) => {
+  await page.setViewportSize({width:360,height:760});
+  for (const saveData of [false,true]) {
+    if (saveData) {
+      await page.addInitScript(() => Object.defineProperty(navigator, "connection", {value:{saveData:true}}));
+      await page.emulateMedia({reducedMotion:"no-preference"});
+    }
+    await page.goto("/");
+    await expect(page.locator(".hero-film")).not.toHaveAttribute("src");
+    await page.getByRole("button", {name:"Play background animation"}).click();
+    await expect(page.locator(".hero-film")).toHaveAttribute("data-playing","true");
+  }
+});
+
+test("A blocked mobile autoplay can be resumed with a direct gesture", async ({page}) => {
+  await page.setViewportSize({width:320,height:568});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.matches(".hero-film") && !navigator.userActivation.isActive) {
+        return Promise.reject(new DOMException("blocked", "NotAllowedError"));
+      }
+      return play.call(this);
+    };
+  });
+  await page.goto("/");
+  await expect(page.locator(".hero-film")).toHaveAttribute("src", /hero-phone/);
+  await page.getByRole("button", {name:"Play background animation"}).click();
+  await expect(page.locator(".hero-film")).toHaveAttribute("data-playing","true");
+});
+
+test("Cotton fabric shows one supplier and prepares the selected branch", async ({page}) => {
+  await page.goto("/#requirements");
+  const panel = page.locator("#requirements");
+  await panel.getByLabel("Product or service").fill("cotton fabric");
+  await panel.getByRole("button", {name:"Find matching businesses"}).click();
+  await expect(panel.locator("h3")).toHaveText("1 matching business");
+  await expect(panel.locator(".match-title-link")).toHaveText("Loomcrest Textiles");
+  const cities = panel.getByLabel("Change city for Loomcrest Textiles");
+  await expect(cities.locator("option")).toHaveCount(6);
+  await cities.selectOption({label:"Chennai"});
+  await panel.getByRole("button", {name:"Prepare enquiry"}).click();
+  await expect(page).toHaveURL(/loomcrest-textiles-chennai/);
+  await expect(page.getByRole("region", {name:"Demo enquiry"}).getByLabel("Requirement")).toHaveValue("cotton fabric");
+});
+
+test("Small phone dock leaves ZONE Window thumbnails usable", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/#window");
+  const picker = page.locator("#window .picker");
+  await expect(picker).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => picker.evaluate(el => {
+    const dock = document.querySelector(".dock")!.getBoundingClientRect();
+    return el.getBoundingClientRect().bottom <= dock.top;
+  })).toBe(true);
+  await picker.getByRole("button", {name:/Restaurants/}).click();
+  await expect(page.locator(".window-action")).toHaveText("Explore restaurants");
 });
 
 test("Enquiry deletion requires confirmation and survives a reload", async ({page}) => {

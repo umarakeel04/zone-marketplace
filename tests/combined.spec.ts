@@ -62,7 +62,7 @@ test("The discovery dock follows sections with a single static underline in the 
   }
 });
 
-test("Phones use the portrait artwork without downloading a desktop still or video", async ({ page }) => {
+test("Phones use the portrait artwork without downloading desktop media", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const assets: string[] = [];
   page.on("request", req => assets.push(new URL(req.url()).pathname));
