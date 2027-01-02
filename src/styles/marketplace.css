@@ -1296,7 +1296,6 @@ button:disabled {
   color: var(--muted);
 }
 .requirement-product,
-.requirement-quantity,
 .requirement-actions {
   grid-column: 1/-1;
 }
@@ -1376,6 +1375,7 @@ button:disabled {
 }
 .requirement-match-top p {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 3px;
   font-size: 12px;

@@ -9,7 +9,7 @@ const port = Number(values.port);
 const serve = sirv("out", {
   dev: true,
   setHeaders(response, pathname) {
-    if (pathname === "/v3/hero.mp4") {
+    if (pathname === "/v3/hero.mp4" || pathname === "/v3/hero-phone.mp4") {
       response.setHeader("Cache-Control", "public, max-age=604800");
     }
   },

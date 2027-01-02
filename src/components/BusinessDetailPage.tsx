@@ -87,7 +87,7 @@ export default function BusinessDetailPage({
 
   const [message, setMessage] = useState(initialRequirement?.product ?? "");
   const [quantity, setQuantity] = useState(initialRequirement?.quantity ?? "");
-  const [preferredDate, setPreferredDate] = useState("");
+  const [preferredDate, setPreferredDate] = useState(initialRequirement?.preferredDate ?? "");
   const [confirmation, setConfirmation] = useState("");
   const [storageError, setStorageError] = useState<"invalid" | "corrupt" | "unavailable" | null>(null);
   const [submissionId, setSubmissionId] = useState(newReference);

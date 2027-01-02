@@ -106,8 +106,10 @@ test("COMP-02: compare cap is three and removal permits replacement",()=>{
 test("REQ-01: requirement matches exact city/category/product and ranks by rating",()=>{
   const found=matchRequirement({product:"  LAPTOPS ",city:"Coimbatore",category:"Electronics",quantity:"10 units"});
   assert.equal(found.length,1);
-  assert.equal(found[0].name,"Pixelnest Electronics · Coimbatore");
-  assert.equal(matchRequirement({product:"laptops",city:"",category:"Electronics",quantity:""}).length,6);
+  assert.equal(found[0].branches[0].name,"Pixelnest Electronics · Coimbatore");
+  const all = matchRequirement({product:"laptops",city:"",category:"Electronics",quantity:""});
+  assert.equal(all.length, 1);
+  assert.equal(all[0].branches.length, 6);
 });
 test("REQ-02: invalid, whitespace, unknown and contradictory requirements never match",()=>{
   for(const product of ["","  ","!!!","no-such-item","x".repeat(121)]) assert.deepEqual(matchRequirement({product,city:"",category:"",quantity:""}),[]);
@@ -118,11 +120,12 @@ test("REQ-02: invalid, whitespace, unknown and contradictory requirements never 
 test("REQ-03: quantity is optional and limited; ordering and source remain unchanged",()=>{
   const base={product:"rice",city:"",category:"Groceries",quantity:""};
   const expected=matchRequirement(base);
-  assert.ok(expected.length>3);
+  assert.equal(expected.length, 2);
+  assert.equal(expected.flatMap(g => g.branches).length, 12);
   assert.deepEqual(matchRequirement({...base,quantity:"5 kg"}),expected);
   assert.deepEqual(matchRequirement({...base,quantity:"q".repeat(80)}),expected);
   assert.deepEqual(matchRequirement({...base,quantity:"q".repeat(81)}),[]);
-  assert.ok(expected.every((l,i)=>!i||expected[i-1].rating>=l.rating));
+  assert.ok(expected.every((l,i)=>!i||expected[i-1].branches[0].rating>=l.branches[0].rating));
 });
 test("HOUR-01: local business time uses IST independently of user's device timezone",()=>{
   assert.deepEqual(getIndiaTime(new Date("2026-12-19T18:45:00Z")),{day:0,minute:15});
@@ -223,14 +226,35 @@ test("QTY-01: requirement quantity parsing, MOQ fit classification and optional 
   assert.equal(evaluateQuantityFit(harvest,"30 kg").status,"meets_moq");
   assert.equal(evaluateQuantityFit(green,"5 kg").status,"no_moq");
   const filteredLow=matchRequirement({product:"rice",city:"Coimbatore",category:"Groceries",quantity:"5 kg"},{filterByMoq:true});
-  assert.deepEqual(filteredLow.map(l=>l.name),["Greenbasket Market · Coimbatore"]);
+  assert.deepEqual(filteredLow.map(g=>g.branches[0].name),["Greenbasket Market · Coimbatore"]);
   const filteredHigh=matchRequirement({product:"rice",city:"Coimbatore",category:"Groceries",quantity:"30 kg"},{filterByMoq:true});
   assert.equal(filteredHigh.length,2);
 });
-test("Related listings omit the selected branch",()=>{
-  const related=getRelatedListings(listings[0],4);
-  assert.equal(related.length,4);
-  assert.ok(related.every(r=>r.id!==listings[0].id));
+test("All 168 branches recommend four distinct neighbours and exclude their own business", () => {
+  for (const listing of listings) {
+    const related = getRelatedListings(listing);
+    const names = new Set(related.map(getBusinessDisplayName));
+    assert.equal(related.length, 4);
+    assert.equal(names.size, 4);
+    assert.ok(!names.has(getBusinessDisplayName(listing)));
+    assert.ok(related.every(other => other.city === listing.city));
+    assert.equal(related[0].category, listing.category);
+    assert.deepEqual(getRelatedListings(listing, 1), related.slice(0, 1));
+  }
+});
+
+test("Guided matches keep branches together after rating, city and minimum filters", () => {
+  for (const product of ["cotton fabric", "rice", "services"]) {
+    const query = { product, category: "", quantity: "", city: "" };
+    const groups = matchRequirement(query);
+    assert.deepEqual(groups, groupBranches(search({query:product,sort:"rating"})));
+    assert.ok(groups.every(group => group.branches.length === 6));
+  }
+  const cotton = matchRequirement({product:"cotton fabric", category:"", quantity:"",city:""});
+  assert.deepEqual(cotton.map(g => g.name), ["Loomcrest Textiles"]);
+  const rice = matchRequirement({product:"rice",category:"",city:"",quantity:"5 kg"},{filterByMoq:true});
+  assert.deepEqual(rice.map(g => g.name), ["Greenbasket Market"]);
+  assert.equal(rice[0].branches.length, 6);
 });
 
 test("Grouped businesses preserve branch rank and every matching listing", () => {

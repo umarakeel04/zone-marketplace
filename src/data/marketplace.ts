@@ -625,20 +625,20 @@ export function evaluateQuantityFit(listing: Listing, quantity: string): Quantit
 }
 
 /** Guided sourcing uses the same exact matching rules as the directory, with optional MOQ filtering. */
-export type Requirement = { product: string; city: string; category: string; quantity: string };
-export function matchRequirement(requirement: Requirement, options?: { filterByMoq?: boolean }): Listing[] {
+export type Requirement = { product: string; city: string; category: string; quantity: string; preferredDate?: string };
+export function matchRequirement(requirement: Requirement, options?: { filterByMoq?: boolean }) {
   const product = tidyQuery(requirement.product);
   if (!product || requirement.product.length > MAX_QUERY_LENGTH || requirement.quantity.length > 80) return [];
   if (requirement.city && !cities.some(city => city.name === requirement.city)) return [];
   if (requirement.category && !directoryCategories.some(cat => cat.name === requirement.category)) return [];
-  const results = filterListings({ ...initialFilters, query: product, city: requirement.city, category: requirement.category, sort: "rating" });
+  let results = filterListings({ ...initialFilters, query: product, city: requirement.city, category: requirement.category, sort: "rating" });
   if (options?.filterByMoq && parseQuantityInput(requirement.quantity)) {
-    return results.filter(listing => {
+    results = results.filter(listing => {
       const fit = evaluateQuantityFit(listing, requirement.quantity);
       return fit.status === "meets_moq" || fit.status === "no_moq";
     });
   }
-  return results;
+  return groupBranches(results);
 }
 
 export const popularSearches = [
@@ -765,12 +765,13 @@ export function getListingById(id: string | null | undefined): Listing | undefin
 }
 
 export function getRelatedListings(listing: Listing, limit = 4): Listing[] {
-  return listings
-    .filter(item => item.id !== listing.id && (item.category === listing.category || item.city === listing.city))
+  const current = getBusinessDisplayName(listing);
+  const ranked = listings
+    .filter(item => getBusinessDisplayName(item) !== current &&
+      (item.category === listing.category || item.city === listing.city))
     .sort((a, b) =>
-      Number(b.category === listing.category && b.city === listing.city) -
-      Number(a.category === listing.category && a.city === listing.city) ||
+      Number(b.city === listing.city) - Number(a.city === listing.city) ||
       Number(b.category === listing.category) - Number(a.category === listing.category) ||
-      b.rating - a.rating)
-    .slice(0, limit);
+      b.rating - a.rating);
+  return groupBranches(ranked).slice(0, limit).map(group => group.branches[0]);
 }
