@@ -1,3 +1,4 @@
+import SketchWord from "./SketchWord";
 import { depthRef } from "./pageMotion";
 import { objectImage } from "../data/artwork";
 import { ArrowRight, MapPin, Search, Star } from "lucide-react";
@@ -63,7 +64,7 @@ export default function RequirementFinder({ now, state, setState, onEnquire, onO
             <img src={objectImage("mail")} width={132} height={120} loading="lazy" alt=""/>
           </span>
           <h2 id="requirement-heading">
-            Find the right
+            Find the <SketchWord mark="right">right</SketchWord>
             <br className="requirement-break" /> business for your need
           </h2>
           <p>

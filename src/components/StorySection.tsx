@@ -1,3 +1,4 @@
+import SketchWord from "./SketchWord";
 import {
   BadgeCheck,
   Search,
@@ -34,10 +35,10 @@ const photos = ["textile", "prints", "flowers"];
 
 export default function StorySection({ story }: { story: StoryData }) {
   return (
-    <section className="story" data-story={story.index}>
+    <section id="about-story" className="story" data-story={story.index}>
       <div className="intro">
         <small>{story.tag}</small>
-        <h2>{story.title}</h2>
+        <h2>About <SketchWord mark="about">{story.title.replace(/^About /, "")}</SketchWord></h2>
         <p>{story.description}</p>
         <img className="story-photo" src={`/editorial/${photos[story.index]}.webp`} alt="" loading="lazy" />
       </div>

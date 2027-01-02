@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, type CSSProperties } from "react";
 import { ArrowLeft } from "lucide-react";
 import { sectors } from "./data/sectors";
+import LocalPicks from "./components/LocalPicks";
 import Navbar from "./components/Navbar";
 import Hero, { Shortcuts, type SearchProps } from "./components/Hero";
 import Footer from "./components/Footer";
@@ -23,6 +24,7 @@ import {
   initialFilters,
   listings,
   tidyQuery,
+  toggleComparison,
   type BusinessType,
   type DirectoryCategory,
   type Filters,
@@ -63,7 +65,7 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
   const [ready, setReady] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(9);
-  const [restoreY, setRestoreY] = useState<number | null>(null);
+  const [restorePosition, setRestorePosition] = useState<{ top: number; picksLeft: number } | null>(null);
   const [scene, setScene] = useState(0);
   const palette = sectors[scene];
   const [branchIds, setBranchIds] = useState<Record<string, string>>({});
@@ -118,8 +120,9 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
       const state = history.state;
       setVisibleCount(state?.zoneCount ?? 9);
       setBranchIds(state?.zoneBranches ?? {});
-      if (typeof state?.zoneY === "number") setRestoreY(state.zoneY);
-      else if (url.hash) scrollToElement(url.hash.slice(1));
+      if (typeof state?.zoneY === "number") {
+        setRestorePosition({ top: state.zoneY, picksLeft: state.zonePicksLeft ?? 0 });
+      } else if (url.hash) scrollToElement(url.hash.slice(1));
       else if (next.query || next.category || next.city || next.savedOnly) scrollToElement("listings");
     }
     readLocation();
@@ -143,13 +146,14 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
   }, [filters, ready, activeBusinessId, savedIds, now]);
 
   useEffect(() => {
-    if (restoreY === null || activeBusinessId) return;
+    if (!restorePosition || activeBusinessId) return;
     const frame = requestAnimationFrame(() => {
-      window.scrollTo({ top: restoreY, behavior: "instant" });
-      setRestoreY(null);
+      document.querySelector(".picks-grid")?.scrollTo({ left: restorePosition.picksLeft, behavior: "instant" });
+      window.scrollTo({ top: restorePosition.top, behavior: "instant" });
+      setRestorePosition(null);
     });
     return () => cancelAnimationFrame(frame);
-  }, [restoreY, activeBusinessId]);
+  }, [restorePosition, activeBusinessId]);
 
   const rememberSearch = useCallback((raw: string) => {
     const clean = tidyQuery(raw);
@@ -267,7 +271,12 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
     if (!target) return;
     const id = target.id;
     if (!activeBusinessId) {
-      history.replaceState({ zoneY: window.scrollY, zoneCount: visibleCount, zoneBranches: branchIds }, "", directoryUrl(filters));
+      history.replaceState({
+        zoneY: window.scrollY,
+        zonePicksLeft: document.querySelector(".picks-grid")?.scrollLeft,
+        zoneCount: visibleCount,
+        zoneBranches: branchIds,
+      }, "", directoryUrl(filters));
     }
     history.pushState({ fromDirectory: !activeBusinessId }, "", businessPath(target) + (enquiry ? "?section=enquiry" : ""));
     setDetailEnquiry(enquiry);
@@ -364,6 +373,15 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
                 </p>
               )}
               <CategoryGrid city={city} category={filters.category} onCategory={chooseCategory} />
+              <LocalPicks city={city} saved={savedIds} compared={compareIds}
+                onOpen={openBusiness} onSave={toggleSaved}
+                onCompare={id => setCompareIds(ids => toggleComparison(ids, id))}
+                onBrowse={(location, expand) => {
+                  setFiltersOpen(expand);
+                  changeFilters({ ...initialFilters, city: location });
+                  scrollResults();
+                }}
+              />
               <Directory
                 now={now} visibleCount={visibleCount} setVisibleCount={setVisibleCount}
                 filtersOpen={filtersOpen}

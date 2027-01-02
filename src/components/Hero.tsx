@@ -336,7 +336,7 @@ export default function Hero({ scene, onScene, onCategory, ...props }: SearchPro
       <section className="hero discovery" id="market">
         <HeroMotion />
         <div className="search-copy">
-          <h1 aria-label="ZONE Marketplace">Find your local<br /><SketchWord>favourites.</SketchWord></h1>
+          <h1 aria-label="ZONE Marketplace">Find your <SketchWord mark="local">local</SketchWord><br /><SketchWord mark="favourites">favourites.</SketchWord></h1>
           <SearchBox {...props} />
           <small className="hero-disclosure">Demo · Fictional listings</small>
         </div>
@@ -345,7 +345,7 @@ export default function Hero({ scene, onScene, onCategory, ...props }: SearchPro
       <SectorStage scene={scene} onScene={onScene} city={props.city}>
         <div className="copy">
           <small>The ZONE Window</small>
-          <h2>{palette.name}</h2>
+          <h2><SketchWord key={palette.word} mark="window">{palette.name}</SketchWord></h2>
           <p>{descriptions[scene]} {props.city ? "in " + props.city : "near you"}.</p>
           <button className="window-action" type="button" onClick={() => exploreWindow(() => onCategory(palette.category))}>
             Explore {palette.name.toLowerCase()} <ArrowUpRight aria-hidden="true" />

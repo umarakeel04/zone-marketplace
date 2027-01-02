@@ -10,6 +10,8 @@ import "../styles/listings.css";
 import "../styles/combined.css";
 import "../styles/refresh.css";
 import "../styles/directory-flow.css";
+import "../styles/sketches.css";
+import "../styles/local-picks.css";
 
 export default function MarketplaceApp({ Component, pageProps }: AppProps) {
   return <Component {...pageProps} />;
