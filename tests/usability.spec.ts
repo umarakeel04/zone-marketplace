@@ -90,7 +90,7 @@ test("Phone starts on a still image and reaches the directory within three scree
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:"no-preference"});
   const films: string[] = [];
-  page.on("request", req => { if (req.url().endsWith("hero.mp4")) films.push(req.url()); });
+  page.on("request", req => { if (new URL(req.url()).pathname === "/v3/hero.mp4") films.push(req.url()); });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   const play = page.getByRole("button", {name:"Play background animation"});

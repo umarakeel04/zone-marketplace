@@ -5,6 +5,8 @@ test("V3 keeps the fast moving artwork in the hero and stops it offscreen", asyn
   const film = page.locator("#market .hero-film");
   await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.1);
   await expect(page.locator(".hero-film")).toHaveCount(1);
+  await expect(film).toHaveJSProperty("videoWidth", 1600);
+  await expect(film).toHaveJSProperty("videoHeight", 900);
   await page.getByRole("button", { name: "Pause background animation" }).click();
   await expect(film).toHaveJSProperty("paused", true);
   await page.getByRole("button", { name: "Play background animation" }).click();

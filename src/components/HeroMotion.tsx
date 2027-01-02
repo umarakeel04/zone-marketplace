@@ -26,7 +26,8 @@ export default function HeroMotion() {
         node.pause();
         return;
       }
-      if (!node.hasAttribute("src")) node.src = "/v3/hero.mp4";
+      // Use the first eight SHA-256 digits to invalidate older cached encodes.
+      if (!node.hasAttribute("src")) node.src = "/v3/hero.mp4?v=cb2e6385";
       void node.play().catch((error) => {
         if (!cancelled && error.name !== "AbortError") setPaused(true);
       });

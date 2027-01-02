@@ -1,4 +1,4 @@
-# ZONE Marketplace V3.5
+# ZONE Marketplace V3.5.1
 
 This package contains the Next.js source, local artwork, tests and a static build in `out/`. The marketplace uses fictional businesses. Both `/` and `/zonemarketplace/` are supported.
 
@@ -15,9 +15,14 @@ Visit http://127.0.0.1:4173/ in a browser. The preview server serves `out/` over
 
 A Git checkout excludes `out/`. Run `npm run build` before the first preview of a checkout.
 
+## What changed in V3.5.1
+
+The six-second hero loop now uses the balanced 1600 × 900, 30 fps MP4 (3.18 MB). The poster appears while the video loads. Phones up to 640px wide and visitors who prefer reduced motion can start playback on demand. Desktop playback pauses outside the viewport.
+
+The preview server caches the video for seven days. For static hosting, set `Cache-Control: public, max-age=604800` on `/v3/hero.mp4` and include the query string in the cache key. When replacing the video, update the hash in `HeroMotion.tsx`.
+
 ## What changed in V3.5
 
-- The 1 MB hero film plays on demand on phones up to 640px wide and for visitors who prefer reduced motion. Desktop playback pauses outside the viewport.
 - Listings follow Categories. The shorter ZONE Window keeps all five previews. Suppliers replaces Coins in the dock. A compact Coins banner and one About section with three topics follow the supplier form.
 - Applied search terms, city, category, sort and filters are shareable in the URL. Browser Back restores the selected branch, scroll position and expanded results. Bookmarks and saved enquiries remain specific to the current browser.
 - Search recognises common synonyms and unambiguous single edits in product names. Minimum quantities accept grouped digits and flag incompatible units. Select a price unit in Filters to sort mixed results by price. Comparison now includes delivery, availability and response time.
