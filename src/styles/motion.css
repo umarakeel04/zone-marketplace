@@ -5,46 +5,23 @@
     --look-y: 0;
     --travel: 0;
   }
-  .category-tile {
-    --side: 1;
-  }
-  .category-tile:nth-child(even) {
-    --side: -1;
-  }
-  .category-object {
-    translate: calc(var(--look-x) * 9px + var(--travel) * var(--side) * 7px)
-      min(5px, calc(var(--look-y) * 5px - var(--travel) * 13px));
-    rotate: calc(var(--look-x) * 8deg + var(--travel) * var(--side) * 15deg);
-    scale: calc(1 - var(--travel) * var(--travel) * 0.13);
-  }
-
-  @media (max-width: 760px) {
-    .category-object {
-      margin-bottom: 10px;
-      translate: calc(var(--look-x) * 5px + var(--travel) * var(--side) * 4px)
-        min(2px, calc(var(--look-y) * 4px - var(--travel) * 11px));
-    }
-  }
-
   /* Keep spare image area on every side, even at the ends of the scroll. */
   .listing-media-img,
   .detail-stage .gallery-slide-img {
-    translate: calc(-3.4% * var(--look-x)) calc(4.5% * var(--travel) - 1.8% * var(--look-y));
-    scale: calc(1.14 + var(--travel) * var(--travel) * 0.06);
+    translate: calc(-1.2% * var(--look-x)) calc(2% * var(--travel) - 1.8% * var(--look-y));
+    scale: calc(1.07 + var(--travel) * var(--travel) * 0.02);
   }
 
   .coin img,
   .requirement-icon img,
-  .object img,
   .detail-stage .gallery-object {
-    translate: calc(12px * var(--look-x)) calc(8px * var(--look-y) - 12px * var(--travel));
-    rotate: calc(5deg * var(--look-x) + var(--travel) * 12deg);
+    translate: calc(4px * var(--look-x)) calc(8px * var(--look-y) - 12px * var(--travel));
+    rotate: calc(2deg * var(--look-x) + var(--travel) * 3deg);
   }
   .rewards .coin img,
-  .requirement-icon img,
-  .object img {
+  .requirement-icon img {
     transform: perspective(840px) rotateX(calc(-12deg * var(--look-y) + 10deg * var(--travel)))
-      rotateY(calc(24deg * var(--look-x) + 18deg * var(--travel)));
+      rotateY(calc(5deg * var(--look-x) + 4deg * var(--travel)));
     transition: none;
   }
   .coin img {
@@ -64,8 +41,7 @@
       animation-range: entry 0% entry 100%;
     }
     .coin img,
-    .requirement-icon img,
-    .category-object {
+    .requirement-icon img {
       animation: unpack linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;

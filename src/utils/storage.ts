@@ -116,3 +116,17 @@ export function readDemoEnquiries(store: Pick<Storage, "getItem">): DemoEnquiry[
 export function indiaDate(now: Date) {
   return new Date(now.getTime() + 330 * 60 * 1000).toISOString().slice(0, 10);
 }
+
+// Read again before deleting so a record just added in another tab is retained.
+export function deleteDemoEnquiry(store: Store, id: string): DemoEnquiry[] | null {
+  const rows = readDemoEnquiries(store);
+  if (!rows || !id) return null;
+  const remaining = rows.filter(row => row.id !== id);
+  if (remaining.length === rows.length) return rows;
+  try {
+    store.setItem(ENQUIRIES_KEY, JSON.stringify([...remaining].reverse()));
+    return remaining;
+  } catch {
+    return null;
+  }
+}

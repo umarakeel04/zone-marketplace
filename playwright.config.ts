@@ -11,11 +11,6 @@ export default defineConfig({
       ...(process.env.CHROMIUM_PATH
         ? { executablePath: process.env.CHROMIUM_PATH }
         : {}),
-      args: [
-        "--enable-webgl",
-        "--use-angle=swiftshader",
-        "--enable-unsafe-swiftshader",
-      ],
     },
   },
   webServer: {

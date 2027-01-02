@@ -1,5 +1,3 @@
-import SketchWord from "./SketchWord";
-import { depthRef } from "./pageMotion";
 import { ArrowUpRight, ChevronDown, Clock, Filter, Search, SlidersHorizontal, Star, Truck, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -21,63 +19,25 @@ import {
   type Filters,
   type Listing,
 } from "../data/marketplace";
-import { objectImage } from "../data/artwork";
 import CompareDialog from "./CompareDialog";
 import ListingCard from "./ListingCard";
 import ComparisonTray, { type Flight } from "./ComparisonTray";
 
 export function CategoryGrid({ category, city, onCategory }: { category: string; city: string; onCategory: (name: DirectoryCategory) => void }) {
-  const shelf = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const section = shelf.current!;
-    const grid = section.querySelector<HTMLElement>(".category-grid")!;
-    // Watch the stationary grid, not the moving buttons. Separate entry and
-    // exit thresholds prevent tiny reversals from restarting a drop.
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        const fraction = entry.intersectionRatio;
-        if (fraction <= 0.01) {
-          section.classList.remove("arrived", "settled");
-        }
-        if (section.classList.contains("arrived")) continue;
-        section.classList.toggle("waiting", fraction < 0.12);
-        if (fraction >= 0.12) {
-          const tiles = grid.querySelectorAll<HTMLElement>(".category-tile");
-          const distances = Array.from(tiles, tile => tile.offsetTop + tile.offsetHeight);
-          const bottom = Math.max(...distances);
-          // Land the lowest row first, even when mobile wrapping changes the rows.
-          tiles.forEach((tile, i) => {
-            const distance = distances[i];
-            tile.style.setProperty("--fall", -distance + "px");
-            tile.style.setProperty("--delay", ((1 - distance / bottom) * 970 + i % 5 * 38) + "ms");
-          });
-          section.classList.toggle("settled", !!grid.querySelector(":focus-visible"));
-          section.classList.add("arrived");
-        }
-      }
-    }, { threshold: [0.01, 0.12] });
-    observer.observe(grid);
-    return () => observer.disconnect();
-  }, []);
   return (
-    <section ref={shelf} className="directory-section" id="categories">
+    <section className="directory-section" id="categories" aria-labelledby="categories-title">
       <div className="category-heading">
         <small>{directoryCategories.length} categories{city && " · " + city}</small>
-        <h2><SketchWord mark="what">What</SketchWord> are you <SketchWord mark="looking">looking for?</SketchWord></h2>
+        <h2 id="categories-title">What are you looking for?</h2>
       </div>
-      <div className="category-grid" onFocus={event => {
-        if (event.target.matches(":focus-visible")) shelf.current?.classList.add("settled");
-      }}>
-        {directoryCategories.map((cat) => (
-          <button
-            ref={depthRef} className={`category-tile ${category === cat.name ? "active" : ""}`}
-            key={cat.name}
-            onClick={() => onCategory(cat.name)}
-            aria-pressed={category === cat.name}
-          >
-            <img className="category-object" src={objectImage(cat.icon)} alt="" width="114" height="100" loading="lazy" />
-            <strong>{cat.name}</strong><ArrowUpRight size={19} />
-            <span>{listings.filter((l) => l.category === cat.name && (!city || city === l.city)).length} listings</span>
+      <div className="category-grid">
+        {directoryCategories.map(cat => (
+          <button key={cat.name} className="category-tile" aria-pressed={category === cat.name}
+            onClick={() => onCategory(cat.name)}>
+            <img className="category-object" src={`/editorial/${cat.icon}.webp`}
+              alt="" width="480" height="360" loading="lazy" />
+            <strong>{cat.name}</strong>
+            <ArrowUpRight size={17} aria-hidden="true" />
           </button>
         ))}
       </div>
@@ -225,7 +185,7 @@ export function Directory({
     <section className="directory-section results-section" id="listings">
       <div className="section-heading">
         <div>
-          <h2>{filters.savedOnly ? "Saved businesses" : filters.category || "Explore businesses"}</h2>
+          <h2 tabIndex={-1}>{filters.savedOnly ? "Saved businesses" : filters.category || "Explore businesses"}</h2>
           <p>
             {filters.savedOnly
               ? "Your shortlist is stored on this device."

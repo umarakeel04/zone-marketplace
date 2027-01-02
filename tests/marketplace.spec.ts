@@ -470,7 +470,7 @@ test("UI-24: ZONE Coins shows one coin and links to a working close-up", async (
   await expect(rewards.locator("video")).toHaveCount(0);
   await expect(page.locator("#go-local, #featured, .featured-section, .go-local")).toHaveCount(0);
   await expect(page.locator('a[href="#go-local"], a[href="#featured"]')).toHaveCount(0);
-  await expect(page.locator("#local-picks .picks-grid article")).toHaveCount(3);
+  await expect(page.locator("#local-picks")).toHaveCount(0);
   await expect(page.locator("#listings .listing-card")).toHaveCount(9);
   await rewards.getByRole("button", { name: "Enlarge ZONE Coin" }).click();
   const dialog = page.getByRole("dialog", { name: "ZONE Coin close-up" });

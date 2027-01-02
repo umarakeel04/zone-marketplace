@@ -200,6 +200,7 @@ export default function SectorStage({ scene, onScene, children, city }: Props) {
           <div
             key={world.word}
             className="world"
+            data-current={i === scene}
             hidden={i !== scene && i !== previous}
             aria-hidden="true"
             style={{

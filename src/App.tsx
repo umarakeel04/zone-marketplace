@@ -2,10 +2,9 @@ import { useState, useEffect, useCallback, type CSSProperties } from "react";
 import { ArrowLeft } from "lucide-react";
 import { sectors } from "./data/sectors";
 import Navbar from "./components/Navbar";
-import LocalPicks from "./components/LocalPicks";
 import Hero, { Shortcuts, type SearchProps } from "./components/Hero";
 import Footer from "./components/Footer";
-import Head from "next/head";
+import PageHead from "./components/PageHead";
 import About from "./components/About";
 import EnquiryHistory from "./components/EnquiryHistory";
 import { businessFromUrl, businessPath, directoryUrl, readFilters } from "./utils/navigation";
@@ -24,7 +23,6 @@ import {
   initialFilters,
   listings,
   tidyQuery,
-  toggleComparison,
   type BusinessType,
   type DirectoryCategory,
   type Filters,
@@ -231,10 +229,10 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
     scrollResults();
   }
 
-  function chooseCategory(category: DirectoryCategory) {
+  function chooseCategory(category: DirectoryCategory, scroll = true) {
     setActiveBusinessId(null);
     changeFilters({ ...initialFilters, category, city });
-    scrollResults();
+    if (scroll) scrollResults();
   }
 
   function navigateHome(hash?: string) {
@@ -304,6 +302,7 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
   };
 
   const showingDetail = Boolean(activeBusinessId);
+  const historyProps = historyOpen ? { onClose: () => setHistoryOpen(false), onOpen: openBusiness } : null;
 
   return (
     <div
@@ -311,14 +310,14 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
       data-palette={palette.word}
       style={{ "--base": palette.colour, "--light": palette.light } as CSSProperties}
     >
-      <Head>
-        <title>{activeListing ? `${activeListing.name} | ZONE Marketplace` : "ZONE Marketplace | IDZONE"}</title>
-        <meta name="description" content={activeListing
+      <PageHead
+        title={activeListing ? `${activeListing.name} | ZONE Marketplace` : "ZONE Marketplace | IDZONE"}
+        description={activeListing
           ? `${activeListing.offer} in ${activeListing.locality}, ${activeListing.city}. ${activeListing.description} Fictional demo business.`
-          : "Discover products, services and suppliers by category and location on the ZONE Marketplace demo."} />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        {!showingDetail && <link rel="preload" as="image" href="/v3/hero.webp" />}
-      </Head>
+          : "Discover products, services and suppliers by category and location on the ZONE Marketplace demo."}
+        path={activeListing ? businessPath(activeListing) : "/"}
+        hero={!showingDetail}
+      />
       <Navbar
         onHistory={() => setHistoryOpen(true)}
         savedCount={savedIds.length}
@@ -332,6 +331,7 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
               key={activeListing.id}
               now={now}
               onHistory={() => setHistoryOpen(true)}
+              historyProps={historyProps}
               listing={activeListing}
               saved={savedIds.includes(activeListing.id)}
               initialFocusEnquiry={detailEnquiry}
@@ -355,7 +355,7 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
           )
         ) : (
           <>
-            <Hero {...searchProps} scene={scene} onScene={setScene} onCategory={chooseCategory} />
+            <Hero {...searchProps} scene={scene} onScene={setScene} onCategory={category => chooseCategory(category, false)} />
             <div className="marketplace-directory">
               {!saved.available && (
                 <p className="storage-notice" role="alert">
@@ -380,15 +380,6 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
                 onReset={() => changeFilters(initialFilters)}
                 onSearchSubmit={rememberSearch}
               />
-              <LocalPicks city={city} saved={savedIds} compared={compareIds}
-                onOpen={openBusiness} onSave={toggleSaved}
-                onCompare={id => setCompareIds(ids => toggleComparison(ids, id))}
-                onBrowse={(location, expand) => {
-                  setFiltersOpen(expand);
-                  changeFilters({ ...initialFilters, city: location });
-                  scrollResults();
-                }}
-              />
               <Shortcuts onCategory={chooseCategory} onBrowseCategories={() => scrollToElement("categories")} />
               <RequirementFinder
                 state={requirementState}
@@ -409,11 +400,11 @@ export default function App({ initialBusiness, generatedAt }: PageProps) {
               />
               <ZoneCoins />
             </div>
-            <About palette={palette} />
+            <About />
           </>
         )}
       </main>
-      {historyOpen && <EnquiryHistory onClose={() => setHistoryOpen(false)} onOpen={openBusiness} />}
+      {historyProps && !activeListing && <EnquiryHistory {...historyProps} />}
       <Footer year={now.getFullYear()} onNavigate={showingDetail ? navigateHome : undefined} />
     </div>
   );

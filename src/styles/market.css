@@ -82,62 +82,6 @@
   font-weight: 540;
   white-space: nowrap;
 }
-.category-grid {
-  gap: 0;
-  border-top: 1px solid var(--line);
-}
-.market .category-tile {
-  border-radius: 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  box-shadow: none;
-  transform: none;
-  padding: clamp(18px, 2.15vw, 42px) 6px;
-  gap: 6px;
-  min-width: 0;
-  justify-content: flex-start;
-}
-.market .category-tile:hover,
-.market .category-tile.active {
-  background: var(--surface);
-  color: var(--tone);
-}
-.market .category-tile.active {
-  outline: 0;
-  box-shadow: inset 0 -3px var(--tone);
-}
-.market .category-tile:focus-visible {
-  outline: 2px solid var(--tone);
-  outline-offset: -2px;
-}
-.category-object {
-  width: min(95%, clamp(76px, 7.95vw, 125px));
-  height: clamp(74px, 6.9vw, 114px);
-  object-fit: contain;
-  margin-bottom: 10px;
-  filter: drop-shadow(0 8px 7px #251b101b);
-  transition:
-    transform 0.45s cubic-bezier(0.25, 0.68, 0.22, 1),
-    filter 0.38s;
-}
-.category-tile strong {
-  font-weight: 620;
-  font-size: clamp(14px, 1.12vw, 18px);
-  letter-spacing: -0.025em;
-}
-.category-tile > span:last-child {
-  font-size: 13px;
-}
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .category-tile:is(:hover, :focus-visible) .category-object {
-    transform: perspective(420px) translateY(-6px) rotateY(15deg) rotateZ(-5deg) scale(1.08);
-    filter: drop-shadow(2px 15px 9px #251b1025);
-  }
-  .category-tile:nth-child(even):is(:hover, :focus-visible) .category-object {
-    transform: perspective(420px) translateY(-6px) rotateY(-15deg) rotateZ(4deg) scale(1.08);
-  }
-}
 
 .listing-type-badge {
   left: 14px;

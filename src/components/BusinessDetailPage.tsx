@@ -1,3 +1,4 @@
+import EnquiryHistory, { type HistoryProps } from "./EnquiryHistory";
 import { depthRef } from "./pageMotion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -47,6 +48,7 @@ import {
 type Props = {
   now: Date;
   onHistory: () => void;
+  historyProps: HistoryProps | null;
   listing: Listing;
   saved: boolean;
   initialFocusEnquiry?: boolean;
@@ -57,8 +59,12 @@ type Props = {
   onOpenRelated: (listing: Listing) => void;
 };
 
+function newReference() {
+  return `DEMO-${globalThis.crypto?.randomUUID?.().toUpperCase() ?? Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 10).toUpperCase()}`;
+}
+
 export default function BusinessDetailPage({
-  now, onHistory,
+  now, onHistory, historyProps,
   listing,
   saved,
   initialFocusEnquiry = false,
@@ -84,9 +90,7 @@ export default function BusinessDetailPage({
   const [preferredDate, setPreferredDate] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [storageError, setStorageError] = useState<"invalid" | "corrupt" | "unavailable" | null>(null);
-  const [submissionId, setSubmissionId] = useState(
-    () => `DEMO-${globalThis.crypto?.randomUUID?.().toUpperCase() ?? Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 10).toUpperCase()}`,
-  );
+  const [submissionId, setSubmissionId] = useState(newReference);
   const submittedRef = useRef(false);
   const enquirySectionRef = useRef<HTMLElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
@@ -105,15 +109,15 @@ export default function BusinessDetailPage({
 
   const openNow = isOpenNow(listing, now);
 
+  function resetSubmission(message: string) {
+    setMessage(message);
+    setConfirmation("");
+    submittedRef.current = false;
+    setSubmissionId(newReference());
+  }
+
   function jumpToEnquiry(prefill?: string) {
-    if (prefill) {
-      setMessage(prefill);
-      setConfirmation("");
-      submittedRef.current = false;
-      setSubmissionId(
-        `DEMO-${globalThis.crypto?.randomUUID?.().toUpperCase() ?? Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 10).toUpperCase()}`,
-      );
-    }
+    if (prefill) resetSubmission(prefill);
     enquirySectionRef.current?.scrollIntoView({
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       block: "start",
@@ -165,6 +169,12 @@ export default function BusinessDetailPage({
 
   return (
     <div className="detail-page">
+      {historyProps && <EnquiryHistory {...historyProps} onDelete={id => {
+        if (id !== confirmation) return;
+        resetSubmission("");
+        setQuantity("");
+        setPreferredDate("");
+      }} />}
       <div className="demo-notice" role="note">
         <strong><Info size={20} aria-hidden="true" /> Fictional business</strong>
         <span>Products, prices, hours and reviews are examples. Enquiries stay on this device.</span>

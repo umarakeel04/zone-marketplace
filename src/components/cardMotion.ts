@@ -6,8 +6,8 @@ export function tiltCard(event: PointerEvent<HTMLElement>) {
   const bounds = card.getBoundingClientRect();
   const x = (event.clientX - bounds.left) / bounds.width - 0.5;
   const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-  card.style.setProperty("--turn-x", -y * 14 + "deg");
-  card.style.setProperty("--turn-y", x * 17 + "deg");
+  card.style.setProperty("--turn-x", -y * 4 + "deg");
+  card.style.setProperty("--turn-y", x * 5 + "deg");
 }
 
 export function resetCard(event: PointerEvent<HTMLElement>) {

@@ -99,4 +99,48 @@ test("Phone starts on a still image and reaches the directory within three scree
   expect(films).toHaveLength(0);
   await play.click();
   await expect.poll(() => films.length).toBeGreaterThan(0);
+  await expect(page.locator(".hero-film")).toHaveAttribute("data-playing", "true");
+  expect(await page.locator("#market").evaluate(el => getComputedStyle(el, "::before").backgroundImage)).toContain("radial-gradient");
+});
+
+test("Enquiry deletion requires confirmation and survives a reload", async ({page}) => {
+  await page.goto("/");
+  await page.locator(".listing-card").first().getByRole("button", {name:"Enquire", exact:true}).click();
+  await page.getByRole("region", {name:"Demo enquiry"}).getByLabel("Requirement").fill("Test sample");
+  await page.getByRole("button", {name:"Save demo enquiry"}).click();
+  await page.getByRole("button", {name:"View my enquiries"}).click();
+  const dialog = page.getByRole("dialog", {name:"My enquiries"});
+  const remove = dialog.getByRole("button", {name:"Delete", exact:true});
+  await remove.click();
+  await dialog.getByRole("button", {name:"Cancel"}).click();
+  await expect(dialog.locator("article")).toContainText("Test sample");
+  await remove.click();
+  await dialog.getByRole("button", {name:"Delete enquiry"}).click();
+  await expect(dialog.getByRole("status")).toContainText("Enquiry deleted");
+  await dialog.getByRole("button", {name:"Close enquiry history"}).click();
+  await expect(page.locator(".enquiry-success")).toHaveCount(0);
+  await expect(page.getByRole("region", {name:"Demo enquiry"}).getByLabel("Requirement")).toHaveValue("");
+  await page.reload();
+  await page.getByRole("button", {name:"Toggle menu"}).click();
+  await page.getByRole("button", {name:"My enquiries"}).click();
+  await expect(dialog).toContainText("No enquiries saved yet");
+});
+
+test("Crawlers can find canonical pages and social images without JavaScript", async ({request}) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  const origin = robots.match(/Sitemap: (https?:\/\/[^/]+)\/sitemap.xml/)?.[1];
+  expect(origin).toBeTruthy();
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const urls = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]);
+  expect(new Set(urls).size).toBe(170);
+  expect(urls).toHaveLength(170);
+  expect(urls).toContain(origin + "/");
+  expect(urls).toContain(origin + "/business/");
+  for (const url of [origin + "/", origin + "/business/", urls.find(u => u.includes("/business/") && !u.endsWith("/business/"))!]) {
+    const html = await (await request.get(new URL(url).pathname)).text();
+    expect(html).toContain('rel="canonical" href="' + url + '"');
+    expect(html).toContain('property="og:image" content="' + origin + '/zone-share.jpg"');
+    expect(html).toContain('name="twitter:card" content="summary_large_image"');
+  }
+  expect((await request.get("/zone-share.jpg")).headers()["content-type"]).toContain("image/jpeg");
 });
