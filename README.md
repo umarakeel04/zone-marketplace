@@ -1,4 +1,4 @@
-# ZONE Marketplace V3.3
+# ZONE Marketplace V3.4.1
 
 This package contains the Next.js source, local artwork, tests and a static build in `out/`. The marketplace uses fictional businesses. Both `/` and `/zonemarketplace/` are supported.
 
@@ -12,6 +12,18 @@ npm run preview
 ```
 
 Visit http://127.0.0.1:4173/ in a browser. The preview server serves `out/` over HTTP. Run `npm run build` after editing the source to update that directory.
+
+## What changed in V3.4.1
+
+- The hero fills the visible viewport with square corners at the top of the page. Its lower corners round as you scroll and straighten when you return to the top.
+- Section corners now use 2% of the viewport width, with a minimum of 14px and a maximum of 32px.
+
+## What changed in V3.4
+
+- Rounded edges connect the opening scene, ZONE Window, categories, local picks and ZONE Coins. The corners match the selected product background.
+- Hand-drawn accents trace around the headings as they enter view. Reduced motion shows the finished drawings immediately.
+- The floating menu follows these sections and moves aside if it would cover local enquiry or comparison buttons. Farther down the page, it hides on downward scroll and returns on upward scroll.
+- Listing cards retain the V3.3 design.
 
 ## What changed in V3.3
 
@@ -96,6 +108,7 @@ GSAP animates deliberate slide changes. Reduced motion switches scenes immediate
 - `src/App.tsx`: shared query/filter/listing/saved state.
 - `src/data/marketplace.ts`: category definitions, sample city/locality data, seed records, typed filters and pure filter/sort function.
 - `src/components/Hero.tsx` holds the hero search form and the ZONE Window copy.
+- `src/components/SketchWord.tsx` draws the decorative heading accents.
 - `src/components/HeroMotion.tsx` manages opening video playback.
 - `src/components/LocalPicks.tsx` connects local highlights to the directory.
 - `src/styles/combined.css` contains the V3 opening layout. Shared colours are in `src/styles/window.css`, and `src/styles/refresh.css` covers the updated cards, navigation and About sections.

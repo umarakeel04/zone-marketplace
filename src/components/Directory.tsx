@@ -1,3 +1,4 @@
+import SketchWord from "./SketchWord";
 import { depthRef } from "./pageMotion";
 import { ArrowUpRight, ChevronDown, Clock, Filter, Search, SlidersHorizontal, Star, Truck, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -60,7 +61,7 @@ export function CategoryGrid({ category, city, onCategory }: { category: string;
     <section ref={shelf} className="directory-section" id="categories">
       <div className="category-heading">
         <small>{directoryCategories.length} categories{city && " · " + city}</small>
-        <h2>What are you <span className="swash">looking for?</span></h2>
+        <h2><SketchWord mark="what">What</SketchWord> are you <SketchWord mark="looking">looking for?</SketchWord></h2>
       </div>
       <div className="category-grid" onFocus={() => shelf.current?.classList.add("settled")}>
         {directoryCategories.map((cat) => (

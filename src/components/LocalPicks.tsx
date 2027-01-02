@@ -1,3 +1,4 @@
+import SketchWord from "./SketchWord";
 import { resetCard, tiltCard } from "./cardMotion";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Bookmark, Check, MapPin, SlidersHorizontal, Star } from "lucide-react";
@@ -29,7 +30,7 @@ export default function LocalPicks({ city, saved, compared, onSave, onCompare, o
     <section id="local-picks">
       <small>Local picks</small>
       <div className="picks-title">
-        <h2>Around <span className="swash">{location}</span></h2>
+        <h2>Around <SketchWord key={location} mark="city">{location}</SketchWord></h2>
         <button type="button" aria-label="Filters for local listings" onClick={() => onBrowse(location, true)}>
           <SlidersHorizontal size={18} /> Filters
         </button>
