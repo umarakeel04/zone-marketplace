@@ -22,9 +22,10 @@ test("A city change keeps saving, comparison and the enquiry tied to the right b
   await compare.check();
   const tray = page.getByRole("complementary", { name: "Comparison tray" });
   await expect(tray.locator("img")).toHaveCount(2);
+  const destination = await card.locator(".listing-name").getAttribute("href");
   await card.getByText("Enquire", { exact: true }).click();
   await expect(page.getByRole("region", { name: "Demo enquiry" })).toBeVisible();
-  expect(new URL(page.url()).searchParams.get("business")).toBe(alternate);
+  expect(new URL(page.url()).pathname).toBe(destination);
   await page.getByRole("button", { name: "Back to marketplace" }).click();
   await expect(city).toHaveValue(alternate);
   await expect(tray.locator("img")).toHaveCount(2);

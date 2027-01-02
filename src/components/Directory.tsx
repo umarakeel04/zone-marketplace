@@ -6,6 +6,8 @@ import {
   availabilityLabels,
   businessTypes,
   cities,
+  commonPriceUnit,
+  priceUnits,
   directoryCategories,
   filterListings,
   groupBranches,
@@ -63,7 +65,9 @@ export function CategoryGrid({ category, city, onCategory }: { category: string;
         <small>{directoryCategories.length} categories{city && " · " + city}</small>
         <h2><SketchWord mark="what">What</SketchWord> are you <SketchWord mark="looking">looking for?</SketchWord></h2>
       </div>
-      <div className="category-grid" onFocus={() => shelf.current?.classList.add("settled")}>
+      <div className="category-grid" onFocus={event => {
+        if (event.target.matches(":focus-visible")) shelf.current?.classList.add("settled");
+      }}>
         {directoryCategories.map((cat) => (
           <button
             ref={depthRef} className={`category-tile ${category === cat.name ? "active" : ""}`}
@@ -131,6 +135,7 @@ const distanceOptions = [
 ] as const;
 
 export function Directory({
+  now, visibleCount, setVisibleCount,
   filtersOpen, setFiltersOpen,
   filters,
   setFilters,
@@ -144,6 +149,9 @@ export function Directory({
   compareIds,
   setCompareIds,
 }: {
+  now: Date;
+  visibleCount: number;
+  setVisibleCount: React.Dispatch<React.SetStateAction<number>>;
   filtersOpen: boolean;
   setFiltersOpen: (open: boolean) => void;
   filters: Filters;
@@ -158,13 +166,6 @@ export function Directory({
   setCompareIds: React.Dispatch<React.SetStateAction<string[]>>;
   onSearchSubmit?: (query: string) => void;
 }) {
-  const [visibleCount, setVisibleCount] = useState(9);
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const interval = window.setInterval(() => setNow(new Date()), 15000);
-    return () => window.clearInterval(interval);
-  }, []);
-
   const [localQuery, setLocalQuery] = useState(filters.query);
   const flight = useRef<Flight | null>(null);
   const toggle = (id: string, photo?: HTMLImageElement | null) => {
@@ -179,11 +180,9 @@ export function Directory({
   useEffect(() => {
     setLocalQuery(filters.query);
   }, [filters.query]);
-  useEffect(() => {
-    setVisibleCount(9);
-  }, [filters]);
 
   const results = useMemo(() => filterListings(filters, savedIds, now), [filters, savedIds, now]);
+  const unit = commonPriceUnit(results);
   const groups = useMemo(() => groupBranches(results), [results]);
   const update = (patch: Partial<Filters>) => setFilters({ ...filters, ...patch });
   const areas = cities.find((c) => c.name === filters.city)?.areas ?? [];
@@ -197,6 +196,7 @@ export function Directory({
     filters.minRating,
     filters.openNow,
     filters.savedOnly,
+    filters.priceUnit,
     filters.minPrice,
     filters.maxPrice,
     filters.maxMoq,
@@ -322,6 +322,9 @@ export function Directory({
             empty="All business types"
           />
 
+          <SelectField label="Price unit" value={filters.priceUnit} empty="All units"
+            options={priceUnits.map(value => ({ value, label: `Per ${value}` }))}
+            onChange={priceUnit => update({ priceUnit })} />
           <div className="filter-group">
             <span className="filter-group-label">Indicative price range (₹)</span>
             <div className="filter-range-row">
@@ -429,8 +432,8 @@ export function Directory({
                 <option value="recommended">Recommended</option>
                 <option value="rating">Top rated</option>
                 <option value="reviews">Most reviewed</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
+                <option value="price_asc" disabled={!unit}>{unit ? "Price: Low to High" : "Price ↑ · filter by unit"}</option>
+                <option value="price_desc" disabled={!unit}>{unit ? "Price: High to Low" : "Price ↓ · filter by unit"}</option>
                 <option value="name">Name A–Z</option>
               </select>
               <ChevronDown size={15} />
@@ -486,6 +489,11 @@ export function Directory({
                 <button aria-label="Remove business type filter" onClick={() => update({ type: "" })}>
                   {filters.type}
                   <X size={13} />
+                </button>
+              )}
+              {filters.priceUnit && (
+                <button aria-label="Remove price unit" onClick={() => update({ priceUnit: "" })}>
+                  Per {filters.priceUnit} <X size={13} />
                 </button>
               )}
               {(filters.minPrice || filters.maxPrice) && (

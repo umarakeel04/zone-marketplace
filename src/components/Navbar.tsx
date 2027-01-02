@@ -5,10 +5,9 @@ const navLinks = [
   ["Discover", "#market"],
   ["Categories", "#categories"],
   ["Listings", "#listings"],
-  ["Coins", "#3"],
+  ["Suppliers", "#requirements"],
   ["ZONE Window", "#window"],
   ["Local picks", "#local-picks"],
-  ["Find a supplier", "#requirements"],
   ["About Marketplace", "#0"],
   ["Vendors", "#1"],
   ["Customers", "#2"],
@@ -16,10 +15,12 @@ const navLinks = [
 
 export default function Navbar({
   savedCount,
+  onHistory,
   onSaved,
   onNavigateHome,
 }: {
   savedCount: number;
+  onHistory: () => void;
   onSaved: () => void;
   onNavigateHome?: (hash?: string) => void;
 }) {
@@ -180,6 +181,11 @@ export default function Navbar({
         <div ref={dock} className="dock" data-hidden={dockHidden && !open}>{navLinks.slice(0, 4).map(link)}</div>
         <div id="secondary-links" ref={extraLinks} className={open ? "expanded" : ""}>
           {navLinks.slice(4).map(link)}
+          <button className="history-link" aria-haspopup="dialog" onClick={() => {
+            setOpen(false);
+            toggle.current?.focus();
+            onHistory();
+          }}>My enquiries</button>
         </div>
       </nav>
       <button

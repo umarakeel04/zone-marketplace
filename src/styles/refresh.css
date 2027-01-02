@@ -63,7 +63,7 @@
   box-shadow: 0 9px 28px #0003;
   transform-origin: left center;
 }
-.marketplace-vision [id="1"] .feature { transform-origin: right center; }
+.marketplace-vision [data-story="1"] .feature { transform-origin: right center; }
 .marketplace-vision .feature.lit {
   background: var(--glaze);
   border-color: #65ffbe82;

@@ -5,17 +5,22 @@ import Navbar from "./components/Navbar";
 import LocalPicks from "./components/LocalPicks";
 import Hero, { Shortcuts, type SearchProps } from "./components/Hero";
 import Footer from "./components/Footer";
-import StorySection from "./components/StorySection";
+import Head from "next/head";
+import About from "./components/About";
+import EnquiryHistory from "./components/EnquiryHistory";
+import { businessFromUrl, businessPath, directoryUrl, readFilters } from "./utils/navigation";
 import ZoneCoins from "./components/ZoneCoins";
 import RequirementFinder, {
   initialRequirementState,
   type RequirementFinderState,
 } from "./components/RequirementFinder";
 import BusinessDetailPage from "./components/BusinessDetailPage";
-import { stories } from "./data/stories";
+
 import { CategoryGrid, Directory } from "./components/Directory";
 import {
   getListingById,
+  commonPriceUnit,
+  filterListings,
   initialFilters,
   listings,
   tidyQuery,
@@ -53,33 +58,14 @@ function readRecents() {
   }
 }
 
-function readBusinessIdFromUrl(): string | null {
-  try {
-    return new URLSearchParams(window.location.search).get("business");
-  } catch {
-    return null;
-  }
-}
+type PageProps = { initialBusiness?: string; generatedAt: number };
 
-function writeBusinessUrl(id: string | null, enquiry = false, hash?: string) {
-  try {
-    const url = new URL(window.location.href);
-    if (id) {
-      url.searchParams.set("business", id);
-      if (enquiry) url.searchParams.set("section", "enquiry");
-      else url.searchParams.delete("section");
-    } else {
-      url.searchParams.delete("business");
-      url.searchParams.delete("section");
-    }
-    if (hash !== undefined) url.hash = hash;
-    window.history.pushState({ businessId: id }, "", url.toString());
-  } catch {
-    /* ignore restricted history API */
-  }
-}
-
-export default function App() {
+export default function App({ initialBusiness, generatedAt }: PageProps) {
+  const [now, setNow] = useState(() => new Date(generatedAt));
+  const [ready, setReady] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(9);
+  const [restoreY, setRestoreY] = useState<number | null>(null);
   const [scene, setScene] = useState(0);
   const palette = sectors[scene];
   const [branchIds, setBranchIds] = useState<Record<string, string>>({});
@@ -88,18 +74,11 @@ export default function App() {
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("");
-  const [saved, setSaved] = useState(readSaved);
-  const [recentSearches, setRecentSearches] = useState<string[]>(readRecents);
+  const [saved, setSaved] = useState<ReturnType<typeof readSaved>>({ ids: [], available: true });
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const savedIds = saved.ids;
-
-  const [activeBusinessId, setActiveBusinessId] = useState<string | null>(readBusinessIdFromUrl);
-  const [detailEnquiry, setDetailEnquiry] = useState<boolean>(() => {
-    try {
-      return new URLSearchParams(window.location.search).get("section") === "enquiry";
-    } catch {
-      return false;
-    }
-  });
+  const [activeBusinessId, setActiveBusinessId] = useState<string | null>(initialBusiness ?? null);
+  const [detailEnquiry, setDetailEnquiry] = useState(false);
   const [activeRequirement, setActiveRequirement] = useState<Requirement | null>(null);
   const [requirementState, setRequirementState] =
     useState<RequirementFinderState>(initialRequirementState);
@@ -108,6 +87,7 @@ export default function App() {
   const activeListing = getListingById(activeBusinessId);
 
   useEffect(() => {
+    if (!ready) return;
     let available = false;
     try {
       available = writeSavedIds(window.localStorage, savedIds);
@@ -115,33 +95,63 @@ export default function App() {
       /* browser blocked access */
     }
     setSaved((current) => (current.available === available ? current : { ...current, available }));
-  }, [savedIds]);
+  }, [savedIds, ready]);
 
-  // The marketplace mounts client-side, after the browser's initial anchor lookup.
   useEffect(() => {
-    const hash = window.location.hash;
-    if (!hash || readBusinessIdFromUrl()) return;
+    // Hydrate from the same data as the static export before reading this device.
+    setSaved(readSaved());
+    setRecentSearches(readRecents());
+    setNow(new Date());
+    const timer = window.setInterval(() => setNow(new Date()), 15000);
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = "manual";
+    function readLocation(event?: PopStateEvent) {
+      // In-page anchor jumps keep the current filters, form drafts and loaded cards.
+      if (event && !event.state && location.hash && !businessFromUrl(new URL(location.href))) return;
+      const url = new URL(location.href);
+      const id = businessFromUrl(url);
+      setActiveBusinessId(id);
+      setDetailEnquiry(url.searchParams.get("section") === "enquiry");
+      if (id) return;
+      const next = readFilters(url.searchParams);
+      setFilters(next);
+      setQuery(next.query);
+      setCity(next.city);
+      const state = history.state;
+      setVisibleCount(state?.zoneCount ?? 9);
+      setBranchIds(state?.zoneBranches ?? {});
+      if (typeof state?.zoneY === "number") setRestoreY(state.zoneY);
+      else if (url.hash) scrollToElement(url.hash.slice(1));
+      else if (next.query || next.category || next.city || next.savedOnly) scrollToElement("listings");
+    }
+    readLocation();
+    setReady(true);
+    window.addEventListener("popstate", readLocation);
+    return () => {
+      history.scrollRestoration = previous;
+      window.clearInterval(timer);
+      window.removeEventListener("popstate", readLocation);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || activeBusinessId) return;
+    if (filters.sort.startsWith("price_") && !commonPriceUnit(filterListings(filters, savedIds, now))) {
+      setFilters(current => ({ ...current, sort: "recommended" }));
+      return;
+    }
+    const url = directoryUrl(filters);
+    if (url.href !== location.href) history.replaceState({}, "", url);
+  }, [filters, ready, activeBusinessId, savedIds, now]);
+
+  useEffect(() => {
+    if (restoreY === null || activeBusinessId) return;
     const frame = requestAnimationFrame(() => {
-      if (window.location.hash === hash && window.scrollY === 0) {
-        document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start", behavior: "instant" });
-      }
+      window.scrollTo({ top: restoreY, behavior: "instant" });
+      setRestoreY(null);
     });
     return () => cancelAnimationFrame(frame);
-  }, []);
-
-  useEffect(() => {
-    function onPopState() {
-      const nextId = readBusinessIdFromUrl();
-      setActiveBusinessId(nextId);
-      try {
-        setDetailEnquiry(new URLSearchParams(window.location.search).get("section") === "enquiry");
-      } catch {
-        setDetailEnquiry(false);
-      }
-    }
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [restoreY, activeBusinessId]);
 
   const rememberSearch = useCallback((raw: string) => {
     const clean = tidyQuery(raw);
@@ -179,7 +189,11 @@ export default function App() {
 
   function changeFilters(next: Filters) {
     const clean = { ...next, query: tidyQuery(next.query), locality: next.city ? next.locality : "" };
+    const url = directoryUrl(clean, "#listings");
+    if (activeBusinessId) history.pushState({}, "", url);
+    else if (url.href !== location.href) history.replaceState({}, "", url);
     if (clean.sort !== filters.sort) setBranchIds({});
+    setVisibleCount(9);
     setFilters(clean);
     setQuery(clean.query);
     setCity(clean.city);
@@ -219,7 +233,6 @@ export default function App() {
 
   function chooseCategory(category: DirectoryCategory) {
     setActiveBusinessId(null);
-    writeBusinessUrl(null);
     changeFilters({ ...initialFilters, category, city });
     scrollResults();
   }
@@ -229,7 +242,7 @@ export default function App() {
     if (activeBusinessId) {
       setActiveBusinessId(null);
       setDetailEnquiry(false);
-      writeBusinessUrl(null, false, hash);
+      history.pushState({}, "", directoryUrl(filters, hash ?? ""));
       if (targetId) scrollToElement(targetId);
       else window.scrollTo({ top: 0, behavior: "auto" });
       return;
@@ -240,9 +253,8 @@ export default function App() {
   function showSaved() {
     setActiveBusinessId(null);
     setDetailEnquiry(false);
-    writeBusinessUrl(null);
     changeFilters({ ...initialFilters, savedOnly: true });
-    window.setTimeout(scrollResults, 40);
+    scrollResults();
   }
 
   function toggleSaved(id: string) {
@@ -253,25 +265,35 @@ export default function App() {
   }
 
   function openBusiness(listing: Listing | string, enquiry = false, requirement?: Requirement) {
-    const id = typeof listing === "string" ? listing : listing.id;
+    const target = typeof listing === "string" ? getListingById(listing) : listing;
+    if (!target) return;
+    const id = target.id;
+    if (!activeBusinessId) {
+      history.replaceState({ zoneY: window.scrollY, zoneCount: visibleCount, zoneBranches: branchIds }, "", directoryUrl(filters));
+    }
+    history.pushState({ fromDirectory: !activeBusinessId }, "", businessPath(target) + (enquiry ? "?section=enquiry" : ""));
     setDetailEnquiry(enquiry);
     setDetailRequirement(requirement ?? (enquiry ? (activeRequirement ?? undefined) : undefined));
     setActiveBusinessId(id);
-    writeBusinessUrl(id, enquiry);
   }
 
   function backToDirectory() {
+    if (history.state?.fromDirectory) {
+      history.back();
+      return;
+    }
     setActiveBusinessId(null);
     setDetailEnquiry(false);
     setDetailRequirement(undefined);
-    writeBusinessUrl(null);
-    window.setTimeout(() => scrollToElement("listings"), 40);
+    history.pushState({}, "", directoryUrl(filters, "#listings"));
+    scrollToElement("listings");
   }
 
   const searchProps: SearchProps = {
     query, setQuery, city, recentSearches,
     setCity(next) {
       setCity(next);
+      setVisibleCount(9);
       setFilters({ ...filters, city: next, locality: "" });
       setActiveRequirement(null);
     },
@@ -289,7 +311,16 @@ export default function App() {
       data-palette={palette.word}
       style={{ "--base": palette.colour, "--light": palette.light } as CSSProperties}
     >
+      <Head>
+        <title>{activeListing ? `${activeListing.name} | ZONE Marketplace` : "ZONE Marketplace | IDZONE"}</title>
+        <meta name="description" content={activeListing
+          ? `${activeListing.offer} in ${activeListing.locality}, ${activeListing.city}. ${activeListing.description} Fictional demo business.`
+          : "Discover products, services and suppliers by category and location on the ZONE Marketplace demo."} />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        {!showingDetail && <link rel="preload" as="image" href="/v3/hero.webp" />}
+      </Head>
       <Navbar
+        onHistory={() => setHistoryOpen(true)}
         savedCount={savedIds.length}
         onSaved={showSaved}
         onNavigateHome={showingDetail ? navigateHome : undefined}
@@ -299,6 +330,8 @@ export default function App() {
           activeListing ? (
             <BusinessDetailPage
               key={activeListing.id}
+              now={now}
+              onHistory={() => setHistoryOpen(true)}
               listing={activeListing}
               saved={savedIds.includes(activeListing.id)}
               initialFocusEnquiry={detailEnquiry}
@@ -331,6 +364,22 @@ export default function App() {
                 </p>
               )}
               <CategoryGrid city={city} category={filters.category} onCategory={chooseCategory} />
+              <Directory
+                now={now} visibleCount={visibleCount} setVisibleCount={setVisibleCount}
+                filtersOpen={filtersOpen}
+                setFiltersOpen={setFiltersOpen}
+                branchIds={branchIds}
+                onBranch={(name, id) => setBranchIds(current => ({ ...current, [name]: id }))}
+                compareIds={compareIds}
+                setCompareIds={setCompareIds}
+                filters={filters}
+                setFilters={changeFilters}
+                savedIds={savedIds}
+                onSave={toggleSaved}
+                onOpen={(listing, enquiry) => openBusiness(listing, enquiry)}
+                onReset={() => changeFilters(initialFilters)}
+                onSearchSubmit={rememberSearch}
+              />
               <LocalPicks city={city} saved={savedIds} compared={compareIds}
                 onOpen={openBusiness} onSave={toggleSaved}
                 onCompare={id => setCompareIds(ids => toggleComparison(ids, id))}
@@ -340,7 +389,6 @@ export default function App() {
                   scrollResults();
                 }}
               />
-              <ZoneCoins />
               <Shortcuts onCategory={chooseCategory} onBrowseCategories={() => scrollToElement("categories")} />
               <RequirementFinder
                 state={requirementState}
@@ -359,32 +407,14 @@ export default function App() {
                   scrollResults();
                 }}
               />
-              <Directory
-                filtersOpen={filtersOpen}
-                setFiltersOpen={setFiltersOpen}
-                branchIds={branchIds}
-                onBranch={(name, id) => setBranchIds(current => ({ ...current, [name]: id }))}
-                compareIds={compareIds}
-                setCompareIds={setCompareIds}
-                filters={filters}
-                setFilters={changeFilters}
-                savedIds={savedIds}
-                onSave={toggleSaved}
-                onOpen={(listing, enquiry) => openBusiness(listing, enquiry)}
-                onReset={() => changeFilters(initialFilters)}
-                onSearchSubmit={rememberSearch}
-              />
+              <ZoneCoins />
             </div>
-            <div id="about-marketplace" className="marketplace-vision">
-              {stories.map((story) => (
-                <StorySection key={story.index} story={story} palette={palette} />
-              ))}
-
-            </div>
+            <About palette={palette} />
           </>
         )}
       </main>
-      <Footer onNavigate={showingDetail ? navigateHome : undefined} />
+      {historyOpen && <EnquiryHistory onClose={() => setHistoryOpen(false)} onOpen={openBusiness} />}
+      <Footer year={now.getFullYear()} onNavigate={showingDetail ? navigateHome : undefined} />
     </div>
   );
 }

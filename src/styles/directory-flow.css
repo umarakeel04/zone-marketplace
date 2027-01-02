@@ -1,0 +1,98 @@
+/* Keep the product picker and its controls together in a shorter showcase. */
+.market #window {
+  --stage-height: clamp(530px, 71svh, 700px);
+  min-height: 0;
+  height: var(--stage-height);
+}
+@media (min-width: 900px) {
+  #window .copy { top: 10%; }
+  #window h2 { margin-top: 2.5svh; font-size: min(6vw, 9svh, 96px); }
+  #window .copy p { margin-top: clamp(24px, 4svh, 42px); font-size: clamp(18px, 1.6vw, 26px); }
+  #window .window-action { margin-top: 22px; min-height: clamp(46px, 3.6vw, 60px); }
+  #window .window-tools, #window .window-arrows, #window .picker { bottom: 9%; }
+  #window .picker button { width: min(5.25vw, 9svh, 78px); }
+  #window .window-arrows > div { top: calc(100% - var(--stage-height) * .81); }
+  #window .art-frame { width: min(35vw, var(--stage-height) * .7); top: 42%; }
+}
+@media (max-width: 899px) {
+  .market #window { --stage-height: clamp(534px, 66svh, 625px); }
+  #window .world-space, #window .window-handle { top: 3%; height: 35%; }
+  #window .art-frame { width: min(59vw, 89cqh); top: 53%; }
+  #window .copy { top: 39%; }
+  #window h2 { font-size: min(10vw, 44px); }
+  #window .copy p { font-size: 15px; margin-top: 16px; }
+  #window .picker { bottom: 6%; }
+  #window .picker button { width: clamp(48px, 14vw, 58px); }
+}
+@media (max-width: 480px) {
+  #window .world-space, #window .window-handle { top: 9%; height: 28%; }
+  #window .window-arrows, #window .window-tools { top: 3%; }
+  #window .window-arrows button { width: 42px; }
+  #window .art-frame { top: 56%; }
+}
+.market #categories { min-height: auto; gap: clamp(32px, 5svh, 54px); padding-block: clamp(38px, 6svh, 78px) clamp(68px, 9svh, 100px); }
+#categories .category-grid { margin-block: 0; }
+#categories h2 { margin-block: 24px; }
+@media(max-width:640px) {
+  .market #categories { gap: 16px; }
+  #categories h2 { margin-block: 16px 22px; }
+  #categories .category-grid { gap: 10px 7px; }
+}
+.market .rewards {
+  width: 92%;
+  margin: 0 auto clamp(24px, 4vw, 60px);
+  min-height: 0;
+  padding: clamp(20px, 2.4vw, 44px) 5%;
+}
+.market .rewards .intro { flex-direction: row; text-align: left; justify-content: space-between; gap: 8px; }
+.market .rewards .intro > div { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 32px; }
+.market .rewards h2 { font-size: clamp(32px, 3.1vw, 56px); margin: 0; grid-area: 1 / 1; }
+.market .rewards small { justify-self: start; font-size: 10px; padding: .6em 1em; }
+.market .rewards .intro p { font-size: clamp(15px, 1.25vw, 22px); margin-top: 10px; grid-column: span 2; }
+.market .rewards .coin { width: clamp(95px, 12vw, 185px); margin: 0 6% 0 0; }
+.market .rewards .view-coin { margin: 4px 0 0; min-height: 40px; font-size: 15px; justify-self: start; }
+.market .rewards .coin-lights { --light-x: 78%; bottom: 0; }
+@media(max-width: 750px) {
+  .market .rewards .intro > div { display: flex; flex-direction: column; align-items: start; gap: 6px; }
+  .market .rewards h2 { font-size: clamp(21px, 6vw, 32px); margin-top: 6px; }
+  .market .rewards .intro p { margin: 6px 0 0; font-size: 13px; }
+  .market .rewards .coin { width: 26%; }
+  .market .rewards .view-coin { font-size: 13px; }
+}
+.about-topics { display: flex; justify-content: center; gap: 6px; padding: 32px 6px 0; }
+.about-topics a { padding: 12px clamp(9px,2vw,26px); font-weight: 600; font-size: clamp(13px,1.2vw,18px); color: white; border-radius: 30px; }
+.about-topics a[aria-current], .about-topics a:hover { background: var(--fresh); color: var(--night); }
+.marketplace-vision .story { padding-top: clamp(20px,3vw,54px); }
+.market .history-link { display: block; width: 100%; padding: 12px 18px; text-align: left; border-radius: 21px; font-weight: 550; }
+.market .history-link:hover { background: #eeeaff; }
+.enquiry-history {
+  width: min(92vw, 600px);
+  max-height: 80dvh;
+  margin: auto;
+  padding: clamp(18px, 4vw, 36px);
+  border: none;
+  border-radius: 26px;
+  color: var(--type);
+  background: var(--day);
+  overflow-wrap: anywhere;
+}
+.enquiry-history::backdrop { background: #0d0d13a8; }
+.enquiry-history header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.enquiry-history header button { min-height: 44px; min-width: 44px; }
+.enquiry-history h2 { font-size: clamp(25px,4vw,36px); letter-spacing: -.04em; }
+.enquiry-history h3 { margin: 6px 0; font-size: 19px; }
+.enquiry-history p { margin-block: 8px; font-size: 15px; line-height: 1.5; white-space: pre-wrap; }
+.enquiry-history article { padding: 18px; margin-top: 16px; background: white; border-radius: 18px; }
+.enquiry-history small, .enquiry-history time { display: block; font-size: 12px; color: var(--muted); text-transform: none; letter-spacing: normal; }
+.enquiry-history small::before { display: none; }
+.enquiry-history article button { color: var(--violet); font-weight: 600; min-height: 44px; }
+html:has(.enquiry-history[open]) { overflow: hidden; }
+
+.market.locations { padding: 32px var(--pad) 80px; }
+.market.locations h1 { margin: 40px 0 12px; font-size: clamp(34px, 5vw, 66px); letter-spacing: -.05em; }
+.locations p { margin-bottom: 40px; color: var(--muted); }
+.locations section { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 0; border-top: 1px solid var(--line); }
+.market.locations h2 { margin: 0; font-size: clamp(18px, 2vw, 24px); letter-spacing: -.03em; }
+.locations section div { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.locations a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #493bc8; }
+.locations a:hover { text-decoration: underline; }

@@ -1,0 +1,102 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ reducedMotion: "reduce" });
+
+test("Shared search restores city, category and keyword on refresh and in another tab", async ({page, context}) => {
+  await page.goto("/?utm_source=demo#market");
+  await page.getByLabel("Search city").selectOption("Coimbatore");
+  await page.getByRole("combobox", {name: "Search marketplace"}).fill("leptop");
+  await page.getByRole("button", {name: "Search", exact: true}).click();
+  await page.getByRole("button", {name: "Filters", exact: true}).click();
+  await page.getByLabel("Category", {exact: true}).selectOption("Electronics");
+  await expect(page).toHaveURL(/category=Electronics/);
+  const link = new URL(page.url());
+  expect(Object.fromEntries(link.searchParams)).toEqual({
+    q: "leptop", category: "Electronics", city: "Coimbatore", utm_source: "demo",
+  });
+  await page.reload();
+  const shared = await context.newPage();
+  await shared.goto(link.href);
+  for (const tab of [page, shared]) {
+    await expect(tab.locator(".listing-card")).toHaveCount(1);
+    await expect(tab.locator(".listing-card")).toHaveAttribute("data-city", "Coimbatore");
+    await expect(tab.locator(".listing-card")).toHaveAttribute("data-category", "Electronics");
+    await expect(tab.getByRole("combobox", {name: "Search marketplace"})).toHaveValue("leptop");
+    await expect(tab.locator("#listings")).toBeInViewport();
+  }
+});
+
+test("Browser Back restores the selected branch, loaded cards and scroll position", async ({page}) => {
+  await page.goto("/#listings");
+  await page.getByRole("button", {name: "Load more listings"}).click();
+  const cards = page.locator(".listing-card");
+  const card = cards.nth(14);
+  await card.getByRole("combobox").selectOption({index: 2});
+  const selected = await card.getAttribute("data-id");
+  const link = card.locator(".listing-name");
+  await link.evaluate(el => el.scrollIntoView({block:"center", behavior:"instant"}));
+  const offset = await page.evaluate(() => scrollY);
+  await link.click();
+  await expect(page).toHaveURL(/\/business\//);
+  await expect(page.getByRole("heading", {name: "Business overview"})).toBeVisible();
+  await page.goBack();
+  await expect(cards).toHaveCount(18);
+  await expect(card).toHaveAttribute("data-id", selected!);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(offset, 0);
+  await expect(link).toBeInViewport();
+});
+
+test("Home and branch pages have titles and content before scripts run", async ({browser, baseURL}) => {
+  const page = await browser.newPage({javaScriptEnabled:false, baseURL});
+  await page.goto("/");
+  const first = page.locator(".listing-card .listing-name").first();
+  const name = (await first.innerText()).trim();
+  await expect(first).toHaveAttribute("href", /^\/business\//);
+  await first.click();
+  await expect(page).toHaveTitle(new RegExp(name));
+  await expect(page.getByRole("heading", {name: "Business overview"})).toBeVisible();
+  await page.getByRole("link", {name:"All business locations"}).click();
+  const locations = page.locator("section a");
+  await expect(locations).toHaveCount(168);
+  expect(new Set(await locations.evaluateAll(links => links.map(link => link.getAttribute("href")))).size).toBe(168);
+  await page.close();
+});
+
+test("Past dates are rejected and saved enquiries are readable after reopening the site", async ({page}) => {
+  await page.goto("/");
+  await page.locator(".listing-card").first().getByRole("button", {name: "Enquire", exact: true}).click();
+  const form = page.getByRole("region", {name:"Demo enquiry"});
+  await form.getByLabel("Requirement").fill("Looking for samples");
+  const date = form.getByLabel(/Expected date/);
+  await date.fill("2020-01-01");
+  await expect(form.getByRole("alert")).toContainText("future date");
+  const save = form.getByRole("button", {name:"Save demo enquiry"});
+  await expect(save).toBeDisabled();
+  await date.fill("2099-03-12");
+  await save.click();
+  await expect(form.getByRole("status")).toContainText("Demo enquiry saved");
+  await page.goto("/");
+  await page.getByRole("button", {name:"Toggle menu"}).click();
+  await page.getByRole("button", {name:"My enquiries"}).click();
+  const dialog = page.getByRole("dialog", {name:"My enquiries"});
+  await expect(dialog.locator("article")).toContainText("Looking for samples");
+  await expect(dialog).toContainText("2099-03-12");
+  await dialog.getByRole("button", {name:/View business/}).click();
+  await expect(page).toHaveURL(/\/business\//);
+  await expect(dialog).toHaveCount(0);
+});
+
+test("Phone starts on a still image and reaches the directory within three screens", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  const films: string[] = [];
+  page.on("request", req => { if (new URL(req.url()).pathname === "/v3/hero.mp4") films.push(req.url()); });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const play = page.getByRole("button", {name:"Play background animation"});
+  await expect(play).toBeVisible();
+  expect(await page.locator("#listings").evaluate(el => el.getBoundingClientRect().top / innerHeight)).toBeLessThan(3);
+  expect(films).toHaveLength(0);
+  await play.click();
+  await expect.poll(() => films.length).toBeGreaterThan(0);
+});

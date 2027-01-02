@@ -85,3 +85,15 @@ test("HIST-02: corrupt or blocked recent-search storage recovers cleanly",()=>{
   assert.deepEqual(readRecentSearches(unavailable),[]);
   assert.equal(clearRecentSearches(unavailable),false);
 });
+
+test("ENQ-07: expected dates use the Indian calendar day and must be valid", () => {
+  const store = memory();
+  const request = (date: string) => saveDemoEnquiry(
+    store, "demo-0-0-0", "Sample", "2", "DEMO-7", "2026-12-19T18:30:00Z", date,
+  );
+  for (const date of ["2020-01-01", "2026-12-19", "2027-02-29", "invalid"]) {
+    assert.deepEqual(request(date), {ok: false, error: "invalid"});
+  }
+  assert.equal(store.getItem(ENQUIRIES_KEY), null);
+  assert.equal(request("2026-12-20").ok, true);
+});

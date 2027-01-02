@@ -4,12 +4,18 @@ import { Pause, Play } from "lucide-react";
 // Keep the decorative film separate from the interactive search and navigation.
 export default function HeroMotion() {
   const video = useRef<HTMLVideoElement>(null);
-  const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [paused, setPaused] = useState(true);
   useEffect(() => {
     const pref = matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setPaused(pref.matches);
+    const phone = matchMedia("(max-width: 640px)");
+    const change = () => setPaused(pref.matches || phone.matches);
+    change();
+    phone.addEventListener("change", change);
     pref.addEventListener("change", change);
-    return () => pref.removeEventListener("change", change);
+    return () => {
+      pref.removeEventListener("change", change);
+      phone.removeEventListener("change", change);
+    };
   }, []);
   useEffect(() => {
     const node = video.current!;
@@ -20,7 +26,8 @@ export default function HeroMotion() {
         node.pause();
         return;
       }
-      if (!node.hasAttribute("src")) node.src = "/v3/hero.mp4";
+      // Use the first eight SHA-256 digits to invalidate older cached encodes.
+      if (!node.hasAttribute("src")) node.src = "/v3/hero.mp4?v=cb2e6385";
       void node.play().catch((error) => {
         if (!cancelled && error.name !== "AbortError") setPaused(true);
       });

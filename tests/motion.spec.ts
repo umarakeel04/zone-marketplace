@@ -44,7 +44,7 @@ test("Cursor alone changes the featured products and storefront while search sta
   await page.goto("/");
   await expect(page.locator(".world:visible .subject-0 img")).toBeVisible({ timeout: 15000 });
   await page.evaluate(() => document.fonts.ready);
-  const input = page.getByRole("searchbox", { name: "Search marketplace" });
+  const input = page.getByRole("combobox", { name: "Search marketplace" });
   await page.locator(".sector").evaluate(node => node.scrollIntoView({behavior:"instant"}));
   const start = await input.boundingBox();
   const art = page.locator(".window-art");
@@ -158,7 +158,7 @@ test("All five worlds play on demand without moving the search field or page", a
   await expect(stage.locator("video[src]")).toHaveCount(0);
   await stage.evaluate(node => node.scrollIntoView({ behavior: "instant" }));
   const startY = await page.evaluate(() => scrollY);
-  const field = page.getByRole("searchbox", { name: "Search marketplace" });
+  const field = page.getByRole("combobox", { name: "Search marketplace" });
   const start = await field.boundingBox();
   const names = ["Electronics", "Restaurants", "Textiles", "Groceries", "Gifts"];
   for (const [index, name] of names.entries()) {

@@ -261,7 +261,7 @@
   transform: perspective(720px) translateY(-8px) rotateY(9deg);
 }
 @media (min-width: 961px) {
-  .story[id="1"] .intro {
+  .story[data-story="1"] .intro {
     order: 2;
   }
 }

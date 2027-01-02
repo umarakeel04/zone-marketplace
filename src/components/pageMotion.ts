@@ -9,22 +9,22 @@ type Layer = {
 };
 const layers = new Map<Element, Layer>();
 const visible = new Set<Element>();
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const reduced = typeof window !== "undefined" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
 let pointer: { x: number; y: number } | undefined;
 let raf = 0,
   last = 0;
 
-const viewport = new IntersectionObserver((entries) => {
+const viewport = typeof window !== "undefined" ? new IntersectionObserver((entries) => {
   for (const entry of entries) {
     if (!layers.has(entry.target)) continue;
     if (entry.isIntersecting) visible.add(entry.target);
     else visible.delete(entry.target);
   }
   schedule();
-});
+}) : null;
 
 function schedule() {
-  if (!raf && visible.size && !document.hidden && !reduced.matches)
+  if (!raf && visible.size && !document.hidden && !reduced?.matches)
     raf = requestAnimationFrame(render);
 }
 
@@ -62,7 +62,7 @@ function target(el: Element, hero: boolean): Pose {
 
 function render(now: number) {
   raf = 0;
-  if (document.hidden || reduced.matches) return;
+  if (document.hidden || reduced?.matches) return;
   const dt = last ? now - last : 16;
   last = now;
   const follow = 1 - Math.exp(-dt / 95);
@@ -107,7 +107,7 @@ function reset() {
   // A preference change can be delivered after the first new pointer event.
   // Keep that location when resuming, but drop it when the tab goes away.
   if (document.hidden || !layers.size) pointer = undefined;
-  if (reduced.matches) {
+  if (reduced?.matches) {
     for (const layer of layers.values()) {
       layer.current = resting;
       layer.paint(resting);
@@ -122,13 +122,13 @@ export function watchMotion(el: HTMLElement, paint: Layer["paint"], hero = false
     document.documentElement.addEventListener("pointerleave", leave);
     document.addEventListener("scroll", schedule, { capture: true, passive: true });
     window.addEventListener("resize", schedule);
-    reduced.addEventListener("change", reset);
+    reduced?.addEventListener("change", reset);
     document.addEventListener("visibilitychange", reset);
   }
   layers.set(el, { paint, hero, current: resting });
-  viewport.observe(el);
+  viewport?.observe(el);
   return () => {
-    viewport.unobserve(el);
+    viewport?.unobserve(el);
     layers.delete(el);
     visible.delete(el);
     if (layers.size) return;
@@ -137,7 +137,7 @@ export function watchMotion(el: HTMLElement, paint: Layer["paint"], hero = false
     document.documentElement.removeEventListener("pointerleave", leave);
     document.removeEventListener("scroll", schedule, true);
     window.removeEventListener("resize", schedule);
-    reduced.removeEventListener("change", reset);
+    reduced?.removeEventListener("change", reset);
     document.removeEventListener("visibilitychange", reset);
     reset();
   };
