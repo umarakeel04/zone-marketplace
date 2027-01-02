@@ -90,3 +90,33 @@ test("Phone sketches clear wrapped text and the dock yields to local actions", a
   await button.click({ trial: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+for (const [width, height, radius] of [[1500, 960, 30], [390, 844, 14]]) {
+  test(`Hero fills the viewport and rounds only on scroll at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/#market");
+    const hero = page.locator("#market");
+    const scroll = (top: number) => page.evaluate(y => window.scrollTo({ top: y, behavior: "instant" }), top);
+    await expect(hero).toHaveCSS("border-radius", "0px");
+    expect(await hero.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+    if (await page.evaluate(() => CSS.supports("(animation-timeline: scroll(root)) and (animation-range: 0px 64px)"))) {
+      await scroll(32);
+      await expect(hero).toHaveCSS("border-bottom-left-radius", `${radius / 2}px`);
+    }
+    await scroll(120);
+    await expect(hero).toHaveCSS("border-bottom-left-radius", `${radius}px`);
+    await expect(hero).toHaveCSS("border-bottom-right-radius", `${radius}px`);
+    await expect(hero).toHaveCSS("border-top-left-radius", "0px");
+    for (const section of ["#categories", ".rewards", ".marketplace-vision"]) {
+      await expect(page.locator(section)).toHaveCSS("border-top-left-radius", `${radius}px`);
+    }
+    await scroll(0);
+    await expect(hero).toHaveCSS("border-radius", "0px");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await scroll(120);
+    await expect(hero).toHaveCSS("animation-name", "none");
+    await expect(hero).toHaveCSS("border-bottom-left-radius", `${radius}px`);
+    await scroll(0);
+    await expect(hero).toHaveCSS("border-radius", "0px");
+  });
+}

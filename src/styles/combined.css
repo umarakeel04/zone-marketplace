@@ -68,7 +68,7 @@ html { scroll-padding-bottom: 100px; }
   background-size: 28px 28px; color: white;
 }
 .market .hero {
-  min-height: max(540px,100svh); isolation: isolate; display: grid;
+  min-height: max(540px,100dvh); isolation: isolate; display: grid;
   place-items: center; text-align: center; padding: 90px 0 100px;
 }
 .hero-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; pointer-events: none; overflow: hidden; }
@@ -84,7 +84,7 @@ html { scroll-padding-bottom: 100px; }
 .market .search-copy h1 br { display: initial; }
 .search-copy h1 .sketch-favourites { font-size: 1.15em; font-weight: 650; }
 /* The Window colour continues behind both neighbouring curved edges. */
-.market { --curve: clamp(26px, 3.9vw, 72px); --window-paper: var(--light); }
+.market { --curve: clamp(14px, 2vw, 32px); --window-paper: var(--light); }
 .market[data-palette=SOUND] { --window-paper: #e5e0ff; }
 .marketplace-main:has(.discovery) {
   background: linear-gradient(var(--window-paper) 0 0) top / 100% max(120svh, 900px) no-repeat;
@@ -92,7 +92,24 @@ html { scroll-padding-bottom: 100px; }
 .market .marketplace-directory {
   background: linear-gradient(var(--window-paper) var(--curve), var(--day) var(--curve));
 }
-.discovery { border-radius: 0 0 var(--curve) var(--curve); }
+/* Square at the top. The existing header state also covers reduced motion
+   and browsers without scroll-driven animations. */
+.site-header.is-scrolled + .marketplace-main .discovery {
+  border-radius: 0 0 var(--curve) var(--curve);
+}
+@supports (animation-timeline: scroll(root)) and (animation-range: 0px 64px) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes reveal-hero-edge {
+      from { border-radius: 0; }
+      to { border-radius: 0 0 var(--curve) var(--curve); }
+    }
+    .discovery {
+      animation: reveal-hero-edge auto linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 64px;
+    }
+  }
+}
 .market #categories, .market .rewards { border-radius: var(--curve); overflow: clip; }
 .marketplace-vision { border-radius: var(--curve) var(--curve) 0 0; overflow: clip; }
 
@@ -294,7 +311,7 @@ html { scroll-padding-bottom: 100px; }
   .market .search-copy h1 { font-size: min(12vw,12svh); }
   .market .search-copy { width: min(91vw,680px); }
   .market .search-copy h1 .sketch-favourites { font-size: 1.08em; }
-  .market .hero { min-height: max(520px,100svh); padding: 85px 0 140px; }
+  .market .hero { min-height: max(520px,100dvh); padding: 85px 0 140px; }
   .hero .hero-search-controls { margin-top: 6svh; }
   .hero .hero-film { object-fit: fill; width: max(100%,105svh); left: 50%; translate: -50%; height: 75%; top: 12.5%; mask-image: linear-gradient(transparent,#000 12%,black 87%,transparent); }
   .market .sector { min-height: 750px; }

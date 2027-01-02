@@ -1,4 +1,4 @@
-# ZONE Marketplace V3.4
+# ZONE Marketplace V3.4.1
 
 This package contains the Next.js source, local artwork, tests and a static build in `out/`. The marketplace uses fictional businesses. Both `/` and `/zonemarketplace/` are supported.
 
@@ -12,6 +12,11 @@ npm run preview
 ```
 
 Visit http://127.0.0.1:4173/ in a browser. The preview server serves `out/` over HTTP. Run `npm run build` after editing the source to update that directory.
+
+## What changed in V3.4.1
+
+- The hero fills the visible viewport with square corners at the top of the page. Its lower corners round as you scroll and straighten when you return to the top.
+- Section corners now use 2% of the viewport width, with a minimum of 14px and a maximum of 32px.
 
 ## What changed in V3.4
 
