@@ -141,9 +141,7 @@ export type Listing = Seed & {
   availability: AvailabilityStatus;
   deliveryAvailable: boolean;
   distanceKm: number;
-  addedDaysAgo: number;
   featured: boolean;
-  popularScore: number;
   serviceArea: string;
   productDetails: ProductDetail[];
   sampleReviews: SampleReview[];
@@ -201,11 +199,12 @@ export function parseQuantityInput(raw?: string): { value: number; unit: string 
   if (!raw) return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  const match = trimmed.match(/^(\d+(?:\.\d+)?)\s*(.*)$/);
+  // Accept ungrouped, Indian and international digit grouping. Reject partial parses.
+  const match = trimmed.match(/^((?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d+)?)\s*([\p{L}]+)?$/u);
   if (!match) return null;
-  const value = Number(match[1]);
+  const value = Number(match[1].replaceAll(",", ""));
   if (!Number.isFinite(value) || value <= 0) return null;
-  const unit = match[2].trim().toLowerCase() || null;
+  const unit = match[2]?.toLowerCase() || null;
   return { value, unit };
 }
 
@@ -317,9 +316,7 @@ export const listings: Listing[] = [0, 1].flatMap(variant =>
     const availability: AvailabilityStatus = seed.availability ?? (priceValue === null ? "on_enquiry" : "in_stock");
     const deliveryAvailable = seed.deliveryAvailable ?? (seed.type === "Wholesaler" || seed.type === "Manufacturer");
     const distanceKm = Math.round((1.4 + ((n * 17) % 124) / 10) * 10) / 10;
-    const addedDaysAgo = 1 + ((n * 7) % 85);
     const featured = (cityIndex + catIndex + variant) % 9 === 0 || (catIndex % 4 === 0 && cityIndex === 0 && variant === 1);
-    const popularScore = Math.round((rating * 18 + Math.min(reviews / 3, 45) + (seed.type === "Wholesaler" || seed.type === "Manufacturer" ? 12 : 4)) * 10) / 10;
 
     return {
       ...seed,
@@ -340,9 +337,7 @@ export const listings: Listing[] = [0, 1].flatMap(variant =>
       availability,
       deliveryAvailable,
       distanceKm,
-      addedDaysAgo,
       featured,
-      popularScore,
       serviceArea: `${locality}, ${altArea} & greater ${city.name}`,
       productDetails: buildProductDetails(seed, priceValue, priceParts.unit),
       sampleReviews: buildSampleReviews(id, seed, rating, n),
@@ -361,6 +356,7 @@ export type Filters = {
   openNow: boolean;
   sort: SortOption;
   savedOnly: boolean;
+  priceUnit: string;
   minPrice: string;
   maxPrice: string;
   maxMoq: string;
@@ -378,6 +374,7 @@ export const initialFilters: Filters = {
   openNow: false,
   sort: "recommended",
   savedOnly: false,
+  priceUnit: "",
   minPrice: "",
   maxPrice: "",
   maxMoq: "",
@@ -385,6 +382,13 @@ export const initialFilters: Filters = {
   deliveryOnly: false,
   maxDistance: "",
 };
+
+export const priceUnits = [...new Set(listings.flatMap(l => l.priceUnit ? [l.priceUnit] : []))].sort();
+
+export function commonPriceUnit(results: readonly Listing[]) {
+  const unit = results[0]?.priceUnit;
+  return unit && results.every(l => l.priceUnit === unit && l.priceValue !== null) ? unit : null;
+}
 
 export const MAX_QUERY_LENGTH = 120;
 export const MAX_COMPARE = 3;
@@ -422,6 +426,36 @@ const fieldIndex = new Map<string, IndexedFields>(listings.map(listing => {
   return [listing.id, { name, offer, products, category, location, all, normalizedName: normalize(listing.name) }];
 }));
 
+// Correct only unknown product terms, never valid terms, short queries or city names.
+const aliases = new Map(Object.entries({
+  phone: "smartphone", mobile: "smartphone",
+  plumber: "plumbing", doctor: "consultation", physician: "consultation",
+  cellphone: "smartphone",
+}));
+const terms = [...new Set([...fieldIndex.values()].flatMap(item => item.products))];
+const vocabulary = [...new Set([...fieldIndex.values()].flatMap(item => item.all))];
+
+function oneEdit(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length !== b.length) return a.length > b.length
+    ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+  return a.slice(i + 1) === b.slice(i + 1) ||
+    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+
+function searchWords(query: string) {
+  const tokens = words(query).filter(token => !stopWords.has(token)).map(token => {
+    const alias = aliases.get(token);
+    if (alias) return alias;
+    if (token.length < 5 || vocabulary.some(term => term.startsWith(token))) return token;
+    const candidates = terms.filter(term => oneEdit(token, term));
+    return candidates.length === 1 ? candidates[0] : token;
+  });
+  return [...new Set(tokens)];
+}
+
 function matchesTokens(listingId: string, tokens: string[]): boolean {
   const terms = fieldIndex.get(listingId)!.all;
   return tokens.every(token => terms.some(term =>
@@ -438,14 +472,21 @@ export function computeRecommendationScore(
   filters: Pick<Filters, "query" | "city" | "locality" | "category">,
   now = new Date(),
 ): number {
-  const clock = getIndiaTime(now);
-  const idx = fieldIndex.get(listing.id)!;
   const query = tidyQuery(filters.query);
-  const tokens = [...new Set(words(query).filter(token => !stopWords.has(token)))];
+  return scoreMatch(listing, filters, getIndiaTime(now), normalize(query), searchWords(query));
+}
+
+function scoreMatch(
+  listing: Listing,
+  filters: Pick<Filters, "city" | "locality" | "category">,
+  clock: ReturnType<typeof getIndiaTime>,
+  normalizedQuery: string,
+  tokens: string[],
+) {
+  const idx = fieldIndex.get(listing.id)!;
   let score = 0;
 
   if (tokens.length > 0) {
-    const normalizedQuery = normalize(query);
     if (idx.normalizedName.includes(normalizedQuery)) score += 40;
     for (const token of tokens) {
       if (idx.products.some(t => t === token)) score += 18;
@@ -481,7 +522,7 @@ function parseOptionalFilterNumber(raw: string): number | null {
 
 export function filterListings(filters: Filters, savedIds: string[] = [], now = new Date()) {
   const query = tidyQuery(filters.query);
-  const tokens = [...new Set(words(query).filter(token => !stopWords.has(token)))];
+  const tokens = searchWords(query);
   if (query && !tokens.length) return [];
 
   const saved = new Set(savedIds);
@@ -500,6 +541,7 @@ export function filterListings(filters: Filters, savedIds: string[] = [], now = 
     if (filters.openNow && !isOpenAt(listing.hours, clock)) return false;
     if (filters.savedOnly && !saved.has(listing.id)) return false;
     if (filters.availability && listing.availability !== filters.availability) return false;
+    if (filters.priceUnit && filters.priceUnit !== listing.priceUnit) return false;
     if (filters.deliveryOnly && !listing.deliveryAvailable) return false;
 
     if (minPrice !== null) {
@@ -517,8 +559,9 @@ export function filterListings(filters: Filters, savedIds: string[] = [], now = 
     return matchesTokens(listing.id, tokens);
   });
 
-  if (filters.sort === "recommended") {
-    const scores = new Map(matches.map(l => [l.id, computeRecommendationScore(l, filters, now)]));
+  if (filters.sort === "recommended" || (filters.sort.startsWith("price_") && !commonPriceUnit(matches))) {
+    const normalizedQuery = normalize(query);
+    const scores = new Map(matches.map(l => [l.id, scoreMatch(l, filters, clock, normalizedQuery, tokens)]));
     matches.sort((a, b) =>
       (scores.get(b.id)! - scores.get(a.id)!) ||
       (b.rating - a.rating) ||
@@ -546,8 +589,15 @@ export function toggleComparison(ids: string[], id: string): string[] {
   return [...ids, id];
 }
 
+const unitNames = new Map([
+  ["metre", "m", "metres", "meter", "meters", "mtr", "mtrs"],
+  ["kg", "kgs", "kilogram", "kilograms", "kilo", "kilos"],
+  ["piece", "pieces", "pcs", "pc"], ["unit", "units"], ["bag", "bags"],
+  ["person", "people", "persons"],
+].flatMap(group => group.map(unit => [unit, group[0]] as const)));
+
 export type QuantityFit = {
-  status: "meets_moq" | "below_moq" | "no_moq" | "quote" | "unspecified";
+  status: "unit_mismatch" | "meets_moq" | "below_moq" | "no_moq" | "quote" | "unspecified";
   label: string;
   requested?: number;
   moq?: number;
@@ -563,6 +613,10 @@ export function evaluateQuantityFit(listing: Listing, quantity: string): Quantit
   }
   if (listing.moqValue === null) {
     return { status: "no_moq", label: "No minimum order", requested: parsed.value };
+  }
+  if (parsed.unit && listing.moqUnit &&
+      (unitNames.get(parsed.unit) ?? parsed.unit) !== (unitNames.get(listing.moqUnit) ?? listing.moqUnit)) {
+    return { status: "unit_mismatch", label: `Check units · MOQ ${listing.moq}`, moqUnit: listing.moqUnit };
   }
   if (parsed.value >= listing.moqValue) {
     return { status: "meets_moq", label: `Meets MOQ (${listing.moq})`, requested: parsed.value, moq: listing.moqValue, moqUnit: listing.moqUnit };
@@ -613,7 +667,7 @@ export type SearchSuggestion = {
 /** Generates grounded autocomplete suggestions backed by actual marketplace records. */
 export function getSearchSuggestions(rawQuery: string, city = ""): SearchSuggestion[] {
   const query = tidyQuery(rawQuery);
-  const norm = normalize(query);
+  const norm = searchWords(query).join(" ");
   if (!norm) return [];
 
   const suggestions: SearchSuggestion[] = [];
@@ -703,46 +757,6 @@ export function getSearchSuggestions(rawQuery: string, city = ""): SearchSuggest
   }
 
   return suggestions.slice(0, 7);
-}
-
-export type FeaturedTabId = "featured" | "suppliers" | "top_rated" | "recent" | "nearby";
-export const featuredTabs: { id: FeaturedTabId; label: string; description: string }[] = [
-  { id: "featured", label: "Featured", description: "Curated demo picks across popular marketplace categories." },
-  { id: "suppliers", label: "Popular suppliers", description: "Manufacturers and wholesalers highlighted for demo trade sourcing." },
-  { id: "top_rated", label: "Top rated", description: "Highest-rated illustrative listings by score and review volume." },
-  { id: "recent", label: "Recently added", description: "Newest demo records added to the prototype catalogue." },
-  { id: "nearby", label: "Near your city", description: "Closest illustrative businesses relative to city centre." },
-];
-
-export function getFeaturedListings(tab: FeaturedTabId, city = "", limit = 8): Listing[] {
-  const pool = city ? listings.filter(l => l.city === city) : listings;
-  const source = pool.length >= 4 ? pool : listings;
-  const copy = [...source];
-
-  if (tab === "featured") {
-    return copy
-      .sort((a, b) => Number(b.featured) - Number(a.featured) || b.popularScore - a.popularScore)
-      .slice(0, limit);
-  }
-  if (tab === "suppliers") {
-    return copy
-      .filter(l => l.type === "Wholesaler" || l.type === "Manufacturer")
-      .sort((a, b) => b.popularScore - a.popularScore || b.reviews - a.reviews)
-      .slice(0, limit);
-  }
-  if (tab === "top_rated") {
-    return copy
-      .sort((a, b) => b.rating - a.rating || b.reviews - a.reviews)
-      .slice(0, limit);
-  }
-  if (tab === "recent") {
-    return copy
-      .sort((a, b) => a.addedDaysAgo - b.addedDaysAgo || b.rating - a.rating)
-      .slice(0, limit);
-  }
-  return copy
-    .sort((a, b) => a.distanceKm - b.distanceKm || b.rating - a.rating)
-    .slice(0, limit);
 }
 
 export function getListingById(id: string | null | undefined): Listing | undefined {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cities, directoryCategories, businessTypes, filterListings, groupBranches, initialFilters, listings, tidyQuery, toggleComparison, MAX_QUERY_LENGTH, matchRequirement, getIndiaTime, isOpenAt, isOpenNow, formatBusinessHours, getBusinessDisplayName, isVerifiedListing, getVendorInitials, parsePriceParts, computeRecommendationScore, getSearchSuggestions, parseQuantityInput, evaluateQuantityFit, getFeaturedListings, getRelatedListings } from "../../src/data/marketplace.ts";
+import { cities, directoryCategories, businessTypes, filterListings, groupBranches, initialFilters, listings, tidyQuery, toggleComparison, MAX_QUERY_LENGTH, matchRequirement, getIndiaTime, isOpenAt, isOpenNow, formatBusinessHours, getBusinessDisplayName, isVerifiedListing, getVendorInitials, parsePriceParts, computeRecommendationScore, getSearchSuggestions, parseQuantityInput, evaluateQuantityFit, getRelatedListings } from "../../src/data/marketplace.ts";
 import type { Filters } from "../../src/data/marketplace.ts";
 const search = (overrides: Partial<Filters> = {}, saved: string[] = []) => filterListings({...initialFilters,...overrides},saved);
 const ids = (values: typeof listings) => values.map(l=>l.id);
@@ -198,9 +198,11 @@ test("RANK-02: structured price, MOQ, availability, delivery and distance filter
   const nearby=search({maxDistance:"5"});
   assert.ok(nearby.length>0&&nearby.length<168);
   assert.ok(nearby.every(l=>l.distanceKm<=5));
-  const asc=search({sort:"price_asc"}).filter(l=>l.priceValue!==null);
+  assert.deepEqual(ids(search({sort:"price_asc"})),ids(search()));
+  const asc=search({sort:"price_asc",priceUnit:"unit"}).filter(l=>l.priceValue!==null);
   assert.ok(asc[0].priceValue!<=asc[asc.length-1].priceValue!);
-  const desc=search({sort:"price_desc"}).filter(l=>l.priceValue!==null);
+  assert.ok(asc.every(l=>l.priceUnit==="unit"));
+  const desc=search({sort:"price_desc",priceUnit:"unit"}).filter(l=>l.priceValue!==null);
   assert.ok(desc[0].priceValue!>=desc[desc.length-1].priceValue!);
 });
 test("AUTO-01: autocomplete returns grounded product, category, supplier-type and business suggestions",()=>{
@@ -225,13 +227,7 @@ test("QTY-01: requirement quantity parsing, MOQ fit classification and optional 
   const filteredHigh=matchRequirement({product:"rice",city:"Coimbatore",category:"Groceries",quantity:"30 kg"},{filterByMoq:true});
   assert.equal(filteredHigh.length,2);
 });
-test("FEAT-01: featured tabs and related listings return populated, deterministic results",()=>{
-  for(const tab of ["featured","suppliers","top_rated","recent","nearby"] as const){
-    const items=getFeaturedListings(tab,"Coimbatore",8);
-    assert.ok(items.length>0&&items.length<=8);
-    assert.ok(items.every(i=>i.city==="Coimbatore"));
-    if(tab==="suppliers") assert.ok(items.every(i=>i.type==="Wholesaler"||i.type==="Manufacturer"));
-  }
+test("Related listings omit the selected branch",()=>{
   const related=getRelatedListings(listings[0],4);
   assert.equal(related.length,4);
   assert.ok(related.every(r=>r.id!==listings[0].id));
@@ -249,4 +245,25 @@ test("Grouped businesses preserve branch rank and every matching listing", () =>
   const saved = groups[0].branches.slice(1, 3);
   const selected = search({ savedOnly: true, sort: "rating" }, ids(saved));
   assert.deepEqual(groupBranches(selected), [{ name: groups[0].name, branches: saved }]);
+});
+
+test("Quantity comparisons require valid grouping and compatible units", () => {
+  const textile = listings.find(l => l.moq === "50 metres")!;
+  for (const input of ["1,000 metres", "1,00,000 m", "50 meters", "50m"]) {
+    assert.equal(evaluateQuantityFit(textile, input).status, "meets_moq");
+  }
+  for (const input of ["100 litres", "50 kg"]) {
+    assert.equal(evaluateQuantityFit(textile, input).status, "unit_mismatch");
+    assert.equal(matchRequirement({ product: "cotton", category: "", city: "", quantity: input }, { filterByMoq: true }).length, 0);
+  }
+  for (const input of ["1,00 m", "1,,000", "2020-01-01"]) assert.equal(parseQuantityInput(input), null);
+});
+
+test("Search and suggestions resolve common terms and single product typos", () => {
+  for (const [query, name] of [["leptop","Pixelnest"],["laptpo","Pixelnest"],["mobile phone","Pixelnest"],["plumber","Fixhaven"],["doctor","Clearpath"]]) {
+    const matches = search({query,city:"Chennai"});
+    assert.equal(matches.length, 1, query);
+    assert.ok(matches[0].name.startsWith(name));
+    assert.ok(getSearchSuggestions(query).length);
+  }
 });

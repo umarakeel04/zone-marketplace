@@ -1,4 +1,4 @@
-# ZONE Marketplace V3.4.1
+# ZONE Marketplace V3.5
 
 This package contains the Next.js source, local artwork, tests and a static build in `out/`. The marketplace uses fictional businesses. Both `/` and `/zonemarketplace/` are supported.
 
@@ -12,6 +12,18 @@ npm run preview
 ```
 
 Visit http://127.0.0.1:4173/ in a browser. The preview server serves `out/` over HTTP. Run `npm run build` after editing the source to update that directory.
+
+A Git checkout excludes `out/`. Run `npm run build` before the first preview of a checkout.
+
+## What changed in V3.5
+
+- The 1 MB hero film plays on demand on phones up to 640px wide and for visitors who prefer reduced motion. Desktop playback pauses outside the viewport.
+- Listings follow Categories. The shorter ZONE Window keeps all five previews. Suppliers replaces Coins in the dock. A compact Coins banner and one About section with three topics follow the supplier form.
+- Applied search terms, city, category, sort and filters are shareable in the URL. Browser Back restores the selected branch, scroll position and expanded results. Bookmarks and saved enquiries remain specific to the current browser.
+- Search recognises common synonyms and unambiguous single edits in product names. Minimum quantities accept grouped digits and flag incompatible units. Select a price unit in Filters to sort mixed results by price. Comparison now includes delivery, availability and response time.
+- Choose **My enquiries** from the menu to review saved demo enquiries. Expected dates use India time and must be today or later. Enquiries stay in local storage and are never sent to suppliers.
+- The exported home pages and all 168 business pages contain HTML and page titles before JavaScript runs. The footer links to `/business/`, which lists every branch. Existing `?business=` links still work with JavaScript enabled. Serve nested `index.html` files at their directory paths.
+- The search combobox and social links have accessible labels and states. The footer year advances automatically.
 
 ## What changed in V3.4.1
 
@@ -126,7 +138,8 @@ GSAP animates deliberate slide changes. Reduced motion switches scenes immediate
 - `src/styles/marketplace.css`: directory-specific visual styling and responsive layouts.
 - `src/styles/window.css` defines the colour system and responsive product layouts. `src/styles/market.css` carries those colours through the directory and business pages.
 - `src/data/artwork.ts` maps products and businesses to local images.
-- ZONE Coins follows Local picks. The three informational models appear below the directory.
+- `src/utils/navigation.ts` handles branch URLs and filter parameters. `src/pages/business/` exports the index and individual locations.
+- `src/styles/directory-flow.css` sets the compact section layouts and the enquiry history dialog.
 
 ## Test
 

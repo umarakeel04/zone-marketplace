@@ -71,7 +71,7 @@ function tilt(e: PointerEvent<HTMLDivElement>) {
 export default function StorySection({ story, palette }: { story: StoryData; palette: Sector }) {
   const [selected, setSelected] = useState(-1);
   const [hovered, setHovered] = useState(-1);
-  const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [paused, setPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
   const [rotation, setRotation] = useState({ angle: 0 });
@@ -89,7 +89,7 @@ export default function StorySection({ story, palette }: { story: StoryData; pal
     return () => obs.disconnect();
   }, []);
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setPaused(true); return; }
     const el = section.current;
     if (!el) return;
     const obs = new IntersectionObserver((entries) => {
@@ -125,7 +125,7 @@ export default function StorySection({ story, palette }: { story: StoryData; pal
   }
 
   return (
-    <section className="story" id={String(index)} ref={section}>
+    <section className="story" data-story={index} ref={section}>
       <div className="intro">
         <div>
           <small>{story.tag}</small>

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { formatBusinessHours, getBusinessDisplayName, type Listing } from "../data/marketplace";
+import { availabilityLabels, formatBusinessHours, getBusinessDisplayName, type Listing } from "../data/marketplace";
 import { VendorLogo } from "./ListingMedia";
 
 export default function CompareDialog({ businesses, onClose }: { businesses: Listing[]; onClose: () => void }) {
@@ -18,6 +18,9 @@ export default function CompareDialog({ businesses, onClose }: { businesses: Lis
     ["Products & services", listing => listing.products.join(", ")],
     ["Indicative price", listing => listing.price],
     ["Sample opening hours", listing => formatBusinessHours(listing.hours)],
+    ["Delivery", listing => listing.deliveryAvailable ? "Available" : "Unavailable"],
+    ["Availability", listing => availabilityLabels[listing.availability]],
+    ["Typical response", listing => listing.response],
     ["Minimum order", listing => listing.moq ?? "Not specified"],
   ];
   return <dialog ref={ref} className="listing-dialog comparison-dialog" aria-labelledby="compare-heading" onClose={onClose}>

@@ -11,7 +11,9 @@ test("UI-01: category and keyword search with city, locality and business type",
   await expect(page.getByRole("heading", { name: "ZONE Marketplace", exact: true })).toBeVisible();
   await expect(page.getByRole("group", { name: "Preview a category" }).getByRole("button")).toHaveCount(5);
   await expect(page.getByRole("heading", { name: "About Marketplace" })).toBeVisible();
+  await page.locator(".about-topics a").nth(1).click();
   await expect(page.getByRole("heading", { name: "About Vendors" })).toBeVisible();
+  await page.locator(".about-topics a").nth(2).click();
   await expect(page.getByRole("heading", { name: "About Customers" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "ZONE Coins", exact: true })).toBeVisible();
   await expect(page.locator(".jump")).toHaveCount(0);
@@ -22,7 +24,7 @@ test("UI-01: category and keyword search with city, locality and business type",
   await expect(page.locator(".category-tile")).toHaveCount(14);
   await expect(page.getByRole("navigation", { name: "Main navigation" }).locator('a[href^="https:"]')).toHaveCount(0);
   await page.getByLabel("Search city").selectOption("Coimbatore");
-  await page.getByRole("searchbox", { name: "Search marketplace" }).fill("laptops");
+  await page.getByRole("combobox", { name: "Search marketplace" }).fill("laptops");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("1 business");
   await expect(page.locator(".listing-card[data-city='Coimbatore']")).toHaveCount(1);
@@ -32,7 +34,9 @@ test("UI-01: category and keyword search with city, locality and business type",
   await page.getByLabel("Locality").selectOption("Peelamedu");
   await expect(page.locator(".listing-card")).toHaveCount(1);
   await page.getByRole("button", { name: "Reset", exact: true }).click();
-  await page.locator(".category-tile").filter({ hasText: "Industrial Supplies" }).click();
+  const tile = page.locator(".category-tile").filter({ hasText: "Industrial Supplies" });
+  await tile.focus();
+  await tile.click();
   await expect(page.getByRole("status")).toContainText("2 businesses");
   expect(errors).toEqual([]);
 });
@@ -47,7 +51,7 @@ test("UI-02: saved listing persists and redirects to detail page for demo enquir
   await page.locator(".saved-nav").click();
   await expect(page.locator(".listing-card")).toHaveCount(1);
   await page.locator(".listing-card").first().getByRole("button", { name: "Enquire", exact: true }).click();
-  await expect(page).toHaveURL(/\?business=/);
+  await expect(page).toHaveURL(/\/business\//);
   const enquiryRegion = page.getByRole("region", { name: "Demo enquiry" });
   await expect(enquiryRegion).toBeVisible();
   await enquiryRegion.getByLabel("Requirement").fill("10 sample packs");
@@ -55,7 +59,7 @@ test("UI-02: saved listing persists and redirects to detail page for demo enquir
   await expect(enquiryRegion.getByRole("status")).toContainText("Demo enquiry saved");
   await expect(enquiryRegion.getByRole("status")).toContainText("no message has been sent");
   await page.getByRole("button", { name: "Back to marketplace" }).click();
-  await expect(page).not.toHaveURL(/\?business=/);
+  await expect(page).not.toHaveURL(/\/business\//);
   await page.locator(".listing-card").first().getByRole("button", { name: /^Remove saved/ }).click();
   await expect(page.getByRole("heading", { name: "No saved matches" })).toBeVisible();
 });
@@ -112,7 +116,7 @@ test("UI-05: mobile search and expandable filters without overflow", async ({ pa
 
 test("UI-06: whitespace, punctuation, mixed case and meaningful partial search", async ({ page }) => {
   await page.goto("/");
-  const query = page.getByRole("searchbox", { name: "Search marketplace" });
+  const query = page.getByRole("combobox", { name: "Search marketplace" });
   const button = page.getByRole("button", { name: "Search", exact: true });
   await page.getByLabel("Search city").selectOption("Coimbatore");
   await query.fill("   ");
@@ -209,6 +213,9 @@ test("UI-10: compare needs two, supports three, blocks fourth, allows removal", 
   await expect(checkbox(3)).toBeDisabled();
   await page.getByRole("button", { name: "Compare businesses", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Compare businesses" });
+  for (const name of ["Delivery", "Availability", "Typical response"]) {
+    await expect(dialog.getByRole("rowheader", { name })).toBeVisible();
+  }
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("columnheader")).toHaveCount(4);
   await expect(dialog.getByRole("rowheader", { name: "Indicative price" })).toBeVisible();
@@ -311,7 +318,7 @@ test("UI-16: mobile comparison table scrolls inside viewport", async ({ page }) 
 
 test("UI-17: 120 characters are enforced in both search inputs", async ({ page }) => {
   await page.goto("/");
-  const hero = page.getByRole("searchbox", { name: "Search marketplace" });
+  const hero = page.getByRole("combobox", { name: "Search marketplace" });
   await openFilters(page);
   const filters = page.getByRole("searchbox", { name: "Filter keywords" });
   await expect(hero).toHaveAttribute("maxlength", "120");
@@ -342,7 +349,7 @@ test("UI-18: find matching businesses and prefill a direct demo enquiry on detai
   await expect(panel.getByRole("heading", { name: "1 matching business" })).toBeVisible();
   await expect(panel.getByRole("button", { name: "Pixelnest Electronics" })).toBeVisible();
   await panel.getByRole("button", { name: "Prepare enquiry" }).click();
-  await expect(page).toHaveURL(/\?business=/);
+  await expect(page).toHaveURL(/\/business\//);
   const enquiry = page.getByRole("region", { name: "Demo enquiry" });
   await expect(enquiry.getByLabel("Requirement")).toHaveValue("laptops");
   await expect(enquiry.getByLabel(/Order quantity/)).toHaveValue("10 units");
@@ -419,7 +426,7 @@ test("UI-22: redesigned cards redirect to full shareable business details page w
   await expect(cards.locator(".branch-place")).toHaveCount(9);
   await expect(cards.locator(".verified-badge")).toHaveCount(0);
   await cards.first().locator(".card-media-link").click();
-  await expect(page).toHaveURL(/\?business=/);
+  await expect(page).toHaveURL(/\/business\//);
   await expect(page.getByRole("heading", { name: "Business overview" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Products & services" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Location & operating hours" })).toBeVisible();
@@ -435,7 +442,7 @@ test("UI-22: redesigned cards redirect to full shareable business details page w
 
 test("UI-23: hero autocomplete suggestions, recent searches and Browse Categories button", async ({ page }) => {
   await page.goto("/");
-  const searchbox = page.getByRole("searchbox", { name: "Search marketplace" });
+  const searchbox = page.getByRole("combobox", { name: "Search marketplace" });
   await searchbox.focus();
   await expect(page.getByText("Popular product searches")).toBeVisible();
   await searchbox.fill("laptop");
@@ -446,7 +453,8 @@ test("UI-23: hero autocomplete suggestions, recent searches and Browse Categorie
   await listbox.getByRole("option", { name: /^Laptops\b/ }).click();
   await expect(page.locator("#listings .result-count")).toContainText("1 business");
   await page.reload();
-  await page.getByRole("searchbox", { name: "Search marketplace" }).focus();
+  await expect(searchbox).toHaveValue("Laptops");
+  await searchbox.fill("");
   await expect(page.getByText("Recent searches")).toBeVisible();
   await expect(page.locator(".search-chip.is-recent").first()).toContainText("Laptops");
   await expect(page.getByRole("button", { name: "Browse Categories" })).toBeVisible();
@@ -454,7 +462,7 @@ test("UI-23: hero autocomplete suggestions, recent searches and Browse Categorie
 
 test("UI-24: ZONE Coins shows one coin and links to a working close-up", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Coins", exact: true }).click();
+  await page.getByRole("link", { name: "ZONE Coins", exact: true }).click();
   const rewards = page.locator(".rewards");
   await expect(rewards).toBeInViewport();
   await expect(rewards.locator(".coin img")).toHaveCount(1);
@@ -476,6 +484,8 @@ test("UI-25: structured filters, price sort and unknown business URL fallback", 
   await openFilters(page);
   await page.getByLabel("Availability").selectOption("in_stock");
   await page.getByLabel("Maximum MOQ").fill("10");
+  await expect(page.locator('option[value="price_asc"]')).toBeDisabled();
+  await page.getByLabel("Price unit").selectOption("unit");
   await page.getByLabel("Sort listings").selectOption("price_asc");
   const filteredCount = await page.locator(".listing-card").count();
   expect(filteredCount).toBeGreaterThan(0);
@@ -495,7 +505,7 @@ test("UI-26: demo disclosure, Coimbatore cotton search and clearing both filters
   await expect(page.locator("#market video[src]")).toHaveCount(0);
 
   const city = page.getByLabel("Search city");
-  const query = page.getByRole("searchbox", { name: "Search marketplace" });
+  const query = page.getByRole("combobox", { name: "Search marketplace" });
   await city.selectOption("Coimbatore");
   await query.fill("cotton fabric");
   await expect(page.getByRole("listbox", { name: "Search suggestions" })).toBeVisible();
@@ -550,7 +560,7 @@ test("UI-28: search fits a short phone and category shortcuts still work at redu
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const city = page.getByLabel("Search city");
-  const query = page.getByRole("searchbox", { name: "Search marketplace" });
+  const query = page.getByRole("combobox", { name: "Search marketplace" });
   await city.selectOption("Coimbatore");
   await expect(city).toBeInViewport({ ratio: 1 });
   await expect(query).toBeInViewport({ ratio: 1 });

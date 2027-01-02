@@ -171,6 +171,7 @@ function SearchBox({
         <input
           ref={searchInput}
           type="search"
+          role="combobox"
           maxLength={MAX_QUERY_LENGTH}
           value={query}
           onChange={(e) => {
@@ -182,9 +183,9 @@ function SearchBox({
           onClick={() => setPanelOpen(true)}
           onKeyDown={handleKeyDown}
           aria-label="Search marketplace"
-          aria-expanded={showAutocomplete || showDiscovery}
+          aria-expanded={showAutocomplete}
           aria-controls={
-            showAutocomplete || showDiscovery ? "hero-search-panel" : undefined
+            showAutocomplete ? "hero-search-panel" : undefined
           }
           aria-activedescendant={
             showAutocomplete && activeIndex >= 0 ? `hero-suggestion-${activeIndex}` : undefined
@@ -224,7 +225,7 @@ function SearchBox({
         >
           {showAutocomplete && (
             <div className="search-dropdown-group">
-              <span className="search-dropdown-label">
+              <span className="search-dropdown-label" aria-hidden="true">
                 <Search size={12} aria-hidden="true" /> Suggestions
               </span>
               {suggestions.map((item, idx) => (
@@ -233,6 +234,7 @@ function SearchBox({
                   type="button"
                   id={`hero-suggestion-${idx}`}
                   role="option"
+                  tabIndex={-1}
                   aria-selected={idx === activeIndex}
                   className={`search-suggestion-item ${idx === activeIndex ? "is-active" : ""}`}
                   onMouseDown={(e) => e.preventDefault()}

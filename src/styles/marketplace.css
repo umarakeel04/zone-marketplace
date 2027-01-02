@@ -2231,6 +2231,7 @@ button:disabled {
   background: #e7f7ef !important;
   color: #1d6b42 !important;
 }
+.moq-fit-chip.is-unit_mismatch,
 .moq-fit-chip.is-below_moq {
   background: #fff1e6 !important;
   color: #9b451a !important;

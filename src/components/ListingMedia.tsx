@@ -1,3 +1,4 @@
+import { businessPath } from "../utils/navigation";
 import { depthRef } from "./pageMotion";
 import { BadgeCheck, MapPin, Package, Shield, Sparkles, Truck } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -335,9 +336,13 @@ export function ListingHeading({ listing, onClick }: { listing: Listing; onClick
   if (onClick) {
     return (
       <div className="listing-name-row">
-        <button className="listing-name" type="button" onClick={onClick}>
+        <a className="listing-name" href={businessPath(listing)} onClick={event => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onClick();
+        }}>
           {name}
-        </button>
+        </a>
         {verified && <VerifiedBadge />}
       </div>
     );

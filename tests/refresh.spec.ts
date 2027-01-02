@@ -45,7 +45,8 @@ test("About cards, orbits and the dock respond to scrolling and pause", async ({
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
   const stories = page.locator(".marketplace-vision .story");
-  await expect(stories).toHaveCount(3);
+  await expect(stories).toHaveCount(1);
+  await expect(page.locator(".about-topics a")).toHaveCount(3);
   const first = stories.first();
   await first.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
   await expect(page.locator(".dock")).not.toBeInViewport();

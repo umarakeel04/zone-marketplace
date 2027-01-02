@@ -1,7 +1,7 @@
 import { depthRef } from "./pageMotion";
 import { Mail, MapPin, Phone } from "lucide-react";
 
-export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => void }) {
+export default function Footer({ year, onNavigate }: { year: number; onNavigate?: (hash: string) => void }) {
   return (
     <footer
       onClick={(e) => {
@@ -56,6 +56,7 @@ export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => 
           <h3>Marketplace</h3>
           <a href="#categories">Browse Categories</a>
           <a href="#listings">Find Businesses</a>
+          <a href="/business/">All business locations</a>
           <a href="#0">About Marketplace</a>
           <a href="#1">About Vendors</a>
           <a href="#2">About Customers</a>
@@ -76,12 +77,12 @@ export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => 
           </div>
           <h3>Follow us</h3>
           <div className="social">
-            <a href="https://x.com/Idzone_in" title="X">
+            <a href="https://x.com/Idzone_in" aria-label="IDZONE on X">
               <svg
                 stroke="currentColor"
                 fill="currentColor"
                 strokeWidth="0"
-                role="img"
+                aria-hidden="true"
                 viewBox="0 0 24 24"
                 height="18"
                 width="18"
@@ -91,7 +92,7 @@ export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => 
               </svg>
               <span>X</span>
             </a>
-            <a href="https://www.instagram.com/idzone.in/" title="Instagram">
+            <a href="https://www.instagram.com/idzone.in/" aria-label="IDZONE on Instagram">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="18"
@@ -111,12 +112,12 @@ export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => 
               </svg>
               <span>Instagram</span>
             </a>
-            <a href="https://www.threads.com/@idzone.in" title="Threads">
+            <a href="https://www.threads.com/@idzone.in" aria-label="IDZONE on Threads">
               <svg
                 stroke="currentColor"
                 fill="currentColor"
                 strokeWidth="0"
-                role="img"
+                aria-hidden="true"
                 viewBox="0 0 24 24"
                 height="18"
                 width="18"
@@ -126,12 +127,12 @@ export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => 
               </svg>
               <span>Threads</span>
             </a>
-            <a href="https://www.youtube.com/channel/UC4hnpye6jmuNrQ6XlsDlYwg" title="YouTube">
+            <a href="https://www.youtube.com/channel/UC4hnpye6jmuNrQ6XlsDlYwg" aria-label="IDZONE on YouTube">
               <svg
                 stroke="currentColor"
                 fill="currentColor"
                 strokeWidth="0"
-                role="img"
+                aria-hidden="true"
                 viewBox="0 0 24 24"
                 height="18"
                 width="18"
@@ -141,12 +142,12 @@ export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => 
               </svg>
               <span>YouTube</span>
             </a>
-            <a href="https://www.facebook.com/profile.php?id=61564955674573" title="Facebook">
+            <a href="https://www.facebook.com/profile.php?id=61564955674573" aria-label="IDZONE on Facebook">
               <svg
                 stroke="currentColor"
                 fill="currentColor"
                 strokeWidth="0"
-                role="img"
+                aria-hidden="true"
                 viewBox="0 0 24 24"
                 height="18"
                 width="18"
@@ -160,7 +161,7 @@ export default function Footer({ onNavigate }: { onNavigate?: (hash: string) => 
         </div>
       </div>
       <div className="legal">
-        <b>© 2026 IDZONE — All Rights Reserved.</b>
+        <b>© {year} IDZONE — All Rights Reserved.</b>
         <a href="https://idzone.in/termsofservice" title="Terms of Service">
           Terms of Service
         </a>{" "}

@@ -13,7 +13,7 @@ for (const [index, [word, action, category]] of scenes.entries()) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(index === 1 ? "/zonemarketplace/" : "/");
     const city = page.getByLabel("Search city");
-    const query = page.getByRole("searchbox", { name: "Search marketplace" });
+    const query = page.getByRole("combobox", { name: "Search marketplace" });
     const stage = page.locator(".sector");
     await city.selectOption("Coimbatore");
     await query.fill("cotton fabric");
@@ -103,7 +103,7 @@ test("Window • functional poster and category controls without WebGL", async (
 test("Window • rapid input and typing during a live transition", async ({ page }) => {
   await page.goto("/");
   const stage = page.locator(".sector");
-  const query = page.getByRole("searchbox", { name: "Search marketplace" });
+  const query = page.getByRole("combobox", { name: "Search marketplace" });
   await expect(stage.getByRole("slider")).toBeVisible({ timeout: 15000 });
   await page.getByLabel("Search city").selectOption("Chennai");
   await query.fill("cot");

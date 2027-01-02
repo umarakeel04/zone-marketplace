@@ -31,6 +31,7 @@ import {
 import {
   MAX_QUANTITY_LENGTH,
   MAX_REQUIREMENT_LENGTH,
+  indiaDate,
   saveDemoEnquiry,
   validateEnquiry,
 } from "../utils/storage";
@@ -44,6 +45,8 @@ import {
 } from "./ListingMedia";
 
 type Props = {
+  now: Date;
+  onHistory: () => void;
   listing: Listing;
   saved: boolean;
   initialFocusEnquiry?: boolean;
@@ -55,6 +58,7 @@ type Props = {
 };
 
 export default function BusinessDetailPage({
+  now, onHistory,
   listing,
   saved,
   initialFocusEnquiry = false,
@@ -73,7 +77,7 @@ export default function BusinessDetailPage({
   const [slideIndex, setSlideIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
-  const [now, setNow] = useState(() => new Date());
+  const today = indiaDate(now);
 
   const [message, setMessage] = useState(initialRequirement?.product ?? "");
   const [quantity, setQuantity] = useState(initialRequirement?.quantity ?? "");
@@ -86,11 +90,6 @@ export default function BusinessDetailPage({
   const submittedRef = useRef(false);
   const enquirySectionRef = useRef<HTMLElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => setNow(new Date()), 15000);
-    return () => window.clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     if (initialFocusEnquiry && enquirySectionRef.current) {
@@ -137,10 +136,7 @@ export default function BusinessDetailPage({
   function handleSubmitEnquiry(event: React.FormEvent) {
     event.preventDefault();
     if (submittedRef.current) return;
-    const finalQuantity = preferredDate
-      ? `${quantity.trim()}${quantity.trim() ? " · " : ""}Target ${preferredDate}`.slice(0, MAX_QUANTITY_LENGTH)
-      : quantity;
-    if (!validateEnquiry(message, finalQuantity)) {
+    if (!validateEnquiry(message, quantity)) {
       setStorageError("invalid");
       return;
     }
@@ -151,9 +147,10 @@ export default function BusinessDetailPage({
         window.localStorage,
         listing.id,
         message,
-        finalQuantity,
+        quantity,
         submissionId,
         new Date().toISOString(),
+        preferredDate || undefined,
       );
       if (result.ok) setConfirmation(result.record.id);
       else {
@@ -487,6 +484,7 @@ export default function BusinessDetailPage({
                   <div>
                     <strong>Demo enquiry saved</strong>
                     <p>Reference {confirmation}. Stored on this device only; no message has been sent to a business.</p>
+                    <button type="button" className="text-button" onClick={onHistory}>View my enquiries</button>
                   </div>
                 </div>
               ) : (
@@ -518,10 +516,12 @@ export default function BusinessDetailPage({
                     <span>Expected date (optional)</span>
                     <input
                       type="date"
+                      min={today}
                       value={preferredDate}
                       onChange={(e) => setPreferredDate(e.target.value)}
                     />
                   </label>
+                  {preferredDate && preferredDate < today && <p role="alert">Choose today or a future date (India time).</p>}
                   {storageError && (
                     <p role="alert">
                       {storageError === "corrupt"
@@ -534,7 +534,7 @@ export default function BusinessDetailPage({
                   <button
                     className="primary-button"
                     type="submit"
-                    disabled={!validateEnquiry(message, quantity)}
+                    disabled={!validateEnquiry(message, quantity) || Boolean(preferredDate && preferredDate < today)}
                   >
                     Save demo enquiry
                   </button>

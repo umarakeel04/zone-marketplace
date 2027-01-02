@@ -55,18 +55,18 @@ test("The discovery dock follows rounded sections and the sketches replay on ret
   await expect(word).toHaveAttribute("data-ink", "ready");
   for (const [selector, link] of [
     ["#window", "Discover"], ["#categories", "Categories"], ["#local-picks", "Listings"],
-    [".rewards", "Coins"], ["#categories", "Categories"],
+    ["#listings", "Listings"], ["#categories", "Categories"],
   ]) {
     const section = page.locator(selector);
     await section.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
     await expect(page.locator(".dock [aria-current]")).toHaveText(link);
-    await expect(page.locator(".dock")).toBeInViewport();
+    if (selector !== "#listings") await expect(page.locator(".dock")).toBeInViewport();
     if (selector === "#categories") {
       await expect(section).not.toHaveCSS("border-top-left-radius", "0px");
       await expect(word).toHaveAttribute("data-ink", "draw");
       await expect(path).toHaveCSS("animation-name", "draw-ink");
     }
-    if (selector === ".rewards") await expect(word).toHaveAttribute("data-ink", "ready");
+    if (selector === "#listings") await expect(word).toHaveAttribute("data-ink", "ready");
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(path).toHaveCSS("animation-name", "none");
